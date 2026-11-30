@@ -135,7 +135,8 @@
             <span class="concert-program__num">{{ printf "%02d" $number }}</span>
             {{- end }}
             <div class="concert-program__entry">
-              <h4><span>{{ $s.title }}{{ if $s.finale }}<span class="concert-program__badge">壓軸</span>{{ end }}</span>
+              <div class="concert-program__heading">
+                {{- with $s.title }}<h4>{{ . }}{{ if $s.finale }}<span class="concert-program__badge">壓軸</span>{{ end }}</h4>{{ end }}
                 {{- with $s.clubs }}
                 <span class="concert-program__logos">
                   {{- range where $accounts "id" "in" . }}
@@ -143,7 +144,7 @@
                   {{- end }}
                 </span>
                 {{- end }}
-              </h4>
+              </div>
               {{- with $s.note }}<p>{{ . }}</p>{{ end }}
               {{- with $s.parts }}
               <dl class="concert-program__parts">

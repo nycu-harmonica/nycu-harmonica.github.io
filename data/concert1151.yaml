@@ -142,6 +142,10 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
       - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57'
         performers: [洪軾凱, 吳冠廷]
+      - clubs: [nthu]
+        parts:
+          - { part: 低音, names: [魏承瀚] }
+          - { part: 和弦, names: [陳昱銘] }
       - title: 霍爾的移動城堡
         clubs: [nthu]
         parts:
