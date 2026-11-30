@@ -112,14 +112,39 @@ events:
       - { role: 錄影, names: [陳昱銘] }
       - { role: 前台, names: [洪乙恩, 許恩齊, 阮佳寧] }
       - { role: 工作人員, names: [吳冠廷, 施禹平, 馬皜展, 黃靖恩, 廖傑克, 魏承瀚] }
-    # 曲目與演出人員取自曲目表「12/4 交大場」分頁。
-    # 演出順序尚未決定（unordered：不顯示序號）；海闊天空為壓軸，當天會上台的所有人都上台：會吹低音或和弦口琴的人吹自己的樂器，其餘吹半音階（調查表單 12/4 會出席 + 曲目表 12/4 分頁，排除不上台者）。
-    # 港都夜雨與標 * 的曲目（含 La La Land）尚未確定，以「敬請期待」帶過；W.F. Bach Duet 改到 12/8。李明哲擔任海闊天空指揮。
-    program_unordered: true
+    # 曲序與演出人員依曲目表「12/4 交大場」分頁。壓軸保留全員合奏名單，依新版曲目表更新聲部。
     program:
+      - title: 萬水千山縱橫
+        parts:
+          - { part: 半音階, names: [蔡培婷, 洪軾凱, 翁詠筑] }
+          - { part: 低音, names: [李明哲] }
+          - { part: 和弦, names: [羅瑋翔] }
+      - title: 出埃及記
+        parts:
+          - { part: 半音階, names: [黃薪翰, 賴蓓郁, 許恩齊] }
+          - { part: 低音, names: [陳昕渝] }
+          - { part: 和弦, names: [黃奕瑞] }
       - title: 狂暴之海 A Stormy Sea
         parts:
           - { part: 半音階, names: [蔡培婷, 洪軾凱] }
+          - { part: 低音, names: [李明哲] }
+          - { part: 和弦, names: [羅瑋翔] }
+      - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57'
+        performers: [洪軾凱, 吳冠廷]
+      - title: 霍爾的移動城堡
+        parts:
+          - { part: 半音階, names: [賴蓓郁, 黃薪翰, 阮佳寧] }
+          - { part: 低音, names: [魏承瀚] }
+          - { part: 和弦, names: [陳昱銘] }
+      - title: Vogel im Käfig
+        note: 進擊的口琴樂團
+        parts:
+          - { part: 半音階, names: [廖敏安, 廖傑克, 翁詠筑] }
+          - { part: 低音, names: [李承憲] }
+          - { part: 和弦, names: [薛亦均] }
+      - title: Oblivion
+        parts:
+          - { part: 半音階, names: [洪軾凱, 白柏毅, 廖傑克, 蔡培婷, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 加勒比海盜
@@ -127,24 +152,51 @@ events:
           - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
+    program_second_half:
+      - title: 勇者
+        parts:
+          - { part: 半音階, names: [洪軾凱] }
+          - { part: 低音, names: [陳昕渝] }
+          - { part: 和弦, names: [吳冠廷] }
+      - title: 火之墨西哥
+        parts:
+          - { part: 半音階, names: [馬皜展, 陳郁璇] }
+          - { part: 低音, names: [陳昕渝] }
+          - { part: 和弦, names: [陳昱銘] }
+      - title: 屋頂上的提琴手
+        parts:
+          - { part: 半音階, names: [黃奕瑞, 阮佳寧] }
+          - { part: 低音, names: [陳郁璇] }
+          - { part: 和弦, names: [陳昱銘] }
       - title: Ashes on The Fire
         parts:
           - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑] }
-          - { part: 低音, names: [李明哲] }
-          - { part: 和弦, names: [羅瑋翔] }
-      - title: 情熱大陸
-        parts:
-          - { part: 半音階, names: [廖傑克, 翁詠筑] }
-          - { part: 低音, names: [李明哲] }
-          - { part: 和弦, names: [羅瑋翔] }
-      - title: 萬水千山縱橫
+          - { part: 低音, names: [李承憲] }
+          - { part: 和弦, names: [薛亦均] }
+      - title: 宮崎駿組曲
         parts:
           - { part: 半音階, names: [蔡培婷, 洪軾凱, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
-      - title: Intermezzo Giocoso
+      - title: Just the Two of Us
+        note: 進擊的口琴樂團
         parts:
-          - { part: 半音階, names: [蔡培婷, 白柏毅] }
+          - { part: 半音階, names: [廖傑克, 廖敏安, 翁詠筑] }
+          - { part: 低音, names: [李承憲] }
+          - { part: 和弦, names: [薛亦均] }
+      - title: 名偵探柯南
+        parts:
+          - { part: 半音階, names: [黃奕瑞, 馬皜展, 宋福原] }
+          - { part: 低音, names: [魏承瀚] }
+          - { part: 和弦, names: [陳昱銘] }
+      - title: 沙士散拍 Root Beer Rag
+        parts:
+          - { part: 半音階, names: [陳郁璇, 馬皜展] }
+          - { part: 低音, names: [魏承瀚] }
+          - { part: 和弦, names: [黃奕瑞] }
+      - title: 情熱大陸
+        parts:
+          - { part: 半音階, names: [廖傑克, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: Merry Christmas, Mr. Lawrence
@@ -152,54 +204,13 @@ events:
           - { part: 半音階, names: [蔡培婷, 廖傑克, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
-      - title: 屋頂上的提琴手
-        parts:
-          - { part: 半音階, names: [黃奕瑞, 阮佳寧] }
-          - { part: 低音, names: [陳郁璇] }
-          - { part: 和弦, names: [陳昱銘] }
-      - title: 沙士散拍 Root Beer Rag
-        parts:
-          - { part: 半音階, names: [陳郁璇, 馬皜展] }
-          - { part: 低音, names: [魏承瀚] }
-          - { part: 和弦, names: [黃奕瑞] }
-      - title: 名偵探柯南
-        parts:
-          - { part: 半音階, names: [黃奕瑞, 馬皜展, 宋福原] }
-          - { part: 低音, names: [魏承瀚] }
-          - { part: 和弦, names: [陳昱銘] }
-      - title: 火之墨西哥
-        parts:
-          - { part: 半音階, names: [馬皜展, 陳郁璇] }
-          - { part: 低音, names: [陳昕渝] }
-          - { part: 和弦, names: [陳昱銘] }
-      - title: 霍爾的移動城堡
-        parts:
-          - { part: 半音階, names: [賴蓓郁, 黃薪翰, 阮佳寧] }
-          - { part: 低音, names: [魏承瀚] }
-          - { part: 和弦, names: [陳昱銘] }
-      - title: 出埃及記
-        parts:
-          - { part: 半音階, names: [黃薪翰, 賴蓓郁, 許恩齊] }
-          - { part: 低音, names: [陳昕渝] }
-          - { part: 和弦, names: [黃奕瑞] }
-      - title: 勇者
-        parts:
-          - { part: 半音階, names: [洪軾凱] }
-          - { part: 低音, names: [陳昕渝] }
-          - { part: 和弦, names: [吳冠廷] }
-      - title: Oblivion
-        parts:
-          - { part: 半音階, names: [洪軾凱, 白柏毅, 廖傑克, 蔡培婷, 翁詠筑] }
-          - { part: 低音, names: [李明哲] }
-          - { part: 和弦, names: [羅瑋翔] }
-      - { title: 敬請期待, pending: true }
       - title: 海闊天空
         finale: true
         parts:
           - { part: 指揮, names: [李明哲] }
-          - { part: 半音階, names: [白柏毅, 宋福原, 李玲萱, 阮佳寧, 施禹平, 洪軾凱, 翁詠筑, 馬皜展, 張凱鈞, 許恩齊, 黃靖恩, 黃薪翰, 廖傑克, 蔡培婷, 賴蓓郁] }
-          - { part: 低音, names: [陳昕渝, 陳郁璇, 魏承瀚] }
-          - { part: 和弦, names: [吳冠廷, 陳昱銘, 黃奕瑞, 羅瑋翔] }
+          - { part: 半音階, names: [白柏毅, 宋福原, 李玲萱, 阮佳寧, 施禹平, 洪軾凱, 翁詠筑, 馬皜展, 張凱鈞, 許恩齊, 黃靖恩, 黃薪翰, 廖傑克, 廖敏安, 蔡培婷, 賴蓓郁] }
+          - { part: 低音, names: [李承憲, 陳昕渝, 陳郁璇] }
+          - { part: 和弦, names: [吳冠廷, 陳昱銘, 黃奕瑞, 魏承瀚, 薛亦均, 羅瑋翔] }
   - id: nthu
     act: 第三場
     title: 清大湖畔一練
@@ -298,7 +309,12 @@ credits:
     title: 特別感謝
     # 單位全名依各單位官網：學務處課外活動輔導二組、總務處事務二組（皆為光復校區）、藝文中心（演藝廳管理單位）。
     # 名稱中的空格只標示可換行的位置，頁面上不會顯示空格。
-    orgs: [國立陽明交通大學 學生事務處 課外活動輔導二組, 國立陽明交通大學 總務處 事務二組, 國立陽明交通大學 藝文中心]
+    orgs:
+      - name: 國立陽明交通大學 學生事務處 課外活動輔導二組
+      - name: 國立陽明交通大學 總務處 事務二組
+      - name: 國立陽明交通大學 藝文中心
+      - name: 進擊的口琴樂團
+        url: https://www.instagram.com/attack_on_harmonica_ensemble/
     note: 感謝復社以來支持竹韻的校友與師長
     names: [毛志強, 陳孟亨, 陳啟昌, 王俏慧, 林忠漢, 邵泰璋, 林敬庭, 沈家本, 蔡嘉航, 小E老師, 蔡明倫, 雙木林, 匿名學長]
   members:

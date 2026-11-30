@@ -111,10 +111,16 @@
           </div>
         </div>
         {{- $unordered := .program_unordered }}
+        {{- $secondHalf := .program_second_half }}
         {{- with .program }}
         <h3 class="concert-program__title">曲目{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
-        <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}">
-          {{- range $j, $song := . }}
+        {{- $halves := slice . }}
+        {{- with $secondHalf }}{{ $halves = $halves | append . }}{{ end }}
+        {{- $number := 0 }}
+        {{- range $half, $songs := $halves }}
+        {{- if $half }}<p class="concert-program__intermission">中場休息</p>{{ end }}
+        <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}"{{ if $half }} start="{{ add $number 1 }}"{{ end }}>
+          {{- range $song := $songs }}
           {{- $s := cond (reflect.IsMap $song) $song (dict "title" $song) }}
           {{- if $s.pending }}
           <li class="is-pending"><span class="concert-program__num" aria-hidden="true">…</span><div><h4>{{ $s.title }}</h4></div></li>
@@ -124,7 +130,8 @@
             {{- if $unordered }}
             <span class="concert-program__num" aria-hidden="true">・</span>
             {{- else }}
-            <span class="concert-program__num">{{ printf "%02d" (add $j 1) }}</span>
+            {{- $number = add $number 1 }}
+            <span class="concert-program__num">{{ printf "%02d" $number }}</span>
             {{- end }}
             <div>
               <h4>{{ $s.title }}{{ if $s.finale }}<span class="concert-program__badge">壓軸</span>{{ end }}</h4>
@@ -140,6 +147,7 @@
           </li>
           {{- end }}
         </ol>
+        {{- end }}
         {{- end }}
       </div>
       {{- end }}
@@ -255,7 +263,11 @@
         {{- with .orgs }}
         <ul class="concert-staff__thanks-orgs">
           {{- range . }}
-          <li><strong>{{ range $k, $part := split . " " }}{{ if $k }}<wbr>{{ end }}{{ $part }}{{ end }}</strong></li>
+          <li>
+            {{- with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end -}}
+            <strong>{{ range $k, $part := split .name " " }}{{ if $k }}<wbr>{{ end }}{{ $part }}{{ end }}</strong>
+            {{- if .url }}</a>{{ end -}}
+          </li>
           {{- end }}
         </ul>
         {{- end }}
