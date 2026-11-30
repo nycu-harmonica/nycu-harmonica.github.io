@@ -191,7 +191,7 @@ events:
           - { part: 低音, names: [陳郁璇] }
           - { part: 和弦, names: [陳昱銘] }
       - title: Ashes on The Fire
-        clubs: [nycu]
+        clubs: [nycu, attack]
         parts:
           - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑] }
           - { part: 低音, names: [李承憲] }
