@@ -141,6 +141,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57'
+        clubs: [nycu]
         performers: [洪軾凱, 吳冠廷]
       - title: '？'
         clubs: [nthu]
@@ -174,6 +175,7 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
     program_second_half:
       - title: 勇者
+        clubs: [nycu, nthu]
         parts:
           - { part: 半音階, names: [洪軾凱] }
           - { part: 低音, names: [陳昕渝] }
@@ -287,6 +289,7 @@ events:
       - title: 櫻桃小丸子
         performers: [黃奕鈞]
       - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57'
+        clubs: [nycu]
         performers: [洪軾凱, 吳冠廷]
       - { title: 敬請期待, pending: true }
       - title: 海闊天空
