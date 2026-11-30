@@ -310,11 +310,11 @@ credits:
     # 單位全名依各單位官網：學務處課外活動輔導二組、總務處事務二組（皆為光復校區）、藝文中心（演藝廳管理單位）。
     # 名稱中的空格只標示可換行的位置，頁面上不會顯示空格。
     orgs:
+      - name: 進擊的口琴樂團
+        url: https://www.instagram.com/attack_on_harmonica_ensemble/
       - name: 國立陽明交通大學 學生事務處 課外活動輔導二組
       - name: 國立陽明交通大學 總務處 事務二組
       - name: 國立陽明交通大學 藝文中心
-      - name: 進擊的口琴樂團
-        url: https://www.instagram.com/attack_on_harmonica_ensemble/
     note: 感謝復社以來支持竹韻的校友與師長
     names: [毛志強, 陳孟亨, 陳啟昌, 王俏慧, 林忠漢, 邵泰璋, 林敬庭, 沈家本, 蔡嘉航, 小E老師, 蔡明倫, 雙木林, 匿名學長]
   members:
