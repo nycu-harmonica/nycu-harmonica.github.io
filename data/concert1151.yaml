@@ -28,6 +28,11 @@ hosts:
     avatar: images/1151/ig-nthu.webp
     instagram: https://www.instagram.com/nthu_harmonica_club/
     url: https://www.facebook.com/nthuharmonica/
+guest_ensemble:
+  name: 進擊的口琴樂團
+  handle: attack_on_harmonica_ensemble
+  avatar: images/1151/ig-attack.webp
+  instagram: https://www.instagram.com/attack_on_harmonica_ensemble/
 # 贊助單位：校友總會一般型活動經費補助，企劃只對應 12/4 陽明交大演藝廳場（shows 填場次 id）。
 # 校友總會未公布正式英文名稱，不自行翻譯；logo 須依其規範，目前不放。
 sponsors:
@@ -137,7 +142,7 @@ events:
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [陳昱銘] }
       - title: Vogel im Käfig
-        note: 進擊的口琴樂團
+        guest_ensemble: true
         parts:
           - { part: 半音階, names: [廖敏安, 廖傑克, 翁詠筑] }
           - { part: 低音, names: [李承憲] }
@@ -179,7 +184,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: Just the Two of Us
-        note: 進擊的口琴樂團
+        guest_ensemble: true
         parts:
           - { part: 半音階, names: [廖傑克, 廖敏安, 翁詠筑] }
           - { part: 低音, names: [李承憲] }
