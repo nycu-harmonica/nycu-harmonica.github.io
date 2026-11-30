@@ -193,7 +193,7 @@ events:
       - title: Ashes on The Fire
         clubs: [nycu, attack]
         parts:
-          - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑] }
+          - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑, 廖敏安] }
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: 宮崎駿組曲
