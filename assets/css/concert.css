@@ -509,9 +509,10 @@
 .concert-program__intermission + .concert-program > li:first-child { border-top: 0; }
 .concert-program__num { flex: none; width: 1.8em; padding-top: 4px; font-size: 11px; letter-spacing: 0.1em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .concert-program h4 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
-.concert-program__guest { flex: 1; min-width: 0; }
-.concert-program__guest h4 { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.concert-program__guest img { flex: none; border: 1px solid #ece2d8; border-radius: 50%; }
+.concert-program__entry { flex: 1; min-width: 0; }
+.concert-program__entry h4 { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.concert-program__logos { display: flex; flex: none; gap: 4px; margin-block: -2px; }
+.concert-program__logos img { border: 1px solid #ece2d8; border-radius: 50%; }
 .concert-program p { margin-top: 4px; font-size: 14px; line-height: 1.75; color: var(--ink-soft); }
 .concert-program .concert-program__perf { color: var(--ink); }
 .concert-program__perf b { margin-right: 10px; font-size: 12px; letter-spacing: 0.14em; color: var(--rose); }
