@@ -195,9 +195,9 @@
   <section class="concert-collage" id="album" aria-labelledby="album-title">
     <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-title album-action">
       <div class="concert-collage__photos" aria-hidden="true">
-        {{- range slice "opening" "nth-ensemble" "posters" "stage-group" "stage-prep" "sound-team" "lesson" "harmonicas" "rehearsal-group" "booth" "expo-stage" "duet" "studio" "auditorium" }}
+        {{- range slice "opening" "nth-ensemble" "stage-group" "program-prep" "booth" "harmonicas" "soloist" "rehearsal-group" "rainy-campus" "expo-stage" "studio" "sound-team" "evening-solo" "lesson" "between-songs" "backstage" "posters" "auditorium" "booth-prep" "stage-prep" "bass" "after-rehearsal" "duet" "stands" }}
         <span class="concert-collage__photo">
-          <img src="{{ printf "images/1151/collage/%s.webp" . | relURL }}" width="300" height="210" alt="" loading="lazy" decoding="async">
+          <img src="{{ printf "images/1151/collage/%s.webp" . | relURL }}" alt="" loading="lazy" decoding="async">
         </span>
         {{- end }}
       </div>

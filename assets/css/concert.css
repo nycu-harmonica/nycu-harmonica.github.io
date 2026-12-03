@@ -623,9 +623,8 @@
 
 .concert-collage {
   background:
-    radial-gradient(ellipse at 13% 10%, #f9dcdf 0, transparent 52%),
-    radial-gradient(ellipse at 90% 80%, #f5dcae 0, transparent 56%),
-    #fff4e4;
+    linear-gradient(180deg, var(--deep), #3b304d 9%, #876575 20%, transparent 33%, transparent 66%, #98737f 81%, #493753 92%, var(--deep)),
+    linear-gradient(110deg, #f7d5d9, #fff1dc 50%, #f5dcae);
   color: var(--ink);
 }
 .concert-collage__link {
@@ -637,52 +636,57 @@
   place-items: center;
 }
 .concert-collage__photos {
+  --columns: 4;
+  --rows: 4;
+  --photo-width: min(25vw, 145px);
+  --photo-height: 63px;
   position: absolute;
-  inset: 0;
+  inset: 35px max(37px, 3vw);
   z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  place-items: center;
   pointer-events: none;
 }
 .concert-collage__photo {
-  position: absolute;
-  top: var(--y);
-  left: var(--x);
-  width: var(--size, clamp(112px, 14vw, 238px));
-  padding: 5px 5px 14px;
-  border-radius: 2px;
-  background: #fffdf7;
-  box-shadow: 0 3px 8px #49354729, 0 12px 22px #57424a31;
-  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(calc(var(--angle) + var(--dr, 0deg)));
+  --angle: -7deg;
+  --offset: -5px;
+  transform: translate(var(--dx, 0px), calc(var(--offset) + var(--dy, 0px))) rotate(calc(var(--angle) + var(--dr, 0deg)));
 }
+.concert-collage__photo:nth-child(4n + 2) { --angle: 8deg; --offset: 7px; }
+.concert-collage__photo:nth-child(4n + 3) { --angle: -10deg; --offset: 1px; }
+.concert-collage__photo:nth-child(4n) { --angle: 5deg; --offset: -8px; }
+.concert-collage__photo:nth-child(7n) { --angle: 1deg; --offset: 5px; }
+.concert-collage__photo:nth-child(5n) { z-index: 1; }
 .concert-collage__photo img {
   display: block;
-  width: 100%;
+  box-sizing: content-box;
+  width: auto;
   height: auto;
-  aspect-ratio: 1.5;
-  object-fit: cover;
+  max-width: var(--photo-width);
+  max-height: var(--photo-height);
+  padding: 4px 4px 10px;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 3px 8px #49354740, 0 10px 17px #49354734;
 }
-.concert-collage__photo:nth-child(1) { --x: 3%; --y: 23%; --angle: -13deg; }
-.concert-collage__photo:nth-child(2) { --x: 17%; --y: 16%; --angle: 9deg; }
-.concert-collage__photo:nth-child(3) { --x: 29%; --y: 28%; --angle: -7deg; }
-.concert-collage__photo:nth-child(4) { --x: 16%; --y: 48%; --angle: -6deg; --size: clamp(148px, 17vw, 280px); z-index: 2; }
-.concert-collage__photo:nth-child(5) { --x: 1%; --y: 65%; --angle: 10deg; }
-.concert-collage__photo:nth-child(6) { --x: 28%; --y: 75%; --angle: 11deg; }
-.concert-collage__photo:nth-child(7) { --x: 10%; --y: 91%; --angle: -12deg; }
-.concert-collage__photo:nth-child(8) { --x: 97%; --y: 18%; --angle: 13deg; }
-.concert-collage__photo:nth-child(9) { --x: 83%; --y: 21%; --angle: -10deg; }
-.concert-collage__photo:nth-child(10) { --x: 71%; --y: 12%; --angle: 8deg; }
-.concert-collage__photo:nth-child(11) { --x: 85%; --y: 55%; --angle: 8deg; --size: clamp(142px, 16vw, 258px); z-index: 2; }
-.concert-collage__photo:nth-child(12) { --x: 99%; --y: 75%; --angle: -11deg; }
-.concert-collage__photo:nth-child(13) { --x: 72%; --y: 81%; --angle: -8deg; }
-.concert-collage__photo:nth-child(14) { --x: 88%; --y: 93%; --angle: 13deg; }
 .concert-collage__copy {
+  z-index: 2;
   display: grid;
   justify-items: center;
-  gap: 15px;
+  gap: 10px;
+  margin-inline: 12px;
+  padding: 13px 20px;
+  border: 1px solid #fffaf1;
+  border-radius: 12px;
+  background: #fffaf1eb;
+  box-shadow: 0 8px 24px #39253c2b;
+  backdrop-filter: blur(6px);
   text-align: center;
-  padding: 22px 14px;
 }
 .concert-page .concert-collage__copy h2 {
-  font-size: clamp(30px, 4vw, 55px);
+  font-size: clamp(24px, 3.3vw, 46px);
   line-height: 1.2;
   letter-spacing: 0.04em;
 }
@@ -709,27 +713,33 @@
   outline-offset: 4px;
 }
 
-@media (min-width: 800px) {
-  .concert-collage__link { height: clamp(440px, 36vw, 560px); }
-  .concert-collage__photo { padding: 8px 8px 20px; }
+@media (max-width: 599px) {
+  .concert-collage__photo:nth-child(n + 17) { display: none; }
 }
 
-@media (max-width: 799px) {
-  .concert-collage__photo { --size: clamp(105px, 35vw, 168px); }
-  .concert-collage__photo:nth-child(1) { --x: 0%; --y: 22%; }
-  .concert-collage__photo:nth-child(2) { --x: 28%; --y: 11%; }
-  .concert-collage__photo:nth-child(3) { display: none; }
-  .concert-collage__photo:nth-child(4) { --x: 44%; --y: 23%; --size: clamp(134px, 41vw, 200px); }
-  .concert-collage__photo:nth-child(5) { --x: 1%; --y: 78%; }
-  .concert-collage__photo:nth-child(6) { --x: 22%; --y: 90%; }
-  .concert-collage__photo:nth-child(7) { display: none; }
-  .concert-collage__photo:nth-child(8) { --x: 100%; --y: 23%; }
-  .concert-collage__photo:nth-child(9) { --x: 65%; --y: 9%; }
-  .concert-collage__photo:nth-child(10) { display: none; }
-  .concert-collage__photo:nth-child(11) { --x: 88%; --y: 82%; --size: clamp(134px, 38vw, 184px); }
-  .concert-collage__photo:nth-child(12) { display: none; }
-  .concert-collage__photo:nth-child(13) { --x: 57%; --y: 80%; }
-  .concert-collage__photo:nth-child(14) { --x: 64%; --y: 98%; }
+@media (min-width: 600px) {
+  .concert-collage__link { height: clamp(475px, 38vw, 610px); }
+  .concert-collage__photos {
+    --columns: 6;
+    --photo-width: min(17vw, 192px);
+    --photo-height: clamp(76px, 10vw, 96px);
+    inset: 42px max(45px, 3vw);
+  }
+  .concert-collage__photo img { padding: 6px 6px 14px; }
+  .concert-collage__copy { padding: 16px 25px; }
+}
+
+@media (min-width: 1040px) {
+  .concert-collage__link { height: clamp(475px, 38vw, 710px); }
+  .concert-collage__photos {
+    --columns: 8;
+    --rows: 3;
+    --photo-width: min(14vw, 285px);
+    --photo-height: clamp(110px, 9vw, 194px);
+    inset: max(42px, 3vw) max(55px, 3vw);
+  }
+  .concert-collage__photo img { padding: 7px 7px 17px; }
+  .concert-collage__copy { padding: 18px 28px; }
 }
 
 /* ---------- 製作名單 ---------- */
