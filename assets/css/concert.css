@@ -32,6 +32,8 @@
   --badge-past: #6a6582;
   /* 不支援 svh 的瀏覽器先用 vh，支援時於下方 @supports 覆寫。 */
   --screen-h: 100vh;
+  /* 頁尾前「製作名單｜支持竹韻｜留言板」之間：分隔線上下留一樣的空間。 */
+  --closing-gap: clamp(48px, 6vw, 72px);
   --title: "Concert Title", "Concert Serif", "Songti TC", "Noto Serif TC", serif;
   --serif: "Concert Serif", "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "PMingLiU", serif;
   /* 主視覺背景的垂直漸層，取樣自原圖，讓圖片兩側與上方可以無縫延伸。 */
@@ -833,7 +835,7 @@
 /* ---------- 製作名單 ---------- */
 
 .concert-staff {
-  padding: 8px 0 96px;
+  padding: 8px 0 var(--closing-gap);
   background: var(--deep);
   color: #fff;
 }
@@ -896,7 +898,7 @@
 .concert-staff__shows dd.is-pending { color: rgba(255, 255, 255, 0.5); letter-spacing: 0.12em; }
 
 @media (min-width: 760px) {
-  .concert-staff { padding: 12px 0 130px; }
+  .concert-staff { padding: 12px 0 var(--closing-gap); }
   .concert-staff__groups,
   .concert-staff__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; }
   .concert-staff__shows { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px; }
@@ -906,15 +908,16 @@
 /* ---------- 支持竹韻 ---------- */
 
 .concert-support {
-  padding-bottom: clamp(64px, 8vw, 108px);
+  padding-bottom: var(--closing-gap);
   color: var(--cream);
   text-align: center;
 }
 .concert-support__inner {
-  padding-top: clamp(36px, 5vw, 64px);
+  padding-top: var(--closing-gap);
   border-top: 1px solid #f8d9a350;
 }
 .concert-page .concert-support h2 {
+  margin-top: 0;
   font-size: clamp(25px, 5vw, 40px);
   letter-spacing: 0.04em;
   text-wrap: balance;
@@ -946,16 +949,17 @@
 /* ---------- 留言板 ---------- */
 
 .concert-guestbook {
-  padding-bottom: clamp(64px, 8vw, 108px);
+  padding-bottom: var(--closing-gap);
   color: var(--cream);
   scroll-margin-top: 4rem;
 }
 .concert-guestbook__inner {
-  padding-top: clamp(36px, 5vw, 64px);
+  padding-top: var(--closing-gap);
   border-top: 1px solid #f8d9a350;
 }
 .concert-guestbook__inner > * { max-width: 36rem; margin-inline: auto; }
 .concert-page .concert-guestbook h2 {
+  margin-top: 0;
   font-size: clamp(25px, 5vw, 40px);
   letter-spacing: 0.04em;
   text-align: center;
@@ -1047,3 +1051,5 @@
 
 /* 共用頁尾的資料同步狀態由 sheet-live.js 更新；活動頁沒有載入它，所以不顯示這一行。 */
 .concert-page .data-status-footer { display: none; }
+/* 留言板底部已留好 --closing-gap，頁尾不再另加上邊距。 */
+.concert-page .site-footer { margin-top: 0; }
