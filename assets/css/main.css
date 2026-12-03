@@ -632,7 +632,11 @@ p, li { text-wrap: pretty; }
 .donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-concert img { display: block; width: 100%; height: auto; }
 .donate-concert > span { display: block; padding: 0.75rem 1rem; font-weight: 750; }
+.donate-video-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.donate-video-heading h2 { margin: 0; }
+.donate-video-heading button[hidden] { display: none; }
 .donate-video-track {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: min(86%, 20rem);
@@ -643,18 +647,16 @@ p, li { text-wrap: pretty; }
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-snap-type: x mandatory;
   scrollbar-color: var(--line-strong) var(--surface-2);
 }
-.donate-video-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
-.donate-video-media { position: relative; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; scroll-snap-align: start; border-radius: var(--radius-sm); background: var(--brand-950); }
-.donate-video-media:has(iframe) { min-height: 200px; }
-.donate-video-preview { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.donate-video-track.is-moving { overflow-x: hidden; scrollbar-width: none; }
+.donate-video-media { min-width: 0; overflow: hidden; border-radius: var(--radius-sm); }
+.donate-video-preview { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--brand-950); cursor: pointer; }
 .donate-video-preview:focus-visible { outline-offset: -4px; }
 .donate-video-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .donate-video-preview:hover img { opacity: 0.86; }
-.donate-video-track.is-dragging .donate-video-preview { cursor: grabbing; }
-.donate-video-media iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+.donate-video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; }
+.donate-video-player a { display: inline-flex; align-items: center; min-height: 44px; margin-inline: 0.4rem; font-size: 0.9rem; }
 .donate-ways { display: grid; gap: 1rem; }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
