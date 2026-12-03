@@ -686,11 +686,6 @@ p, li { text-wrap: pretty; }
   color-scheme: light;
   background: transparent;
 }
-@media (prefers-color-scheme: dark) {
-  /* 卡片外的提示字（送出副本、勿送密碼）是固定深色字，深色頁面上看不見；
-     深色模式在表單欄鋪一塊淺色圓角底板，頁面兩側仍是深色。 */
-  .donate-frame { background: #e9f0f2; border-radius: var(--radius); }
-}
 @media (min-width: 960px) {
   .donate-support {
     display: grid;
@@ -707,13 +702,9 @@ p, li { text-wrap: pretty; }
     padding-top: 12px;
   }
   /* 表單卡片兩側各有約 5% 內距，右移讓卡片右緣對齊版面。 */
-  .donate-frame { height: 1700px; margin-right: -5.3%; width: 105.3%; }
+  .donate-frame { height: 1740px; margin-right: -5.3%; width: 105.3%; }
   /* 超出的只是表單透明內距，裁掉以免窄桌面出現橫向捲動。 */
   .donate-support { overflow-x: clip; }
-}
-@media (min-width: 960px) and (prefers-color-scheme: dark) {
-  /* 有底板時不再外推，底板本身對齊版面右緣。 */
-  .donate-frame { margin-right: 0; width: 100%; }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
