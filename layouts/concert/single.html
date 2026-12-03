@@ -192,6 +192,22 @@
     </div>
   </section>
 
+  <section class="concert-collage" id="album" aria-labelledby="album-title">
+    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-title album-action">
+      <div class="concert-collage__photos" aria-hidden="true">
+        {{- range slice "opening" "nth-ensemble" "posters" "stage-group" "stage-prep" "sound-team" "lesson" "harmonicas" "rehearsal-group" "booth" "expo-stage" "duet" "studio" "auditorium" }}
+        <span class="concert-collage__photo">
+          <img src="{{ printf "images/1151/collage/%s.webp" . | relURL }}" width="300" height="210" alt="" loading="lazy" decoding="async">
+        </span>
+        {{- end }}
+      </div>
+      <div class="concert-collage__copy">
+        <h2 id="album-title">翻開我們的相簿</h2>
+        <span class="concert-collage__action" id="album-action">看完整相簿 <span aria-hidden="true">↗</span></span>
+      </div>
+    </a>
+  </section>
+
   {{- with $concert.credits }}
   <section class="concert-staff" id="credits" aria-labelledby="credits-title">
     <div class="concert-wrap">

@@ -619,14 +619,127 @@
   .concert-outro { padding: 90px 0 110px; }
 }
 
+/* ---------- 相簿 ---------- */
+
+.concert-collage {
+  background:
+    radial-gradient(ellipse at 13% 10%, #f9dcdf 0, transparent 52%),
+    radial-gradient(ellipse at 90% 80%, #f5dcae 0, transparent 56%),
+    #fff4e4;
+  color: var(--ink);
+}
+.concert-collage__link {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: 410px;
+  overflow: hidden;
+  place-items: center;
+}
+.concert-collage__photos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.concert-collage__photo {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--size, clamp(112px, 14vw, 238px));
+  padding: 5px 5px 14px;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 3px 8px #49354729, 0 12px 22px #57424a31;
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) rotate(calc(var(--angle) + var(--dr, 0deg)));
+}
+.concert-collage__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.concert-collage__photo:nth-child(1) { --x: 3%; --y: 23%; --angle: -13deg; }
+.concert-collage__photo:nth-child(2) { --x: 17%; --y: 16%; --angle: 9deg; }
+.concert-collage__photo:nth-child(3) { --x: 29%; --y: 28%; --angle: -7deg; }
+.concert-collage__photo:nth-child(4) { --x: 16%; --y: 48%; --angle: -6deg; --size: clamp(148px, 17vw, 280px); z-index: 2; }
+.concert-collage__photo:nth-child(5) { --x: 1%; --y: 65%; --angle: 10deg; }
+.concert-collage__photo:nth-child(6) { --x: 28%; --y: 75%; --angle: 11deg; }
+.concert-collage__photo:nth-child(7) { --x: 10%; --y: 91%; --angle: -12deg; }
+.concert-collage__photo:nth-child(8) { --x: 97%; --y: 18%; --angle: 13deg; }
+.concert-collage__photo:nth-child(9) { --x: 83%; --y: 21%; --angle: -10deg; }
+.concert-collage__photo:nth-child(10) { --x: 71%; --y: 12%; --angle: 8deg; }
+.concert-collage__photo:nth-child(11) { --x: 85%; --y: 55%; --angle: 8deg; --size: clamp(142px, 16vw, 258px); z-index: 2; }
+.concert-collage__photo:nth-child(12) { --x: 99%; --y: 75%; --angle: -11deg; }
+.concert-collage__photo:nth-child(13) { --x: 72%; --y: 81%; --angle: -8deg; }
+.concert-collage__photo:nth-child(14) { --x: 88%; --y: 93%; --angle: 13deg; }
+.concert-collage__copy {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  text-align: center;
+  padding: 22px 14px;
+}
+.concert-page .concert-collage__copy h2 {
+  font-size: clamp(30px, 4vw, 55px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+.concert-collage__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 19px;
+  border: 1px solid #ad8b95;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.concert-collage__link:hover .concert-collage__action,
+.concert-collage__link:focus-visible .concert-collage__action {
+  background: var(--night);
+  color: var(--cream);
+}
+.concert-collage__link:focus-visible .concert-collage__action {
+  outline: 2px solid var(--night);
+  outline-offset: 4px;
+}
+
+@media (min-width: 800px) {
+  .concert-collage__link { height: clamp(440px, 36vw, 560px); }
+  .concert-collage__photo { padding: 8px 8px 20px; }
+}
+
+@media (max-width: 799px) {
+  .concert-collage__photo { --size: clamp(105px, 35vw, 168px); }
+  .concert-collage__photo:nth-child(1) { --x: 0%; --y: 22%; }
+  .concert-collage__photo:nth-child(2) { --x: 28%; --y: 11%; }
+  .concert-collage__photo:nth-child(3) { display: none; }
+  .concert-collage__photo:nth-child(4) { --x: 44%; --y: 23%; --size: clamp(134px, 41vw, 200px); }
+  .concert-collage__photo:nth-child(5) { --x: 1%; --y: 78%; }
+  .concert-collage__photo:nth-child(6) { --x: 22%; --y: 90%; }
+  .concert-collage__photo:nth-child(7) { display: none; }
+  .concert-collage__photo:nth-child(8) { --x: 100%; --y: 23%; }
+  .concert-collage__photo:nth-child(9) { --x: 65%; --y: 9%; }
+  .concert-collage__photo:nth-child(10) { display: none; }
+  .concert-collage__photo:nth-child(11) { --x: 88%; --y: 82%; --size: clamp(134px, 38vw, 184px); }
+  .concert-collage__photo:nth-child(12) { display: none; }
+  .concert-collage__photo:nth-child(13) { --x: 57%; --y: 80%; }
+  .concert-collage__photo:nth-child(14) { --x: 64%; --y: 98%; }
+}
+
 /* ---------- 製作名單 ---------- */
-/* 接在「我們現場見」之後，延續同一片夜色；兩社並列、份量對等。 */
 
 .concert-staff {
   padding: 8px 0 96px;
   background: var(--deep);
   color: #fff;
 }
+.concert-collage + .concert-staff { padding-top: clamp(48px, 6vw, 95px); }
 .concert-staff .concert-eyebrow { color: var(--gold); }
 .concert-staff h3 {
   padding-bottom: 10px;
@@ -707,6 +820,7 @@
   html:has(.concert-page) { scroll-behavior: auto; }
   .concert-title { animation: none; }
   .concert-button { transition: none; }
+  .concert-collage__action { transition: none; }
 }
 
 /* 列印或存成 PDF 時，尚未捲到的區塊也要完整顯示。 */

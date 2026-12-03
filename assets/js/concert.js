@@ -117,9 +117,18 @@
     Array.prototype.forEach.call(targets, function (el) { observer.observe(el); });
   }
 
+  function scatterAlbumPhotos() {
+    document.querySelectorAll(".concert-collage__photo").forEach(function (photo) {
+      photo.style.setProperty("--dx", (Math.random() * 20 - 10).toFixed(1) + "px");
+      photo.style.setProperty("--dy", (Math.random() * 20 - 10).toFixed(1) + "px");
+      photo.style.setProperty("--dr", (Math.random() * 8 - 4).toFixed(1) + "deg");
+    });
+  }
+
   updateStatus();
   setupTabs();
   setupCopy();
+  scatterAlbumPhotos();
   revealOnScroll();
   setInterval(updateStatus, 60 * 1000);
   document.addEventListener("visibilitychange", function () {
