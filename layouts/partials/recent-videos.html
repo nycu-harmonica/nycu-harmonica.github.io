@@ -1,5 +1,6 @@
+{{ $home := .IsHome }}
 {{ with site.Data.donate_videos }}
-<section class="donate-videos" aria-labelledby="donate-videos-title">
+<section class="recent-videos{{ if $home }} section container{{ end }}"{{ if $home }} id="recent-videos"{{ end }} aria-labelledby="donate-videos-title">
   <h2 id="donate-videos-title">近期影片</h2>
   <ul class="donate-video-track" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-video-track>
     {{ range . }}

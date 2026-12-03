@@ -620,7 +620,7 @@ p, li { text-wrap: pretty; }
 .donate-hero :focus-visible, .header-donate:focus-visible { outline-color: #fff; }
 .donate-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
 .donate-details { display: grid; gap: clamp(2.25rem, 6vw, 4rem); }
-.donate-details h2 { margin: 0 0 0.75rem; color: var(--heading); font-size: clamp(1.5rem, 4vw, 2.15rem); }
+.donate-details h2, .recent-videos h2 { margin: 0 0 0.75rem; color: var(--heading); font-size: clamp(1.5rem, 4vw, 2.15rem); }
 .donate-details h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
 .donate-details p { margin: 0.45rem 0 0; }
 .donate-details .more-link span { margin-inline-start: 0.35em; }
@@ -664,7 +664,7 @@ p, li { text-wrap: pretty; }
 }
 .donate-video-dialog::backdrop { background: rgba(4, 16, 23, 0.78); }
 .donate-video-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem; }
-.donate-video-dialog-heading h3 { min-width: 0; overflow-wrap: anywhere; }
+.donate-video-dialog-heading h3 { min-width: 0; margin: 0; color: var(--heading); font-size: 1.15rem; overflow-wrap: anywhere; }
 .donate-video-dialog-heading .btn { white-space: nowrap; }
 .donate-video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100dvh - 9rem); border: 0; border-radius: var(--radius-sm); background: #000; }
 .donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-size: 0.9rem; }
