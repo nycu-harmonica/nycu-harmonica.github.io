@@ -671,11 +671,7 @@ p, li { text-wrap: pretty; }
 .donate-ways { display: grid; gap: 1rem; }
 .donate-form {
   margin-bottom: 1rem;
-  padding: clamp(0.75rem, 3vw, 1.75rem);
   scroll-margin-top: 5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
 .donate-form a { display: inline-block; margin: 0.5rem 0 1rem; }
 .donate-form iframe {
@@ -683,7 +679,6 @@ p, li { text-wrap: pretty; }
   width: 100%;
   height: clamp(1740px, 2520px - 115vw, 2160px);
   border: 0;
-  border-radius: var(--radius-sm);
   background: #fff;
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
