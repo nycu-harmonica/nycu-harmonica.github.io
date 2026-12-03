@@ -195,7 +195,6 @@ events:
           - { part: 和弦, names: [薛亦均] }
       - title: Oblivion
         attribution: "Astor Piazzolla"
-        subtitle: "電影《Enrico IV》配樂"
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [洪軾凱, 白柏毅, 廖傑克, 蔡培婷, 翁詠筑] }
@@ -203,7 +202,6 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
       - title: 加勒比海盜
         attribution: "Klaus Badelt"
-        subtitle: "《神鬼奇航：鬼盜船魔咒》配樂"
         cover:
           image: images/1151/program/pirates.webp
           credit: "《鬼盜船魔咒》電影原聲帶"
