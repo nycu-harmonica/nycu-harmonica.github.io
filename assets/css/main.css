@@ -275,13 +275,16 @@ p, li { text-wrap: pretty; }
 }
 
 /* ---------- 首頁演出橫幅 ---------- */
-.home-concert {
+.home-concert-inner {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
   color: #fff7e7;
   background: #292744;
-  border-bottom: 1px solid #635977;
+  border: 1px solid #635977;
+  border-radius: var(--radius-lg);
 }
-.home-concert-inner { position: relative; isolation: isolate; padding-block: clamp(1.25rem, 3vw, 2.25rem); }
 .home-concert-inner img {
   position: absolute;
   z-index: -1;
@@ -338,14 +341,25 @@ p, li { text-wrap: pretty; }
 .hero h1 .hero-title-line { font-size: clamp(2.4rem, 11vw, 4.25rem); font-weight: 900; letter-spacing: 0.06em; margin-top: 0.15rem; }
 .hero-subtitle { margin: 0 0 1.5rem; font-size: 1.05rem; line-height: 1.75; color: #e5f4f8; max-width: 34rem; }
 .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-.hero-actions .btn { flex: 1 1 10rem; }
+.hero-facts {
+  display: grid;
+  gap: 0.65rem 1.25rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.92rem;
+}
+.hero-facts > div { display: flex; flex-wrap: wrap; gap: 0.15rem 0.75rem; }
+.hero-facts dt { color: #f8d9a3; font-weight: 700; }
+.hero-facts dd { margin: 0; }
 
 @media (min-width: 860px) {
-  .hero { padding: 4.5rem 0 4.75rem; }
-  .hero-inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: 3rem; }
-  .hero-visual { order: 0; width: min(100%, 380px); justify-self: end; }
+  .hero { padding: 3.5rem 0 3.75rem; }
+  .hero-inner { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
+  .hero-visual { order: 0; width: min(100%, 310px); justify-self: end; }
   .hero-visual img { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.12), 0 0 0 11px rgba(255, 255, 255, 0.35), 0 30px 70px rgba(0, 0, 0, 0.3); }
-  .hero-actions .btn { flex: 0 0 auto; }
+  .hero-facts { grid-template-columns: repeat(3, max-content); }
+  .hero-facts > div { display: block; }
 }
 
 /* ---------- Sections ---------- */
@@ -374,7 +388,20 @@ p, li { text-wrap: pretty; }
 .more-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; white-space: nowrap; }
 .section + .section { padding-top: 1rem; }
 
+.home-about { display: grid; gap: 1.25rem 3rem; align-items: start; }
 .home-about .prose { max-width: var(--content); }
+.home-about .prose p { margin: 0.65rem 0 0.25rem; }
+.home-visit {
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.home-visit h3 { margin: 0; color: var(--heading); font-size: 1.12rem; }
+.home-visit p { margin: 0.4rem 0 0.8rem; color: var(--ink-soft); }
+@media (min-width: 760px) {
+  .home-about { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+}
 .activity-feature {
   display: flex;
   flex-wrap: wrap;

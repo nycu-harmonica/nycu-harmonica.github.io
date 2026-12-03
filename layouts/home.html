@@ -1,5 +1,4 @@
 {{ define "main" }}
-{{ partial "home-concert.html" . }}
 <section class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
@@ -7,8 +6,13 @@
       <p class="hero-subtitle">從第一個音到登台合奏，零基礎也歡迎。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
-        <a class="btn btn-ghost btn-large" href="{{ "/activities/" | relURL }}">看活動</a>
+        <a class="btn btn-ghost btn-large" href="#calendar">查看行事曆</a>
       </div>
+      <dl class="hero-facts">
+        <div><dt>社課</dt><dd>開學期間每週二晚上</dd></div>
+        <div><dt>地點</dt><dd>學生活動中心 1 樓聯誼廳</dd></div>
+        <div><dt>參加資格</dt><dd>不限校內同學</dd></div>
+      </dl>
     </div>
     <div class="hero-visual" aria-hidden="true">
       <img src="{{ "images/bamboo-hero-mark.webp" | relURL }}" width="960" height="960" alt="" fetchpriority="high" decoding="async">
@@ -16,12 +20,27 @@
   </div>
 </section>
 
+<section class="section container home-about" id="join" aria-labelledby="home-about">
+  <div>
+    <h2 id="home-about">認識竹韻</h2>
+    <div class="prose">{{ .Content }}</div>
+    <a class="more-link" href="{{ "/about/" | relURL }}">社團介紹<span aria-hidden="true"> →</span></a>
+  </div>
+  <div class="home-visit">
+    <h3>第一次來社課？</h3>
+    <p>歡迎先來旁聽。想借琴或確認當週上課時間，可以在 Discord 詢問。</p>
+    <a class="btn btn-small" href="{{ "/discord/" | relURL }}">加入 Discord</a>
+  </div>
+</section>
+
+{{ partial "home-concert.html" . }}
+
 <section class="section container" id="calendar" aria-labelledby="home-activities">
   <div class="section-head">
-    <h2 id="home-activities">社課與演出</h2>
-    <a class="more-link" href="{{ "/activities/#calendar" | relURL }}">查看行事曆<span aria-hidden="true"> →</span></a>
+    <h2 id="home-activities">社團行事曆</h2>
+    <a class="more-link" href="{{ "/activities/" | relURL }}">活動與節目單<span aria-hidden="true"> →</span></a>
   </div>
-  <p>開學期間每週二晚上，在陽明交大學生活動中心 1 樓聯誼廳上社課。</p>
+  {{ partial "calendar-embed.html" . }}
 </section>
 
 <section class="section container" id="updates" aria-labelledby="updates-title">
@@ -45,12 +64,4 @@
   </p>
 </section>
 
-<section class="section container home-about" id="join" aria-labelledby="home-about">
-  <h2 id="home-about">認識竹韻</h2>
-  <div class="prose">{{ .Content }}</div>
-  <div class="page-actions">
-    <a class="btn btn-small" href="{{ "/about/" | relURL }}">社團介紹</a>
-    <a class="btn btn-small" href="{{ "/participate/" | relURL }}">加入社團</a>
-  </div>
-</section>
 {{ end }}
