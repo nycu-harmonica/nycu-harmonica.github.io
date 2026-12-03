@@ -655,8 +655,22 @@ p, li { text-wrap: pretty; }
 .donate-video-preview:focus-visible { outline-offset: -4px; }
 .donate-video-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .donate-video-preview:hover img { opacity: 0.86; }
-.donate-video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 0; }
-.donate-video-player a { display: inline-flex; align-items: center; min-height: 44px; margin-inline: 0.4rem; font-size: 0.9rem; }
+.donate-video-dialog {
+  width: min(52rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(0.65rem, 2vw, 1rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+.donate-video-dialog::backdrop { background: rgba(4, 16, 23, 0.78); }
+.donate-video-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem; }
+.donate-video-dialog-heading h3 { min-width: 0; overflow-wrap: anywhere; }
+.donate-video-dialog-heading .btn { white-space: nowrap; }
+.donate-video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100dvh - 9rem); border: 0; border-radius: var(--radius-sm); background: #000; }
+.donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-size: 0.9rem; }
 .donate-ways { display: grid; gap: 1rem; }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
