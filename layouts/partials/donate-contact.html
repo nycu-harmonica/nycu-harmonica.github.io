@@ -1,0 +1,9 @@
+<div class="donate-contact">
+  <div class="donate-contact__actions">
+    <span>{{ . }}</span>
+    <button type="button" class="donate-contact__copy" data-copy-email="{{ . }}" aria-label="複製信箱" title="複製信箱" hidden>
+      {{ partial "icon.html" (dict "name" "copy") }}
+    </button>
+  </div>
+  <span class="donate-contact__status" role="status"></span>
+</div>

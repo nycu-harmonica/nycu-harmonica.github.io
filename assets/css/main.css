@@ -685,8 +685,22 @@ p, li { text-wrap: pretty; }
 .donate-ways p { margin-bottom: 1rem; }
 .donate-ways .btn { margin-top: auto; }
 .donate-contact { margin-top: auto; font-size: 0.9rem; overflow-wrap: anywhere; }
-.donate-contact__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; }
-.donate-contact__actions [hidden] { display: none; }
+.donate-contact__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.donate-contact__copy {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--link);
+  cursor: pointer;
+}
+.donate-contact__copy:hover { background: var(--surface-2); }
+.donate-contact__copy[hidden] { display: none; }
+.donate-contact__copy .icon { width: 18px; height: 18px; }
 .donate-contact__status { display: block; color: var(--ink-soft); }
 @media (min-width: 800px) {
   .donate-hero-inner, .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
