@@ -646,7 +646,7 @@ p, li { text-wrap: pretty; }
   overscroll-behavior-inline: contain;
   scrollbar-color: var(--line-strong) var(--surface-2);
 }
-.donate-video-track.is-moving { overflow-x: hidden; scrollbar-width: none; }
+.donate-video-track.is-moving { scrollbar-width: none; }
 .donate-video-media { min-width: 0; overflow: hidden; border-radius: var(--radius-sm); }
 .donate-video-preview { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--brand-950); cursor: pointer; }
 .donate-video-preview:focus-visible { outline-offset: -4px; }

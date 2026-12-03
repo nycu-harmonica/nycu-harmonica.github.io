@@ -20,6 +20,8 @@
   let position;
   let lastTime;
   let cycleWidth;
+  let touching = false;
+  let gestureTimer;
 
   function measure() {
     cycleWidth = repeated.offsetLeft - first.offsetLeft;
@@ -47,9 +49,41 @@
     }
   }
 
+  function resumeAfterGesture() {
+    clearTimeout(gestureTimer);
+    gestureTimer = setTimeout(() => {
+      gestureTimer = undefined;
+      if (!opener && !touching) setMoving(!motion.matches);
+    }, 900);
+  }
+
+  track.addEventListener("touchstart", () => {
+    touching = true;
+    clearTimeout(gestureTimer);
+    gestureTimer = undefined;
+    setMoving(false);
+  }, { passive: true });
+  function finishTouch(event) {
+    if (!touching || event.touches.length) return;
+    touching = false;
+    resumeAfterGesture();
+  }
+  window.addEventListener("touchend", finishTouch, { passive: true });
+  window.addEventListener("touchcancel", finishTouch, { passive: true });
+  track.addEventListener("wheel", (event) => {
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) && !(event.shiftKey && event.deltaY)) return;
+    if (request !== undefined) setMoving(false);
+    resumeAfterGesture();
+  }, { passive: true });
+  track.addEventListener("scroll", () => {
+    if (gestureTimer !== undefined) resumeAfterGesture();
+  }, { passive: true });
+
   track.addEventListener("focusin", () => setMoving(false));
   track.addEventListener("focusout", (event) => {
-    if (!opener && !track.contains(event.relatedTarget)) setMoving(!motion.matches);
+    if (!opener && !touching && gestureTimer === undefined && !track.contains(event.relatedTarget)) {
+      setMoving(!motion.matches);
+    }
   });
   motion.addEventListener("change", () => {
     if (motion.matches) setMoving(false);
@@ -77,6 +111,8 @@
     }
 
     setMoving(false);
+    clearTimeout(gestureTimer);
+    gestureTimer = undefined;
     opener = preview.parentElement.hasAttribute("aria-hidden") ? track : preview;
     title.textContent = preview.dataset.videoTitle;
     fallback.href = watchUrl;
