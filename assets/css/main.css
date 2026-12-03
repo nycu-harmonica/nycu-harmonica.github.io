@@ -617,6 +617,45 @@ p, li { text-wrap: pretty; }
   .page-grid > .page-aside { order: 0; }
 }
 
+/* ---------- 公開帳務 ---------- */
+.finance-page { max-width: 58rem; font-variant-numeric: tabular-nums; }
+.finance-header h1 { margin: 0; color: var(--heading); font-size: clamp(1.65rem, 5vw, 2.5rem); line-height: 1.3; }
+.finance-header p { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 0.5rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+.finance-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.5rem 0 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.finance-totals > div { padding: 0.75rem clamp(0.6rem, 3vw, 1.25rem); }
+.finance-totals > div + div { border-inline-start: 1px solid var(--line); }
+.finance-totals dt { color: var(--ink-soft); font-size: 0.85rem; }
+.finance-totals dd { margin: 0.15rem 0 0; color: var(--heading); font-size: clamp(1.15rem, 4vw, 1.8rem); font-weight: 800; }
+.finance-totals .finance-negative { color: var(--amber-ink); }
+.finance-breakdown { display: grid; gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
+.finance-breakdown h2 { margin: 0 0 0.35rem; color: var(--heading); font-size: 1.2rem; }
+.finance-list { margin: 0; }
+.finance-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.finance-list dd { margin: 0; font-weight: 650; text-align: right; }
+.finance-expense-list > div::after {
+  content: "";
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--link) var(--expense-share), var(--surface-sunk) var(--expense-share));
+}
+@media (min-width: 680px) {
+  .finance-breakdown { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+
 /* ---------- 內文 ---------- */
 .prose { overflow-wrap: anywhere; }
 .prose h1 { color: var(--heading); }

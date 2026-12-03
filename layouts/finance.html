@@ -1,0 +1,46 @@
+{{ define "main" }}
+{{ $income := 0 }}
+{{ range .Params.income }}{{ $income = add $income .amount }}{{ end }}
+{{ $expenses := 0 }}
+{{ range .Params.expenses }}{{ $expenses = add $expenses .amount }}{{ end }}
+{{ $net := sub (float $income) $expenses }}
+<article class="container section finance-page">
+  <header class="finance-header">
+    <h1>{{ .Title }}</h1>
+    <p>
+      <span><time datetime="{{ .Params.periodStart }}">{{ time.Format "2006/01/02" .Params.periodStart }}</time>–<time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time></span>
+      <span>已入帳・新臺幣</span>
+    </p>
+  </header>
+
+  <dl class="finance-totals">
+    <div><dt>總收入</dt><dd>{{ lang.FormatNumberCustom 0 $income }}</dd></div>
+    <div><dt>總支出</dt><dd>{{ lang.FormatNumberCustom 0 $expenses }}</dd></div>
+    <div><dt>收支差額</dt><dd{{ if lt $net 0 }} class="finance-negative"{{ end }}>{{ lang.FormatNumberCustom 0 $net }}</dd></div>
+  </dl>
+
+  <div class="finance-breakdown">
+    <section aria-labelledby="finance-expenses">
+      <h2 id="finance-expenses">支出用途</h2>
+      <dl class="finance-list finance-expense-list">
+        {{ range sort .Params.expenses "amount" "desc" }}
+        <div style="--expense-share: {{ printf "%.2f" (div (mul .amount 100.0) $expenses) }}%">
+          <dt>{{ .label }}</dt>
+          <dd>{{ lang.FormatNumberCustom 0 .amount }}</dd>
+        </div>
+        {{ end }}
+      </dl>
+    </section>
+    <section aria-labelledby="finance-income">
+      <h2 id="finance-income">收入來源</h2>
+      <dl class="finance-list">
+        {{ range sort .Params.income "amount" "desc" }}
+        <div><dt>{{ .label }}</dt><dd>{{ lang.FormatNumberCustom 0 .amount }}</dd></div>
+        {{ end }}
+      </dl>
+    </section>
+  </div>
+
+  <a class="btn btn-primary" href="{{ .Params.donationUrl }}">捐款支持竹韻</a>
+</article>
+{{ end }}
