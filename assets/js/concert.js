@@ -103,6 +103,105 @@
     });
   }
 
+  // 頁尾上方的留言板：用 Guestbooks 的公開 API 讀留言、送留言，介面保持中文。
+  function setupGuestbook() {
+    var root = document.querySelector("[data-guestbook]");
+    if (!root || !window.fetch || !window.FormData) return;
+    var host = "https://guestbooks.meadow.cafe";
+    var id = root.getAttribute("data-guestbook");
+    var form = root.querySelector(".concert-guestbook__form");
+    var button = form.querySelector("button[type=submit]");
+    var status = root.querySelector(".concert-guestbook__status");
+    var box = root.querySelector(".concert-guestbook__messages");
+    var note = root.querySelector(".concert-guestbook__note");
+    var list = root.querySelector(".concert-guestbook__list");
+    var more = root.querySelector(".concert-guestbook__more");
+    var page = 1;
+    var loading = false;
+    var dateFormat = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+
+    function item(message, reply) {
+      var li = document.createElement("li");
+      if (reply) li.className = "is-reply";
+      var meta = document.createElement("p");
+      meta.className = "concert-guestbook__meta";
+      var name = document.createElement("b");
+      name.textContent = message.Name;
+      meta.appendChild(name);
+      var when = new Date(message.CreatedAt);
+      if (!isNaN(when)) {
+        var time = document.createElement("time");
+        time.dateTime = message.CreatedAt;
+        time.textContent = dateFormat.format(when);
+        meta.appendChild(time);
+      }
+      var text = document.createElement("p");
+      text.className = "concert-guestbook__text";
+      text.textContent = message.Text;
+      li.append(meta, text);
+      return li;
+    }
+
+    function load(reset) {
+      if (loading) return;
+      loading = true;
+      if (reset) page = 1;
+      more.disabled = true;
+      fetch(host + "/api/v2/get-guestbook-messages/" + id + "?page=" + page + "&limit=20")
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var messages = (data && data.messages) || [];
+          if (reset) list.textContent = "";
+          messages.forEach(function (message) {
+            if (message.ParentMessageID != null) return;
+            list.appendChild(item(message, false));
+            (message.Replies || []).forEach(function (r) { list.appendChild(item(r, true)); });
+          });
+          box.hidden = false;
+          note.textContent = list.children.length ? "" : "還沒有人留言，來當第一個吧。";
+          more.hidden = !(data && data.pagination && data.pagination.hasNext);
+          page += 1;
+        })
+        .catch(function () {
+          box.hidden = false;
+          note.textContent = "留言暫時載入不了，請稍後再重新整理。";
+        })
+        .then(function () {
+          loading = false;
+          more.disabled = false;
+        });
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      status.classList.remove("is-error");
+      status.textContent = "送出中…";
+      fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) })
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
+        })
+        .then(function (result) {
+          if (!result || result.success !== true) throw new Error("rejected");
+          form.reset();
+          status.textContent = "謝謝你的留言！";
+          load(true);
+        })
+        .catch(function () {
+          status.classList.add("is-error");
+          status.textContent = "留言沒有送出，請稍後再試一次。";
+        })
+        .then(function () { button.disabled = false; });
+    });
+    more.addEventListener("click", function () { load(false); });
+    load(true);
+  }
+
   // 「我們現場見」的 hashtag：點一下複製。
   function setupCopy() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
@@ -153,6 +252,7 @@
   setupTabs();
   setupCoverDialog();
   setupCopy();
+  setupGuestbook();
   scatterAlbumPhotos();
   revealOnScroll();
   setInterval(updateStatus, 60 * 1000);

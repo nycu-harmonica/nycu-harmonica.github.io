@@ -942,6 +942,80 @@
   text-underline-offset: 0.25em;
 }
 
+
+/* ---------- 留言板 ---------- */
+
+.concert-guestbook {
+  padding-bottom: clamp(64px, 8vw, 108px);
+  color: var(--cream);
+  scroll-margin-top: 4rem;
+}
+.concert-guestbook__inner {
+  padding-top: clamp(36px, 5vw, 64px);
+  border-top: 1px solid #f8d9a350;
+}
+.concert-guestbook__inner > * { max-width: 36rem; margin-inline: auto; }
+.concert-page .concert-guestbook h2 {
+  font-size: clamp(25px, 5vw, 40px);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.concert-guestbook__lead {
+  margin-top: 14px;
+  color: #fffdf2d9;
+  font-size: 15px;
+  text-align: center;
+}
+.concert-guestbook__form { display: grid; gap: 14px; margin-top: 28px; }
+.concert-guestbook__field { display: grid; gap: 6px; }
+.concert-guestbook__field span { color: #fffdf2b3; font-size: 13px; letter-spacing: 0.12em; }
+.concert-guestbook__field :is(input, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border: 1px solid #fffaf133;
+  border-radius: 10px;
+  background: #fffaf10d;
+  color: var(--cream);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.concert-guestbook__field textarea { min-height: 7.5em; resize: vertical; }
+.concert-guestbook__field :is(input, textarea):focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
+.concert-guestbook__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.concert-guestbook .concert-button { border: 0; background: var(--gold); font-family: inherit; cursor: pointer; }
+.concert-guestbook .concert-button:disabled { opacity: 0.6; cursor: progress; }
+.concert-guestbook .concert-button:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.concert-guestbook__status { color: #fffdf2d9; font-size: 14px; }
+.concert-guestbook__status.is-error { color: #ffb3c4; }
+.concert-guestbook__messages { margin-top: clamp(36px, 5vw, 52px); }
+.concert-guestbook__note { color: #fffdf2a6; font-size: 14px; text-align: center; }
+.concert-guestbook__note:empty { display: none; }
+.concert-guestbook__list > li { padding: 16px 0; border-top: 1px solid #fffaf11f; }
+.concert-guestbook__list > li:first-child { border-top: 0; padding-top: 0; }
+.concert-guestbook__list > li.is-reply { margin-inline-start: 1.25rem; padding-inline-start: 14px; border-top: 0; border-inline-start: 2px solid #f8d9a366; padding-block: 2px; margin-bottom: 14px; }
+.concert-guestbook__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.concert-guestbook__meta b { font-size: 15px; overflow-wrap: anywhere; }
+.concert-guestbook__meta time { color: #fffdf28c; font-size: 12px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.concert-guestbook__text { margin-top: 4px; color: #fffdf2d9; font-size: 15px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.concert-guestbook__more {
+  display: block;
+  margin: 8px auto 0;
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.concert-guestbook__more[hidden] { display: none; }
+.concert-guestbook__credit { margin-top: 28px; color: #fffdf273; font-size: 12px; text-align: center; }
+.concert-guestbook__credit a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+
 /* ---------- 動態 ---------- */
 
 .concert-motion .concert-heading,

@@ -341,6 +341,35 @@
       </div>
     </div>
   </section>
+  {{- with $concert.guestbook }}
+  {{/* 留言板：表單直接送到 Guestbooks，留言由 concert.js 用 Guestbooks 的公開 API 載入。 */}}
+  <section class="concert-guestbook" id="guestbook" aria-labelledby="guestbook-title">
+    <div class="concert-wrap concert-guestbook__inner" data-guestbook="{{ . }}">
+      <h2 id="guestbook-title">留言板</h2>
+      <p class="concert-guestbook__lead">聽完演出有什麼想說的？留一句話給台上的大家。</p>
+      <form class="concert-guestbook__form" action="https://guestbooks.meadow.cafe/guestbook/{{ . }}/submit" method="post">
+        <label class="concert-guestbook__field">
+          <span>名字</span>
+          <input type="text" name="name" maxlength="40" autocomplete="nickname" required>
+        </label>
+        <label class="concert-guestbook__field">
+          <span>留言</span>
+          <textarea name="text" rows="4" maxlength="1000" required></textarea>
+        </label>
+        <div class="concert-guestbook__actions">
+          <button class="concert-button" type="submit">送出留言</button>
+          <p class="concert-guestbook__status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="concert-guestbook__messages" hidden>
+        <p class="concert-guestbook__note" aria-live="polite"></p>
+        <ol class="concert-guestbook__list"></ol>
+        <button class="concert-guestbook__more" type="button" hidden>看更多留言</button>
+      </div>
+      <p class="concert-guestbook__credit">留言板由 <a href="https://guestbooks.meadow.cafe" target="_blank" rel="noopener">Guestbooks</a> 提供</p>
+    </div>
+  </section>
+  {{- end }}
 </main>
 
 {{/* 頁尾沿用全站共用的 footer。 */}}
