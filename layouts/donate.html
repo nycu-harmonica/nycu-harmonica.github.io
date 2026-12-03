@@ -70,12 +70,26 @@
       <div id="donate-instruments">
         <h3>捐贈口琴</h3>
         <p>歡迎捐贈閒置的和弦、低音、半音階或複音口琴。來信可附琴種與照片，方便確認琴況和交接。</p>
-        <a class="btn" href="mailto:{{ . }}?subject={{ "捐贈口琴" | urlquery }}">聯絡捐琴</a>
+        <div class="donate-contact">
+          <span>{{ . }}</span>
+          <div class="donate-contact__actions">
+            <a class="btn" href="mailto:{{ . }}?subject={{ "捐贈口琴" | urlquery }}">聯絡捐琴</a>
+            <button type="button" class="btn" data-copy-email="{{ . }}" hidden>複製信箱</button>
+          </div>
+          <span class="donate-contact__status" role="status"></span>
+        </div>
       </div>
       <div>
         <h3>企業或校外單位</h3>
         <p>歡迎來信洽談樂器、設備或經費贊助，依校方流程辦理。</p>
-        <a class="btn" href="mailto:{{ . }}?subject={{ "贊助竹韻" | urlquery }}">洽談贊助</a>
+        <div class="donate-contact">
+          <span>{{ . }}</span>
+          <div class="donate-contact__actions">
+            <a class="btn" href="mailto:{{ . }}?subject={{ "贊助竹韻" | urlquery }}">洽談贊助</a>
+            <button type="button" class="btn" data-copy-email="{{ . }}" hidden>複製信箱</button>
+          </div>
+          <span class="donate-contact__status" role="status"></span>
+        </div>
       </div>
       {{ end }}
     </div>

@@ -29,6 +29,21 @@
     desktopMedia.addEventListener('change', resetNavOnDesktop);
   }
 
+  document.querySelectorAll('[data-copy-email]').forEach(function (button) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    var status = button.closest('.donate-contact').querySelector('[role="status"]');
+    button.hidden = false;
+    button.addEventListener('click', async function () {
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyEmail);
+        status.textContent = '已複製信箱';
+      } catch {
+        status.textContent = '複製失敗，請手動選取上方的信箱。';
+      }
+    });
+  });
+
   // Google 日曆嵌入：進入畫面 4.5 秒後還沒畫好，就把後方的說明換成「載不出來」與替代資訊。
   // 跨網域 iframe 無法得知內容是否成功，所以說明放在 iframe 下層，日曆畫好時自然被蓋住。
   document.querySelectorAll('[data-calendar-embed]').forEach(function (embed) {
