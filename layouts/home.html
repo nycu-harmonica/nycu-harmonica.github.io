@@ -64,12 +64,9 @@
     {{ end }}{{ end }}
   {{ end }}{{ end }}
   <div id="observe-updates-grid" data-observe-mode="fallback">
-    {{ range slice 0 1 }}
-    {{ $row := . }}
     <ul class="thumbnail-strip observe-update-strip" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>
-      {{ range $index, $preview := $previews }}{{ if eq (mod $index 2) $row }}{{ partial "observe-update-preview.html" $preview }}{{ end }}{{ end }}
+      {{ range $previews }}{{ partial "observe-update-preview.html" . }}{{ end }}
     </ul>
-    {{ end }}
   </div>
   <p class="sr-only" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
     <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
