@@ -68,8 +68,8 @@ pageRef = "/"
 weight = 10
 
 [[menus.main]]
-name = "活動"
-pageRef = "/activities"
+name = "行事曆"
+url = "/#calendar"
 weight = 20
 
 [[menus.main]]

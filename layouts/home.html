@@ -38,7 +38,9 @@
 <section class="section container" id="calendar" aria-labelledby="home-activities">
   <div class="section-head">
     <h2 id="home-activities">社團行事曆</h2>
-    <a class="more-link" href="{{ "/activities/" | relURL }}">活動與節目單<span aria-hidden="true"> →</span></a>
+    {{ with site.GetPage "/1151" }}
+    <a class="more-link" href="{{ .RelPermalink }}">{{ .Title }}節目單<span aria-hidden="true"> →</span></a>
+    {{ end }}
   </div>
   {{ partial "calendar-embed.html" . }}
 </section>

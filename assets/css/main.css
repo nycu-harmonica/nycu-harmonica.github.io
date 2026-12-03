@@ -402,19 +402,6 @@ p, li { text-wrap: pretty; }
 @media (min-width: 760px) {
   .home-about { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 }
-.activity-feature {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 1.2rem 1.35rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.activity-feature h2, .activity-feature h3 { margin: 0; color: var(--heading); font-size: 1.25rem; }
-.activity-feature p { margin: 0.25rem 0 0; color: var(--ink-soft); }
 
 /* ---------- Cards ---------- */
 .card-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }

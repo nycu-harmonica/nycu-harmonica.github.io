@@ -11,7 +11,7 @@
       <h2>網站</h2>
       <ul>
         {{ range site.Menus.main }}
-        {{ if not .Page.IsHome }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
+        {{ if ne .URL site.Home.RelPermalink }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
         {{ end }}
         <li><a href="{{ "/donate/" | relURL }}">支持竹韻</a></li>
         <li><a href="{{ "/finance/" | relURL }}">公開帳務</a></li>

@@ -2,6 +2,7 @@
 title: 首頁
 aliases:
   - /p/
+  - /activities/
 seoTitle: 國立陽明交通大學竹韻口琴社｜官方網站
 description: 國立陽明交通大學竹韻口琴社官方網站——口琴教學、演出、社課與活動資訊。
 ---
