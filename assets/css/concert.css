@@ -691,9 +691,10 @@
 }
 .concert-page .concert-collage__copy h2 {
   font-family: var(--serif);
-  font-size: clamp(30px, 3.2vw, 44px);
+  font-size: clamp(23px, 4.5vw, 40px);
   line-height: 1.25;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px var(--deep), 0 1px 14px var(--deep);
 }
 .concert-collage__action {
   display: inline-flex;
