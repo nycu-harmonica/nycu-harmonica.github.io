@@ -1,21 +1,13 @@
 {{ define "main" }}
-{{ $joinURL := "/discord/" | relURL }}
-{{ $joinLabel := "加入 Discord" }}
 <section class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
-      <p class="hero-kicker">NYCU Bamboo Melody Harmonica Club</p>
       <h1 data-seo-heading>國立陽明交通大學<span class="hero-title-line">竹韻口琴社</span></h1>
-      <p class="hero-subtitle">用一把口琴，吹出屬於你的旋律。<span class="nowrap">1968 年創社，</span><span class="nowrap">2026 年夏天復社，</span><span class="nowrap">零基礎也能</span>從第一個音開始。</p>
+      <p class="hero-subtitle">從第一個音到登台合奏。每週二晚上社課，零基礎也歡迎。</p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-large" data-sheet-join-link href="{{ $joinURL }}">{{ $joinLabel }}</a>
-        <a class="btn btn-ghost btn-large" href="#calendar">看社團行事曆</a>
+        <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
+        <a class="btn btn-ghost btn-large" href="{{ "/activities/" | relURL }}">看活動</a>
       </div>
-      <ul class="hero-facts" aria-label="社課速覽">
-        <li><span class="hero-fact-label">社課</span><strong>每週二晚上</strong></li>
-        <li><span class="hero-fact-label">地點</span><strong>學生活動中心 1F 聯誼廳</strong></li>
-        <li><span class="hero-fact-label">門檻</span><strong>零基礎、不限校內</strong></li>
-      </ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
       <img src="{{ "images/bamboo-hero-mark.webp" | relURL }}" width="960" height="960" alt="" fetchpriority="high" decoding="async">
@@ -23,28 +15,26 @@
   </div>
 </section>
 
-<section class="section container home-intro-grid" aria-labelledby="intro-title">
-  <div class="home-intro">
-    <p class="section-kicker">關於竹韻</p>
-    <h2 id="intro-title">以口琴會友的大學社團</h2>
-    <div class="prose">{{ .Content }}</div>
+<section class="section container" id="calendar" aria-labelledby="home-activities">
+  <div class="section-head">
+    <h2 id="home-activities">社課與演出</h2>
+    <a class="more-link" href="{{ "/activities/#calendar" | relURL }}">查看行事曆<span aria-hidden="true"> →</span></a>
   </div>
-  <aside class="first-steps" aria-labelledby="first-steps-title">
-    <h2 id="first-steps-title">第一次來？</h2>
-    <ol>
-      <li><strong>加入 Discord</strong><span>社課通知、借琴和問問題都在這裡。</span></li>
-      <li><strong>挑一堂社課來看看</strong><span>行事曆上的每週二社課都歡迎旁聽。</span></li>
-      <li><strong>追蹤 Instagram</strong><span>演出、成發與招生消息最先公布。</span></li>
-    </ol>
-    <a class="btn btn-primary" data-sheet-join-link href="{{ $joinURL }}">{{ $joinLabel }}</a>
-  </aside>
+  {{ with site.GetPage "/1151" }}
+  <div class="activity-feature">
+    <div>
+      <h3>{{ .Title }}</h3>
+      <p>2026 竹韻口琴社 × 清大口琴社聯合成發</p>
+    </div>
+    <a class="btn btn-small" href="{{ .RelPermalink }}">查看場次與曲目</a>
+  </div>
+  {{ end }}
 </section>
 
 <section class="section container" id="updates" aria-labelledby="updates-title">
   <div class="section-head">
     <div>
-      <p class="section-kicker">近期動態</p>
-      <h2 id="updates-title">竹韻最近在做什麼</h2>
+      <h2 id="updates-title">近期動態</h2>
     </div>
     <a class="more-link" href="https://chumei.observe.tw/org/465/" target="_blank" rel="noopener noreferrer">看全部動態<span aria-hidden="true"> ↗</span></a>
   </div>
@@ -62,26 +52,12 @@
   </p>
 </section>
 
-<section class="section container" id="calendar" aria-labelledby="calendar-title">
-  <div class="section-head">
-    <div>
-      <p class="section-kicker">行事曆</p>
-      <h2 id="calendar-title">社課、演出與活動</h2>
-    </div>
-  </div>
-  {{ partial "calendar-embed.html" . }}
-</section>
-
-<section class="section container" id="join">
-  <div class="join-banner">
-    <div class="join-banner-copy">
-      <h2>想學口琴嗎？</h2>
-      <p>不需要任何音樂基礎，社課從零開始教。開學後每週二晚上在學生活動中心練習，不限校內同學，歡迎大家加入竹韻口琴社！</p>
-    </div>
-    <div class="join-banner-actions">
-      <a class="btn btn-primary btn-large" data-sheet-join-link href="{{ $joinURL }}">{{ $joinLabel }}</a>
-      <p class="join-banner-contact">想問社課、捐贈樂器或洽談演出？<a href="{{ "/about/#join" | relURL }}">直接聯絡我們</a></p>
-    </div>
+<section class="section container home-about" id="join" aria-labelledby="home-about">
+  <h2 id="home-about">認識竹韻</h2>
+  <div class="prose">{{ .Content }}</div>
+  <div class="page-actions">
+    <a class="btn btn-small" href="{{ "/about/" | relURL }}">社團介紹</a>
+    <a class="btn btn-small" href="{{ "/participate/" | relURL }}">加入社團</a>
   </div>
 </section>
 {{ end }}

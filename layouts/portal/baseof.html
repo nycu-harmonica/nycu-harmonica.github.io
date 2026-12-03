@@ -9,9 +9,11 @@
 </head>
 <body class="portal-body portal-{{ if .IsSection }}list{{ else }}{{ .Layout | default .Kind }}{{ end }}">
   <a class="portal-skip-link" href="#main">跳到主要內容</a>
+  {{ if .IsSection }}{{ partial "header.html" . }}{{ end }}
   <main id="main">
     {{ block "main" . }}{{ end }}
   </main>
+  {{ if .IsSection }}{{ partial "site-js.html" . }}{{ end }}
   {{ $portalJSOptions := dict "targetPath" "js/portal.js" "minify" true }}
   {{ with resources.Get "js/portal.js" | js.Build $portalJSOptions | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>

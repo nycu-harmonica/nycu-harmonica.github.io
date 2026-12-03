@@ -8,10 +8,13 @@
   {{ end }}
 </head>
 <body class="discord-page">
-  <a class="discord-skip-link" href="#main">跳到主要內容</a>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+  {{ partial "header.html" . }}
   <main id="main">
     {{ block "main" . }}{{ end }}
   </main>
+  {{ partial "footer.html" . }}
+  {{ partial "site-js.html" . }}
   {{ $discordJSOptions := dict "targetPath" "js/discord.js" "minify" true }}
   {{ with resources.Get "js/discord.js" | js.Build $discordJSOptions | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>

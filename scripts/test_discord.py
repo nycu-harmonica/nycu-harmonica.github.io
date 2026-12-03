@@ -31,7 +31,7 @@ class DiscordParser(HTMLParser):
         self.has_copy |= "data-copy-invite" in values
 
 
-class HomepageParser(HTMLParser):
+class ParticipationParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.join_links: list[dict[str, str | None]] = []
@@ -55,13 +55,14 @@ def main() -> None:
     assert parser.has_copy, "Discord invite copy action is missing"
     assert "data-discord-status" in html, "Discord live status message is missing"
 
-    homepage_output = ROOT / "public" / "index.html"
-    assert homepage_output.is_file(), "Missing homepage output"
-    homepage = HomepageParser()
-    homepage.feed(homepage_output.read_text(encoding="utf-8"))
-    assert len(homepage.join_links) == 3, "Homepage must render all three Discord join buttons"
-    assert all(link.get("href") == "/discord/" for link in homepage.join_links), "Homepage Discord buttons must use /discord/"
-    assert all(link.get("target") is None for link in homepage.join_links), "Homepage Discord buttons must stay in the site"
+    participate_output = ROOT / "public" / "participate" / "index.html"
+    assert participate_output.is_file(), "Missing participation page"
+    participate = ParticipationParser()
+    participate.feed(participate_output.read_text(encoding="utf-8"))
+    assert len(participate.join_links) == 1, "Participation page must render one Discord invitation"
+    invite = participate.join_links[0]
+    assert invite.get("href") == "/discord/", "Invitation must link to /discord/"
+    assert invite.get("target") is None, "Invitation must stay in the site"
     print("Discord invitation output check passed.")
 
 

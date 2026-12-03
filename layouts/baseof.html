@@ -30,9 +30,7 @@
     <span data-sheet-icon="{{ . }}">{{ partial "icon.html" (dict "name" .) }}</span>
     {{ end }}
   </div>
-  {{ with resources.Get "js/site.js" | minify | fingerprint }}
-  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-  {{ end }}
+  {{ partial "site-js.html" . }}
   {{ with resources.Get "js/sheet-live.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}

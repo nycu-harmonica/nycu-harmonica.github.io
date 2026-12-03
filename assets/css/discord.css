@@ -10,55 +10,12 @@
     #080d20;
 }
 
-.discord-page main { min-height: 100dvh; }
-
-.discord-skip-link {
-  position: fixed;
-  z-index: 100;
-  top: -5rem;
-  left: 1rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 0 0 0.5rem 0.5rem;
-  color: #fff;
-  background: #176b84;
-}
-
-.discord-skip-link:focus { top: 0; }
-
 .discord-stage {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 1.35rem;
   width: min(100%, 48rem);
-  min-height: 100dvh;
+  min-height: calc(100dvh - 4rem);
   margin: 0 auto;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(1.4rem, env(safe-area-inset-bottom));
-}
-
-.discord-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.discord-topbar a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #dbe7f0;
-  font-size: 0.84rem;
-  font-weight: 750;
-}
-
-.discord-topbar a:hover { color: #fff; text-decoration: none; }
-.discord-topbar-links { display: inline-flex; gap: 1.1rem; }
-
-.discord-topbar img {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .discord-invite {
@@ -124,15 +81,6 @@
 
 .discord-heading { position: relative; }
 
-.discord-eyebrow {
-  margin: 0 0 0.45rem;
-  color: #a3aab4;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  line-height: 1.45;
-}
-
 .discord-heading h1 {
   display: block;
   margin: 0;
@@ -142,22 +90,6 @@
   letter-spacing: -0.035em;
   line-height: 1.22;
 }
-
-.discord-community-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.24rem;
-  margin: 0.55rem 0 0;
-  padding: 0.18rem 0.48rem;
-  border-radius: 999px;
-  color: #dceff3;
-  background: #263859;
-  font-size: 0.68rem;
-  font-weight: 750;
-  vertical-align: 0.3rem;
-}
-
-.discord-community-badge > span { color: #7bd1e5; }
 
 .discord-counts {
   display: flex;
@@ -187,25 +119,6 @@
   font-size: 1rem;
   line-height: 1.65;
   overflow-wrap: anywhere;
-}
-
-.discord-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.05rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.discord-tags li {
-  padding: 0.34rem 0.72rem;
-  border: 1px solid #2d3748;
-  border-radius: 999px;
-  color: #d3d6da;
-  background: #151d2d;
-  font-size: 0.8rem;
-  line-height: 1.35;
 }
 
 .discord-actions {
@@ -276,15 +189,6 @@
   text-align: center;
 }
 
-.discord-footnote {
-  max-width: 34rem;
-  margin: 0 auto;
-  color: #aab4c1;
-  font-size: 0.82rem;
-  line-height: 1.65;
-  text-align: center;
-}
-
 @media (min-width: 42rem) {
   .discord-stage { padding: 1.5rem; }
   .discord-card-body { padding: 5rem 2rem 2rem; }
@@ -317,22 +221,16 @@
       radial-gradient(circle at 90% 85%, rgba(88, 101, 242, 0.1), transparent 30rem),
       #eef5f7;
   }
-  .discord-topbar a { color: #0d4a5e; }
-  .discord-topbar a:hover { color: #082f3c; }
   .discord-invite {
     border-color: #d2e2e7;
     background: #fff;
     box-shadow: 0 1.5rem 4rem rgba(8, 47, 60, 0.16), 0 0 0 0.3rem rgba(23, 107, 132, 0.06);
   }
   .discord-server-icon { border-color: #fff; }
-  .discord-eyebrow { color: #5b6f77; }
   .discord-heading h1 { color: #0f2a33; }
-  .discord-community-badge { color: #0d4a5e; background: #dceff3; }
-  .discord-community-badge > span { color: #176b84; }
   .discord-counts { color: #4b646d; }
   .discord-counts strong { color: #132f38; }
   .discord-description { color: #2b4650; }
-  .discord-tags li { border-color: #d2e2e7; color: #2b4650; background: #f3f8fa; }
   .discord-copy-button { color: #0d4a5e; background: #e6f0f3; }
   .discord-copy-button:hover { background: #d6e7ec; }
   .discord-live-status { color: #5b6f77; }
@@ -340,7 +238,6 @@
   .discord-invite[data-live="loading"] .discord-counts strong {
     background-image: linear-gradient(90deg, #e3edf0 0%, #f4f8f9 50%, #e3edf0 100%);
   }
-  .discord-footnote { color: #4b646d; }
 }
 
 /* 社團名稱不在中間斷行（避免「竹／韻」被拆開）。 */

@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{ partial "page-head.html" . }}
+<div class="container section">
+  <article class="prose page-body">
+    {{ .Content }}
+  </article>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單</a>
+    <a class="btn" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
+  </div>
+</div>
+{{ end }}

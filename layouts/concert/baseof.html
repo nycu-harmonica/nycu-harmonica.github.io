@@ -11,8 +11,10 @@
   {{ block "head" . }}{{ end }}
 </head>
 <body class="concert-page">
-  <a class="concert-skip" href="#shows">跳到場次資訊</a>
+  <a class="skip-link" href="#shows">跳到場次資訊</a>
+  {{ partial "header.html" . }}
   {{ block "main" . }}{{ end }}
+  {{ partial "site-js.html" . }}
   {{ with resources.Get "js/concert.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}

@@ -28,16 +28,19 @@
 
 /* ---------- 限時動態 Portal ---------- */
 .portal-list {
-  overflow: hidden;
+  --story-viewport: calc(100dvh - 4rem);
+  overflow-x: clip;
   color: #fff;
   background: #061f29;
 }
+
+.portal-list > main { min-height: var(--story-viewport); }
 
 .portal-story-shell {
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 100dvh;
+  min-height: var(--story-viewport);
   padding: 0;
   background: #16191c;
   user-select: none;
@@ -47,8 +50,8 @@
 .portal-story-frame {
   position: relative;
   isolation: isolate;
-  width: 100vw;
-  height: 100dvh;
+  width: 100%;
+  height: var(--story-viewport);
   min-height: 32rem;
   overflow: hidden;
   color: #fff;
@@ -100,33 +103,10 @@
   left: 0.9rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   pointer-events: none;
   transition: opacity 200ms ease;
 }
-
-.portal-story-profile {
-  display: flex;
-  align-items: center;
-  gap: 0.62rem;
-  color: #fff;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
-  pointer-events: auto;
-}
-
-.portal-story-profile:hover { text-decoration: none; }
-
-.portal-story-profile img {
-  width: 2.45rem;
-  height: 2.45rem;
-  border: 2px solid rgba(255, 255, 255, 0.92);
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.portal-story-profile span { display: flex; align-items: baseline; gap: 0.45rem; }
-.portal-story-profile strong { font-size: 0.86rem; }
-.portal-story-profile small { color: rgba(255, 255, 255, 0.72); font-size: 0.72rem; }
 
 .portal-story-actions {
   display: flex;
@@ -967,9 +947,9 @@
 @media (min-width: 640px) {
   .portal-story-shell { padding: 1.5rem; }
   .portal-story-frame {
-    width: min(calc((100dvh - 3rem) * 9 / 16), 30rem);
-    height: min(calc(100dvh - 3rem), 53.333rem);
-    min-height: min(35rem, calc(100dvh - 3rem));
+    width: min(calc((var(--story-viewport) - 3rem) * 9 / 16), 30rem);
+    height: min(calc(var(--story-viewport) - 3rem), 53.333rem);
+    min-height: 0;
     border-radius: 1.1rem;
     box-shadow: 0 1.6rem 5rem rgba(0, 0, 0, 0.48);
   }

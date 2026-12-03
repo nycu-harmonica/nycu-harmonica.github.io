@@ -3,7 +3,7 @@
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
   if (toggle && nav) {
-    var desktopMedia = window.matchMedia('(min-width: 768px)');
+    var desktopMedia = window.matchMedia('(min-width: 860px)');
 
     function setNavOpen(open, returnFocus) {
       nav.classList.toggle('open', open);

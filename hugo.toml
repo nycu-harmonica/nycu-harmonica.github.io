@@ -68,16 +68,21 @@ pageRef = "/"
 weight = 10
 
 [[menus.main]]
-name = "行事曆"
-url = "/#calendar"
+name = "活動"
+pageRef = "/activities"
 weight = 20
+
+[[menus.main]]
+name = "社團介紹"
+pageRef = "/about"
+weight = 30
 
 [[menus.main]]
 name = "編年史"
 pageRef = "/chronology"
-weight = 25
+weight = 40
 
 [[menus.main]]
-name = "關於我們"
-pageRef = "/about"
-weight = 30
+name = "加入社團"
+pageRef = "/participate"
+weight = 50

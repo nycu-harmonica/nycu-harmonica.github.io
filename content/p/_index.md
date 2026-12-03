@@ -1,7 +1,7 @@
 ---
-title: 演出 Portal
-seoTitle: 竹韻演出 Portal｜今日曲目與入社資訊
-description: 竹韻口琴社現場演出的手機節目單、曲目資訊與社團入口。
+title: 手機節目單
+seoTitle: 手機節目單｜陽明交大竹韻口琴社
+description: 用手機瀏覽竹韻演出的曲目、口琴介紹與入社資訊。
 type: portal
 outputs:
   - html

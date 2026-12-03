@@ -22,11 +22,11 @@
   {{ with site.GetPage "/finance" }}
   {{ $totals := partial "finance-totals.html" . }}
   <section class="donate-finance" aria-labelledby="donate-finance">
-    <h2 id="donate-finance">本學期收支</h2>
+    <h2 id="donate-finance">公開帳務</h2>
     {{ if lt $totals.net 0 }}
     <p>截至 <time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time>，已入帳支出比收入多 <strong class="nowrap">NT${{ lang.FormatNumberCustom 0 (mul $totals.net -1) }}</strong>。</p>
     {{ end }}
-    <a class="more-link" href="{{ .RelPermalink }}">查看公開帳務<span aria-hidden="true"> →</span></a>
+    <a class="more-link" href="{{ .RelPermalink }}">查看各項支出與收入<span aria-hidden="true"> →</span></a>
   </section>
   {{ end }}
 

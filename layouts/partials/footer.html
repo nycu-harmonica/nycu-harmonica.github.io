@@ -5,15 +5,14 @@
         <img src="{{ "images/bamboo-logo.webp" | relURL }}" width="40" height="40" alt="" loading="lazy">
         <span>國立陽明交通大學竹韻口琴社</span>
       </a>
-      <p>每週二晚上在學生活動中心練習，零基礎歡迎。</p>
       {{ with site.Params.contactEmail }}<p><a href="mailto:{{ . }}">{{ partial "icon.html" (dict "name" "email") }}<span>{{ . }}</span></a></p>{{ end }}
     </div>
     <nav class="footer-col" aria-label="網站頁面">
       <h2>網站</h2>
       <ul>
-        <li><a href="{{ "/#calendar" | relURL }}">社團行事曆</a></li>
-        <li><a href="{{ "/chronology/" | relURL }}">竹韻編年史</a></li>
-        <li><a href="{{ "/about/" | relURL }}">關於我們</a></li>
+        {{ range site.Menus.main }}
+        {{ if not .Page.IsHome }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
+        {{ end }}
         <li><a href="{{ "/donate/" | relURL }}">支持竹韻</a></li>
         <li><a href="{{ "/finance/" | relURL }}">公開帳務</a></li>
         <li><a href="{{ "/site-guide/" | relURL }}">網站資料說明</a></li>
@@ -34,9 +33,5 @@
   </div>
   <div class="container footer-bottom">
     <p>© {{ now.Format "2006" }} 國立陽明交通大學竹韻口琴社・<a href="{{ "/index.xml" | relURL }}">RSS</a></p>
-    {{ with site.Data.generated.last_sync }}
-    {{ $synced := time.Format "2006/01/02" .updated_at }}
-    <p class="data-status data-status-footer" id="sheet-live-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>目前顯示 {{ $synced }} 整理的社團公開資料</span></p>
-    {{ end }}
   </div>
 </footer>

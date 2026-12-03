@@ -20,14 +20,10 @@
         {{ $current := . }}
         {{ range .Site.Menus.main }}
         <li>
-          {{ $isExternal := strings.HasPrefix .URL "http" }}
-          {{ $isCurrent := and (not (strings.Contains .URL "#")) (or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .)) }}
-          <a href="{{ if $isExternal }}{{ .URL }}{{ else }}{{ .URL | relURL }}{{ end }}"
-             {{ if $isExternal }}target="_blank" rel="noopener"{{ end }}
-             {{ if $isCurrent }}class="active" aria-current="page"{{ end }}>{{ .Name }}</a>
+          {{ $isCurrent := $current.IsMenuCurrent "main" . }}
+          <a href="{{ .URL }}"{{ if $isCurrent }} aria-current="page"{{ end }}>{{ .Name }}</a>
         </li>
         {{ end }}
-        <li><a class="nav-discord" href="{{ "/discord/" | relURL }}">{{ partial "icon.html" (dict "name" "discord") }}<span>加入 Discord</span></a></li>
         <li class="nav-cta-item"><a class="nav-cta" href="{{ $donateURL }}"{{ if $isDonate }} aria-current="page"{{ end }}>支持竹韻</a></li>
       </ul>
     </nav>

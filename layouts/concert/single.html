@@ -38,10 +38,10 @@
   <div class="concert-hero__art" aria-hidden="true">
     <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" fetchpriority="high" decoding="async">
   </div>
-  <nav class="concert-top" aria-label="主辦社團">
+  <div class="concert-top">
     <p>{{ range $i, $host := $concert.hosts }}{{ if $i }}<span aria-hidden="true"> × </span><span class="sr-only">與</span>{{ end }}<a href="{{ $host.url }}"{{ if not (hasPrefix $host.url site.BaseURL) }} target="_blank" rel="noopener"{{ end }}>{{ $host.name }}</a>{{ end }}</p>
     <span lang="en">NYCU × NTHU</span>
-  </nav>
+  </div>
   <div class="concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
