@@ -634,9 +634,13 @@ p, li { text-wrap: pretty; }
 .thumbnail-strip.is-moving { scrollbar-width: none; }
 .observe-update-strip {
   grid-auto-columns: max-content;
-  gap: 0;
   padding: 0;
   scrollbar-width: none;
+}
+#observe-updates-grid { display: grid; gap: 0.65rem; }
+@media (min-width: 800px) {
+  body:has(#recent-videos, #observe-updates-grid) { overflow-x: clip; }
+  #recent-videos .thumbnail-strip, #observe-updates-grid { margin-inline: calc(50% - 50vw); }
 }
 .donate-video-media { min-width: 0; overflow: hidden; border-radius: var(--radius-sm); }
 .donate-video-preview { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--brand-950); cursor: pointer; }
