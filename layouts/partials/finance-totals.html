@@ -1,0 +1,5 @@
+{{ $income := 0 }}
+{{ range .Params.income }}{{ $income = add $income .amount }}{{ end }}
+{{ $expenses := 0 }}
+{{ range .Params.expenses }}{{ $expenses = add $expenses .amount }}{{ end }}
+{{ return (dict "income" $income "expenses" $expenses "net" (sub (float $income) $expenses)) }}

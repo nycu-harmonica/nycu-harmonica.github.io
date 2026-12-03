@@ -4,7 +4,6 @@ description: 竹韻口琴社 115 學年度上學期收支與捐款方式。
 layout: finance
 periodStart: "2026-08-09"
 periodEnd: "2026-12-02"
-donationUrl: https://forms.gle/MVWzeJVEXmc5gseQA
 income:
   - label: 捐款
     amount: 109630

@@ -1,0 +1,44 @@
+{{ define "main" }}
+<header class="donate-hero">
+  <div class="container donate-hero-inner">
+    <div>
+      <h1>{{ .Params.heading }}</h1>
+      <p>{{ .Params.lede }}</p>
+      <div class="donate-action">
+        <a class="btn btn-primary btn-large" href="{{ site.Params.donationForm }}">捐款支持竹韻</a>
+        <span>表單內附匯款方式</span>
+      </div>
+    </div>
+    <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="{{ .Params.ogImageAlt }}" fetchpriority="high" decoding="async">
+  </div>
+</header>
+
+<div class="container section donate-details">
+  <section aria-labelledby="donate-use">
+    <h2 id="donate-use">捐款用在哪裡</h2>
+    {{ .Content }}
+  </section>
+
+  {{ with site.GetPage "/finance" }}
+  {{ $totals := partial "finance-totals.html" . }}
+  <section class="donate-finance" aria-labelledby="donate-finance">
+    <h2 id="donate-finance">本學期收支</h2>
+    {{ if lt $totals.net 0 }}
+    <p>截至 <time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time>，已入帳支出比收入多 <strong class="nowrap">NT${{ lang.FormatNumberCustom 0 (mul $totals.net -1) }}</strong>。</p>
+    {{ end }}
+    <a class="more-link" href="{{ .RelPermalink }}">查看公開帳務<span aria-hidden="true"> →</span></a>
+  </section>
+  {{ end }}
+
+  {{ with site.Params.contactEmail }}
+  <div class="donate-contact">
+    <section aria-labelledby="donate-instruments">
+      <h2 id="donate-instruments">捐贈口琴</h2>
+      <p>也歡迎捐贈閒置的和弦、低音、半音階或複音口琴。</p>
+      <a class="more-link" href="mailto:{{ . }}?subject={{ "捐贈口琴" | urlquery }}">聯絡捐琴<span aria-hidden="true"> →</span></a>
+    </section>
+    <p>企業或校外單位贊助，請先<a href="mailto:{{ . }}?subject={{ "贊助竹韻" | urlquery }}">來信洽詢</a>。</p>
+  </div>
+  {{ end }}
+</div>
+{{ end }}

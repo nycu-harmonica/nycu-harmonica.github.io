@@ -210,7 +210,8 @@ p, li { text-wrap: pretty; }
 }
 .site-nav a:hover { color: #fff; text-decoration: none; background: rgba(255, 255, 255, 0.08); }
 .site-nav a.active { color: #fff; background: rgba(255, 255, 255, 0.12); box-shadow: inset 3px 0 0 var(--amber-400); }
-.site-nav .nav-cta-item { margin-top: 0.5rem; }
+.site-nav .nav-discord { gap: 0.45rem; }
+.site-nav .nav-cta-item { display: none; }
 .site-nav a.nav-cta {
   justify-content: center;
   gap: 0.5rem;
@@ -227,7 +228,7 @@ p, li { text-wrap: pretty; }
   .site-nav ul { display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
   .site-nav a { min-height: 40px; padding: 0 0.9rem; }
   .site-nav a.active { box-shadow: inset 0 -3px 0 var(--amber-400); border-radius: 8px 8px 4px 4px; }
-  .site-nav .nav-cta-item { margin: 0 0 0 0.75rem; }
+  .site-nav .nav-cta-item { display: block; margin-inline-start: 0.75rem; }
   .site-nav a.nav-cta { padding: 0 1.1rem; border-radius: 999px; }
 }
 
@@ -260,6 +261,10 @@ p, li { text-wrap: pretty; }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; color: #fff; }
 .btn-large { min-height: 52px; padding: 0.7rem 1.6rem; font-size: 1.05rem; }
 .btn-small { min-height: 40px; padding: 0.35rem 1rem; font-size: 0.92rem; }
+.header-donate { margin-inline: auto 0.4rem; padding-inline: 0.7rem; white-space: nowrap; }
+@media (min-width: 860px) {
+  .header-donate { display: none; }
+}
 
 /* ---------- Hero ---------- */
 .hero {
@@ -615,6 +620,34 @@ p, li { text-wrap: pretty; }
   .page-grid { grid-template-columns: 15rem minmax(0, 1fr); gap: 3.5rem; padding-top: 2.75rem; }
   .page-aside { position: sticky; top: 5.5rem; }
   .page-grid > .page-aside { order: 0; }
+}
+
+/* ---------- 支持竹韻 ---------- */
+.donate-hero {
+  padding-block: clamp(2rem, 5vw, 4rem);
+  background: linear-gradient(120deg, var(--brand-950), var(--brand-800));
+  color: #fff;
+}
+.donate-hero-inner { display: grid; gap: 1.5rem 3rem; align-items: center; }
+.donate-hero h1 { max-width: 13em; margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.2; }
+.donate-hero p { max-width: 30em; margin: 1rem 0 1.35rem; color: #e2f2f6; }
+.donate-hero img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
+.donate-hero :focus-visible, .header-donate:focus-visible { outline-color: #fff; }
+.donate-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+.donate-action span { color: #e2f2f6; font-size: 0.88rem; }
+.donate-details { display: grid; gap: 1.5rem 2.5rem; max-width: 64rem; }
+.donate-details h2 { margin: 0; color: var(--heading); font-size: 1.35rem; }
+.donate-details p { margin: 0.4rem 0 0; }
+.donate-details .more-link { display: inline-flex; align-items: center; min-height: 44px; }
+.donate-details .more-link span { margin-inline-start: 0.35em; }
+.donate-finance { padding: 1rem 1.25rem 0.65rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.donate-contact { grid-column: 1 / -1; display: grid; gap: 0.75rem 2.5rem; align-items: end; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.donate-contact > p { color: var(--ink-soft); font-size: 0.9rem; }
+.donate-contact > p a { text-decoration: underline; }
+@media (min-width: 769px) {
+  .donate-hero-inner, .donate-details, .donate-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .donate-details > section:first-child { padding-top: 1rem; }
+  .donate-contact > p { text-align: right; }
 }
 
 /* ---------- 公開帳務 ---------- */

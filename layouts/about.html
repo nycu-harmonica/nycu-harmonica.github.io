@@ -50,8 +50,8 @@
       </li>
       <li>
         <h3>捐贈樂器、贊助社團</h3>
-        <p>想捐閒置口琴或贊助經費，歡迎先來信說明；細節可參考上方的<a href="#support">支持竹韻</a>。</p>
         <p class="contact-route-links">
+          <a href="{{ "/donate/" | relURL }}">支持竹韻</a>
           {{ with site.Params.contactEmail }}<a href="mailto:{{ . }}?subject={{ "樂器捐贈／贊助洽詢" | urlquery }}">寫信給我們</a>{{ end }}
           {{ with $instagram }}<a href="{{ . }}" target="_blank" rel="noopener">Instagram 私訊</a>{{ end }}
         </p>

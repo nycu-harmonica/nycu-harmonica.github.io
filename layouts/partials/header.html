@@ -1,3 +1,5 @@
+{{ $donateURL := "/donate/" | relURL }}
+{{ $isDonate := eq .RelPermalink $donateURL }}
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="{{ "/" | relURL }}">
@@ -7,6 +9,7 @@
         <span class="brand-sub">陽明交大 · since 1968</span>
       </span>
     </a>
+    <a class="btn btn-primary btn-small header-donate" href="{{ $donateURL }}"{{ if $isDonate }} aria-current="page"{{ end }}>支持竹韻</a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟選單">
       <span class="nav-toggle-bar"></span>
       <span class="nav-toggle-bar"></span>
@@ -24,7 +27,8 @@
              {{ if $isCurrent }}class="active" aria-current="page"{{ end }}>{{ .Name }}</a>
         </li>
         {{ end }}
-        <li class="nav-cta-item"><a class="nav-cta" href="{{ "/discord/" | relURL }}">{{ partial "icon.html" (dict "name" "discord") }}<span>加入 Discord</span></a></li>
+        <li><a class="nav-discord" href="{{ "/discord/" | relURL }}">{{ partial "icon.html" (dict "name" "discord") }}<span>加入 Discord</span></a></li>
+        <li class="nav-cta-item"><a class="nav-cta" href="{{ $donateURL }}"{{ if $isDonate }} aria-current="page"{{ end }}>支持竹韻</a></li>
       </ul>
     </nav>
   </div>

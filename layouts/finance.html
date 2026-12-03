@@ -1,9 +1,5 @@
 {{ define "main" }}
-{{ $income := 0 }}
-{{ range .Params.income }}{{ $income = add $income .amount }}{{ end }}
-{{ $expenses := 0 }}
-{{ range .Params.expenses }}{{ $expenses = add $expenses .amount }}{{ end }}
-{{ $net := sub (float $income) $expenses }}
+{{ $totals := partial "finance-totals.html" . }}
 <article class="container section finance-page">
   <header class="finance-header">
     <h1>{{ .Title }}</h1>
@@ -14,9 +10,9 @@
   </header>
 
   <dl class="finance-totals">
-    <div><dt>總收入</dt><dd>{{ lang.FormatNumberCustom 0 $income }}</dd></div>
-    <div><dt>總支出</dt><dd>{{ lang.FormatNumberCustom 0 $expenses }}</dd></div>
-    <div><dt>收支差額</dt><dd{{ if lt $net 0 }} class="finance-negative"{{ end }}>{{ lang.FormatNumberCustom 0 $net }}</dd></div>
+    <div><dt>總收入</dt><dd>{{ lang.FormatNumberCustom 0 $totals.income }}</dd></div>
+    <div><dt>總支出</dt><dd>{{ lang.FormatNumberCustom 0 $totals.expenses }}</dd></div>
+    <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ lang.FormatNumberCustom 0 $totals.net }}</dd></div>
   </dl>
 
   <div class="finance-breakdown">
@@ -24,7 +20,7 @@
       <h2 id="finance-expenses">支出用途</h2>
       <dl class="finance-list finance-expense-list">
         {{ range sort .Params.expenses "amount" "desc" }}
-        <div style="--expense-share: {{ printf "%.2f" (div (mul .amount 100.0) $expenses) }}%">
+        <div style="--expense-share: {{ printf "%.2f" (div (mul .amount 100.0) $totals.expenses) }}%">
           <dt>{{ .label }}</dt>
           <dd>{{ lang.FormatNumberCustom 0 .amount }}</dd>
         </div>
@@ -41,6 +37,6 @@
     </section>
   </div>
 
-  <a class="btn btn-primary" href="{{ .Params.donationUrl }}">捐款支持竹韻</a>
+  <a class="btn btn-primary" href="{{ site.Params.donationForm }}">捐款支持竹韻</a>
 </article>
 {{ end }}
