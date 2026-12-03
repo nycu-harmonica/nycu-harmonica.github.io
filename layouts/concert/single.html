@@ -164,11 +164,11 @@
     </div>
   </section>
 
-  <section class="concert-outro" aria-labelledby="outro-title">
+  <section class="concert-outro" id="share" aria-labelledby="outro-title">
     <div class="concert-wrap concert-outro__grid">
-      <h2 id="outro-title">我們現場見</h2>
+      <h2 id="outro-title">分享現場片刻</h2>
       {{- with $concert.hashtag }}
-      <p class="concert-outro__lead">拍照、發限動時，加上 hashtag 並標記兩社</p>
+      <p class="concert-outro__lead">發貼文或限動時，歡迎加上活動標籤，並標記下方的演出團隊。</p>
       <button type="button" class="concert-tag" data-copy="#{{ . }}"><span>#{{ . }}</span><small data-copy-label hidden>點一下複製</small></button>
       {{- end }}
       {{- with $concert.poster }}
@@ -178,7 +178,7 @@
       {{- end }}
       <ul class="concert-hosts">
         {{- range $accounts }}
-        <li{{ if not .school }} class="concert-hosts__guest"{{ end }}>
+        <li>
           <a href="{{ .instagram }}" target="_blank" rel="noopener">
             <img src="{{ .avatar | relURL }}" width="96" height="96" alt="" loading="lazy" decoding="async">
             <span class="concert-hosts__text">
