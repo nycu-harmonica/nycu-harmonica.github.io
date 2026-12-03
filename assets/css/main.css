@@ -679,7 +679,13 @@ p, li { text-wrap: pretty; }
   width: 100%;
   height: clamp(1740px, 2520px - 115vw, 2160px);
   border: 0;
-  background: #fff;
+  /* 表單本身背景透明；color-scheme 與表單一致時，兩側才會透出頁面底色。 */
+  color-scheme: light;
+  background: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  /* 表單卡片外的提示字是深色，深色頁面上看不見；比照行事曆反相成深色表單。 */
+  .donate-form iframe { filter: invert(0.92) hue-rotate(180deg) saturate(0.9); }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
