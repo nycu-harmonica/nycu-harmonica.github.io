@@ -622,26 +622,23 @@
 /* ---------- 相簿 ---------- */
 
 .concert-collage {
-  background:
-    linear-gradient(180deg, var(--deep), #3b304d 9%, #876575 20%, transparent 33%, transparent 66%, #98737f 81%, #493753 92%, var(--deep)),
-    linear-gradient(110deg, #f7d5d9, #fff1dc 50%, #f5dcae);
-  color: var(--ink);
+  background: var(--deep);
 }
 .concert-collage__link {
   position: relative;
   isolation: isolate;
   display: grid;
-  height: 410px;
+  height: 430px;
   overflow: hidden;
   place-items: center;
 }
 .concert-collage__photos {
   --columns: 4;
   --rows: 4;
-  --photo-width: min(25vw, 145px);
-  --photo-height: 63px;
+  --photo-width: min(27vw, 150px);
+  --photo-height: 65px;
   position: absolute;
-  inset: 35px max(37px, 3vw);
+  inset: 39px max(33px, 3vw);
   z-index: -1;
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -652,65 +649,56 @@
 .concert-collage__photo {
   --angle: -7deg;
   --offset: -5px;
-  transform: translate(var(--dx, 0px), calc(var(--offset) + var(--dy, 0px))) rotate(calc(var(--angle) + var(--dr, 0deg)));
+  --size: 1;
+  transform: translate(calc(var(--dx, 0px) * 0.55), calc(var(--offset) + var(--dy, 0px))) rotate(calc(var(--angle) + var(--dr, 0deg)));
 }
 .concert-collage__photo:nth-child(4n + 2) { --angle: 8deg; --offset: 7px; }
 .concert-collage__photo:nth-child(4n + 3) { --angle: -10deg; --offset: 1px; }
 .concert-collage__photo:nth-child(4n) { --angle: 5deg; --offset: -8px; }
 .concert-collage__photo:nth-child(7n) { --angle: 1deg; --offset: 5px; }
 .concert-collage__photo:nth-child(5n) { z-index: 1; }
+.concert-collage__photo--small { --size: 0.87; }
+.concert-collage__photo--large { --size: 1.19; z-index: 1; }
 .concert-collage__photo img {
   display: block;
   box-sizing: content-box;
   width: auto;
   height: auto;
-  max-width: var(--photo-width);
-  max-height: var(--photo-height);
+  max-width: calc(var(--photo-width) * var(--size));
+  max-height: calc(var(--photo-height) * var(--size));
   padding: 4px 4px 10px;
   border-radius: 2px;
   background: #fffdf7;
-  box-shadow: 0 3px 8px #49354740, 0 10px 17px #49354734;
-}
-.concert-collage__copy {
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  margin-inline: 12px;
-  padding: 13px 20px;
-  border: 1px solid #fffaf1;
-  border-radius: 12px;
-  background: #fffaf1eb;
-  box-shadow: 0 8px 24px #39253c2b;
-  backdrop-filter: blur(6px);
-  text-align: center;
-}
-.concert-page .concert-collage__copy h2 {
-  font-size: clamp(24px, 3.3vw, 46px);
-  line-height: 1.2;
-  letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px #0708188c;
 }
 .concert-collage__action {
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 19px;
-  border: 1px solid #ad8b95;
+  gap: 9px;
+  padding: 9px 17px;
+  border: 1px solid #fff8;
   border-radius: 999px;
-  background: #fffdf8;
-  color: var(--ink);
-  font-size: 14px;
+  background: #141632d9;
+  color: var(--cream);
+  backdrop-filter: blur(8px);
+  font-size: clamp(14px, 1.5vw, 17px);
   font-weight: 700;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.18s ease;
 }
 .concert-collage__link:hover .concert-collage__action,
 .concert-collage__link:focus-visible .concert-collage__action {
-  background: var(--night);
-  color: var(--cream);
+  background: var(--deep);
+}
+.concert-page .concert-collage__link:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 .concert-collage__link:focus-visible .concert-collage__action {
-  outline: 2px solid var(--night);
-  outline-offset: 4px;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--deep);
 }
 
 @media (max-width: 599px) {
@@ -718,28 +706,25 @@
 }
 
 @media (min-width: 600px) {
-  .concert-collage__link { height: clamp(475px, 38vw, 610px); }
+  .concert-collage__link { height: clamp(550px, 38vw + 50px, 790px); }
   .concert-collage__photos {
     --columns: 6;
-    --photo-width: min(17vw, 192px);
-    --photo-height: clamp(76px, 10vw, 96px);
-    inset: 42px max(45px, 3vw);
+    --photo-width: min(18vw, 205px);
+    --photo-height: clamp(80px, 10.5vw, 104px);
+    inset: 55px max(53px, 3vw) 62px;
   }
   .concert-collage__photo img { padding: 6px 6px 14px; }
-  .concert-collage__copy { padding: 16px 25px; }
 }
 
 @media (min-width: 1040px) {
-  .concert-collage__link { height: clamp(475px, 38vw, 710px); }
   .concert-collage__photos {
     --columns: 8;
     --rows: 3;
-    --photo-width: min(14vw, 285px);
-    --photo-height: clamp(110px, 9vw, 194px);
-    inset: max(42px, 3vw) max(55px, 3vw);
+    --photo-width: min(15vw, 307px);
+    --photo-height: clamp(118px, 9.8vw, 210px);
+    inset: max(46px, 3.8vw) max(53px, 3.6vw) max(61px, 4.6vw);
   }
   .concert-collage__photo img { padding: 7px 7px 17px; }
-  .concert-collage__copy { padding: 18px 28px; }
 }
 
 /* ---------- 製作名單 ---------- */

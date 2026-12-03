@@ -192,19 +192,18 @@
     </div>
   </section>
 
-  <section class="concert-collage" id="album" aria-labelledby="album-title">
-    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-title album-action">
+  <section class="concert-collage" id="album" aria-label="活動相簿">
+    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener">
       <div class="concert-collage__photos" aria-hidden="true">
+        {{- $largePhotos := slice "nth-ensemble" "stage-group" "studio" "lesson" "between-songs" "booth-prep" "stage-prep" "duet" }}
+        {{- $smallPhotos := slice "program-prep" "soloist" "backstage" "auditorium" "stands" }}
         {{- range slice "opening" "nth-ensemble" "stage-group" "program-prep" "booth" "harmonicas" "soloist" "rehearsal-group" "rainy-campus" "expo-stage" "studio" "sound-team" "evening-solo" "lesson" "between-songs" "backstage" "posters" "auditorium" "booth-prep" "stage-prep" "bass" "after-rehearsal" "duet" "stands" }}
-        <span class="concert-collage__photo">
+        <span class="concert-collage__photo{{ if in $largePhotos . }} concert-collage__photo--large{{ else if in $smallPhotos . }} concert-collage__photo--small{{ end }}">
           <img src="{{ printf "images/1151/collage/%s.webp" . | relURL }}" alt="" loading="lazy" decoding="async">
         </span>
         {{- end }}
       </div>
-      <div class="concert-collage__copy">
-        <h2 id="album-title">翻開我們的相簿</h2>
-        <span class="concert-collage__action" id="album-action">看完整相簿 <span aria-hidden="true">↗</span></span>
-      </div>
+      <span class="concert-collage__action">看完整相簿 <span aria-hidden="true">↗</span></span>
     </a>
   </section>
 
