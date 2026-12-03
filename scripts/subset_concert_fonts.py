@@ -26,8 +26,11 @@ ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = ROOT / "static" / "fonts" / "1151"
 DATA = ROOT / "data" / "concert1151.yaml"
 
-# Headings written directly in layouts/concert/single.html that use the serif.
-TEMPLATE_SERIF = "我們現場見製作名單演出人員各場工作人員第一二三場贊助單位"
+# Text written directly in layouts/concert/single.html that uses the serif.
+TEMPLATE_SERIF = (
+    "我們現場見製作名單演出人員各場工作人員第一二三場贊助單位"
+    "115 學年度上學期回顧翻開共享相簿↗"
+)
 
 
 def collect(data: dict) -> dict[str, str]:

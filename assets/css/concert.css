@@ -687,10 +687,11 @@
   justify-items: center;
   gap: 6px;
   color: var(--cream);
+  font-family: var(--serif);
   text-align: center;
 }
 .concert-page .concert-collage__copy h2 {
-  font-family: var(--serif);
+  font-weight: 700;
   font-size: clamp(23px, 4.5vw, 40px);
   line-height: 1.25;
   letter-spacing: 0.04em;
