@@ -819,6 +819,45 @@
   .concert-staff__roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* ---------- 支持竹韻 ---------- */
+
+.concert-support {
+  padding-bottom: clamp(64px, 8vw, 108px);
+  color: var(--cream);
+  text-align: center;
+}
+.concert-support__inner {
+  padding-top: clamp(36px, 5vw, 64px);
+  border-top: 1px solid #f8d9a350;
+}
+.concert-page .concert-support h2 {
+  font-size: clamp(25px, 5vw, 40px);
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+.concert-support p {
+  max-width: 39em;
+  margin: 14px auto 0;
+  color: #fffdf2d9;
+  font-size: 15px;
+}
+.concert-support__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  margin-top: 24px;
+}
+.concert-support .concert-button { background: var(--gold); }
+.concert-support .concert-support__accounts {
+  padding: 10px 8px;
+  color: var(--cream);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
 /* ---------- 動態 ---------- */
 
 .concert-motion .concert-heading,
