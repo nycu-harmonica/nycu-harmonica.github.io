@@ -41,26 +41,6 @@
     {{ end }}
   </section>
 
-  <section aria-labelledby="donate-use">
-    <h2 id="donate-use">捐款用在哪裡</h2>
-    <div class="donate-use-copy">{{ .Content }}</div>
-    <figure class="donate-instrument-figure">
-      <div class="donate-instrument-grid">
-        <div>
-          <img src="{{ "images/portal-instruments/chord.webp" | relURL }}" width="1200" height="796" alt="竹韻社員演奏長型和弦口琴" loading="lazy" decoding="async">
-          <h3>和弦口琴</h3>
-          <p>負責伴奏，讓旋律有和聲與節奏可跟。</p>
-        </div>
-        <div>
-          <img src="{{ "images/portal-instruments/bass.webp" | relURL }}" width="1200" height="796" alt="竹韻社員演奏雙層低音口琴" loading="lazy" decoding="async">
-          <h3>低音口琴</h3>
-          <p>補足低音聲部，讓四重奏與合奏有完整的編制。</p>
-        </div>
-      </div>
-      <figcaption>竹韻 2015 年期末音樂會</figcaption>
-    </figure>
-  </section>
-
   {{ with site.GetPage "/finance" }}
   {{ $totals := partial "finance-totals.html" . }}
   <section class="donate-finance" aria-labelledby="donate-finance">
