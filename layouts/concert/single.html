@@ -40,7 +40,7 @@
   </div>
   <div class="concert-top">
     <p>{{ range $i, $host := $concert.hosts }}{{ if $i }}<span aria-hidden="true"> × </span><span class="sr-only">與</span>{{ end }}<a href="{{ $host.url }}"{{ if not (hasPrefix $host.url site.BaseURL) }} target="_blank" rel="noopener"{{ end }}>{{ $host.name }}</a>{{ end }}</p>
-    <span lang="en">NYCU × NTHU</span>
+    <a class="concert-top__home" href="{{ site.Home.RelPermalink }}">回首頁</a>
   </div>
   <div class="concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
