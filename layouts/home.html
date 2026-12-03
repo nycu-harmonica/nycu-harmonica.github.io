@@ -1,9 +1,10 @@
 {{ define "main" }}
+{{ partial "home-concert.html" . }}
 <section class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
       <h1 data-seo-heading>國立陽明交通大學<span class="hero-title-line">竹韻口琴社</span></h1>
-      <p class="hero-subtitle">從第一個音到登台合奏。每週二晚上社課，零基礎也歡迎。</p>
+      <p class="hero-subtitle">從第一個音到登台合奏，零基礎也歡迎。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
         <a class="btn btn-ghost btn-large" href="{{ "/activities/" | relURL }}">看活動</a>
@@ -20,15 +21,7 @@
     <h2 id="home-activities">社課與演出</h2>
     <a class="more-link" href="{{ "/activities/#calendar" | relURL }}">查看行事曆<span aria-hidden="true"> →</span></a>
   </div>
-  {{ with site.GetPage "/1151" }}
-  <div class="activity-feature">
-    <div>
-      <h3>{{ .Title }}</h3>
-      <p>2026 竹韻口琴社 × 清大口琴社聯合成發</p>
-    </div>
-    <a class="btn btn-small" href="{{ .RelPermalink }}">查看場次與曲目</a>
-  </div>
-  {{ end }}
+  <p>開學期間每週二晚上，在陽明交大學生活動中心 1 樓聯誼廳上社課。</p>
 </section>
 
 <section class="section container" id="updates" aria-labelledby="updates-title">

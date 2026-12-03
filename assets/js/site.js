@@ -71,7 +71,15 @@
   // 限時區塊:過期(data-expires)就隱藏,不必等網站重新建置
   document.querySelectorAll('[data-expires]').forEach(function (el) {
     var expires = Date.parse(el.dataset.expires || '');
-    if (expires && Date.now() >= expires) el.hidden = true;
+    if (!Number.isFinite(expires)) return;
+
+    function hideWhenExpired() {
+      var remaining = expires - Date.now();
+      if (remaining <= 0) el.hidden = true;
+      else window.setTimeout(hideWhenExpired, Math.min(remaining, 2147483647));
+    }
+
+    hideWhenExpired();
   });
 
   // 臨時公告 popup:過期就不顯示。重整或從站外進來都會再跳;

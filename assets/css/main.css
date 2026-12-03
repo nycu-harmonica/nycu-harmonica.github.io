@@ -273,6 +273,36 @@ p, li { text-wrap: pretty; }
   .header-donate { display: none; }
 }
 
+/* ---------- 首頁演出橫幅 ---------- */
+.home-concert {
+  overflow: hidden;
+  color: #fff7e7;
+  background: #292744;
+  border-bottom: 1px solid #635977;
+}
+.home-concert-inner { position: relative; isolation: isolate; padding-block: clamp(1.25rem, 3vw, 2.25rem); }
+.home-concert-inner img {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 55%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 65%;
+  mask-image: linear-gradient(to right, transparent, #000 75%);
+  opacity: 0.32;
+}
+.home-concert-copy p { margin: 0; }
+.home-concert-copy .home-concert-kicker { color: #f8d9a3; font-weight: 700; font-size: 0.88rem; }
+.home-concert-copy .home-concert-title { margin: 0.15rem 0 0.4rem; font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 900; line-height: 1.2; }
+.home-concert-copy time { font-weight: 800; white-space: nowrap; }
+.home-concert-copy .btn { margin-top: 0.85rem; }
+.home-concert-copy .btn:focus-visible { outline-color: #fff; }
+@media (min-width: 760px) {
+  .home-concert-inner img { opacity: 0.9; }
+  .home-concert-copy { max-width: 50%; }
+}
+
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
