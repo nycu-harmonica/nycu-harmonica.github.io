@@ -41,6 +41,8 @@
     {{ end }}
   </section>
 
+  {{ partial "donate-videos.html" . }}
+
   {{ with site.GetPage "/finance" }}
   {{ $totals := partial "finance-totals.html" . }}
   <section class="donate-finance" aria-labelledby="donate-finance">

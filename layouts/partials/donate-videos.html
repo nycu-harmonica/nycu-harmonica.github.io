@@ -1,0 +1,32 @@
+{{ with site.Data.donate_videos }}
+<section class="donate-videos" aria-labelledby="donate-videos-title" data-donate-videos>
+  <div class="donate-video-heading">
+    <h2 id="donate-videos-title">近期演出與復社紀錄</h2>
+    <div class="donate-video-controls" data-video-controls hidden>
+      <button class="btn btn-small" type="button" aria-label="上一支影片" aria-controls="donate-video-track" data-video-prev><span aria-hidden="true">←</span></button>
+      <button class="btn btn-small" type="button" aria-label="下一支影片" aria-controls="donate-video-track" data-video-next><span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+  <ul class="donate-video-track" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-video-track>
+    {{ range . }}
+    {{ $watch := printf "https://www.youtube.com/watch?v=%s" .youtube }}
+    <li class="donate-video-card">
+      <div class="donate-video-media">
+        <a class="donate-video-preview" href="{{ $watch }}" data-video-id="{{ .youtube }}" data-video-title="{{ .title }}" aria-label="播放〈{{ .title }}〉" draggable="false">
+          <img src="https://i.ytimg.com/vi/{{ .youtube }}/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" draggable="false">
+          <span class="donate-video-play" aria-hidden="true">▶</span>
+        </a>
+      </div>
+      <div class="donate-video-caption">
+        <h3>{{ .title }}</h3>
+        <p><time datetime="{{ .date }}">{{ time.Format "2006/01/02" .date }}</time>・{{ .event }}</p>
+        <a href="{{ $watch }}" aria-label="在 YouTube 觀看〈{{ .title }}〉">在 YouTube 觀看<span aria-hidden="true"> ↗</span></a>
+      </div>
+    </li>
+    {{ end }}
+  </ul>
+</section>
+{{ with resources.Get "js/donate-videos.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{ end }}
+{{ end }}

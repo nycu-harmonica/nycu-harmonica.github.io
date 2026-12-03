@@ -632,6 +632,47 @@ p, li { text-wrap: pretty; }
 .donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-concert img { display: block; width: 100%; height: auto; }
 .donate-concert > span { display: block; padding: 0.75rem 1rem; font-weight: 750; }
+.donate-video-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.85rem; }
+.donate-video-heading h2 { margin: 0; }
+.donate-video-controls:not([hidden]) { display: flex; gap: 0.45rem; }
+.donate-video-controls .btn { min-width: 44px; min-height: 44px; padding: 0.3rem; font-size: 1.1rem; }
+.donate-video-controls .btn:disabled { cursor: default; opacity: 0.45; }
+.donate-video-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(86%, 20rem);
+  gap: 1rem;
+  margin: 0;
+  padding: 0 0 0.65rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--line-strong) var(--surface-2);
+}
+.donate-video-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.donate-video-card { min-width: 0; scroll-snap-align: start; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.donate-video-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: var(--brand-950); }
+.donate-video-media:has(iframe) { min-height: 200px; }
+.donate-video-preview { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.donate-video-preview:focus-visible { outline-offset: -4px; }
+.donate-video-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.donate-video-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #0a2530;
+  color: #fff;
+}
+.donate-video-preview:hover .donate-video-play { background: var(--amber-400); color: #1c2a2f; }
+.donate-video-media iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+.donate-video-caption { padding: 0.75rem 1rem 0.85rem; }
+.donate-video-caption h3 { overflow-wrap: anywhere; }
+.donate-video-caption p { color: var(--ink-soft); font-size: 0.88rem; }
+.donate-video-caption a { display: inline-block; margin-top: 0.4rem; font-size: 0.9rem; }
 .donate-ways { display: grid; gap: 1rem; }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
