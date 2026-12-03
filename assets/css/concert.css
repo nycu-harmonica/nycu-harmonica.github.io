@@ -964,12 +964,6 @@
   letter-spacing: 0.04em;
   text-align: center;
 }
-.concert-guestbook__lead {
-  margin-top: 14px;
-  color: #fffdf2d9;
-  font-size: 15px;
-  text-align: center;
-}
 .concert-guestbook__form { display: grid; gap: 14px; margin-top: 28px; }
 .concert-guestbook__field { display: grid; gap: 6px; }
 .concert-guestbook__field span { color: #fffdf2b3; font-size: 13px; letter-spacing: 0.12em; }

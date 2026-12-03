@@ -141,7 +141,6 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
       - title: 出埃及記
         attribution: "Ernest Gold"
-        subtitle: "1960 年同名電影主題曲"
         cover:
           image: images/1151/program/exodus.webp
           credit: "《Exodus》電影原聲帶"
