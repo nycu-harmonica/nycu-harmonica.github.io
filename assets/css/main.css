@@ -704,10 +704,37 @@ p, li { text-wrap: pretty; }
 
 /* ---------- 聯絡我們 ---------- */
 .section-sub > h2 { margin-bottom: 1rem; }
-.about-page { max-width: 50rem; }
-.about-page #join { padding-top: 1.5rem; border-top: 1px solid var(--line); }
-.about-page #join h3 { margin: 1.5rem 0 0.6rem; color: var(--heading); }
-.about-page #join p { margin: 0 0 0.4rem; }
+.about-hero { padding-block: clamp(2.25rem, 5vw, 4rem); background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.about-hero-inner { display: grid; align-items: center; gap: 1.5rem 3rem; }
+.about-hero h1 { margin: 0; color: var(--heading); font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.15; }
+.about-hero .page-lede { max-width: 24em; }
+.about-hero .btn { margin-top: 1.2rem; }
+.about-hero figure { margin: 0; }
+.about-hero img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
+.about-hero figcaption { margin-top: 0.35rem; color: var(--ink-soft); font-size: 0.85rem; }
+.about-page { display: grid; gap: clamp(2rem, 5vw, 3.5rem); }
+.about-page h2 { margin: 0 0 0.85rem; color: var(--heading); font-size: clamp(1.35rem, 3vw, 1.75rem); }
+.about-activities, .about-actions { display: grid; gap: 0.8rem; }
+.about-activities > div, .about-actions > section {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.about-activities h3 { margin: 0; color: var(--heading); font-size: 1.12rem; }
+.about-activities p, .about-actions p, .about-history p { margin: 0.5rem 0; }
+.about-history { display: grid; gap: 0 2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+.about-actions > section { scroll-margin-top: 5rem; }
+.about-actions ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; }
+.about-actions a { overflow-wrap: anywhere; text-decoration: underline; }
+.about-page .link-list li { display: flex; }
+.about-page .link-list a { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+  .about-hero-inner { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .about-activities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-history { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .about-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .link-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .link-list a {

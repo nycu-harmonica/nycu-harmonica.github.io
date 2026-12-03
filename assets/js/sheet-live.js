@@ -295,6 +295,45 @@
     return 'https://docs.google.com/spreadsheets/d/' + config.sheetId + '/gviz/tq?' + params.toString();
   }
 
+  function parseCsvPayload(text) {
+    if (text.length > 500000) throw new Error('Google Sheet CSV 超出大小限制');
+    text = text.replace(/^\uFEFF/, '');
+    var field = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|\n|\r|$)/y;
+    var rows = [];
+    var cells = [];
+    while (field.lastIndex < text.length || cells.length) {
+      var match = field.exec(text);
+      if (!match) throw new Error('Google Sheet CSV 格式錯誤');
+      cells.push({ v: match[1] === undefined ? match[2] : match[1].replace(/""/g, '"') });
+      if (cells.length > MAX_COLUMNS) throw new Error('Google Sheet 欄數不合理');
+      if (match[3] !== ',') {
+        rows.push({ c: cells });
+        if (rows.length > MAX_ROWS + 1) throw new Error('Google Sheet 列數不合理');
+        cells = [];
+      }
+    }
+    return { status: 'ok', table: { cols: [], rows: rows } };
+  }
+
+  async function fetchChronologyCsv(config) {
+    // GViz infers one type per column and drops text dates from date columns.
+    var params = new URLSearchParams({ format: 'csv', gid: String(config.tabs.chronology_events.gid) });
+    var url = 'https://docs.google.com/spreadsheets/d/' + config.sheetId + '/export?' + params.toString();
+    var controller = new AbortController();
+    var timer = global.setTimeout(function () { controller.abort(); }, 10000);
+    var body;
+    try {
+      var response = await global.fetch(url, { signal: controller.signal, credentials: 'omit', cache: 'no-store' });
+      if (!response.ok) throw networkError('Google Sheet CSV 載入失敗');
+      body = await response.text();
+    } catch (_error) {
+      throw networkError('Google Sheet CSV 載入失敗');
+    } finally {
+      global.clearTimeout(timer);
+    }
+    return parseCsvPayload(body);
+  }
+
   function networkError(message) {
     var error = new Error(message);
     error.reason = 'network';
@@ -639,8 +678,10 @@
     if (!doc) return false;
     try {
       var config = options.config || parseConfig(doc);
-      var loadTab = options.loadTab || function (tab) { return fetchGviz(config, tab, { document: doc }); };
-      var payloads = await Promise.all(TAB_NAMES.map(function (tab) { return loadTab(tab); }));
+      var loadTab = options.loadTab || function (tab) {
+        return tab === 'chronology_events' ? fetchChronologyCsv(config) : fetchGviz(config, tab, { document: doc });
+      };
+      var payloads = await Promise.all(TAB_NAMES.map(loadTab));
       var data = {};
       TAB_NAMES.forEach(function (tab, index) { data[tab] = normalizeTab(tab, payloads[index]); });
       (options.renderImpl || renderLiveData)(doc, data, options.fetchedAt || new Date());
@@ -676,6 +717,7 @@
     chronologyDateParts: chronologyDateParts,
     normalizeDisplayText: normalizeDisplayText,
     normalizeTab: normalizeTab,
+    parseCsvPayload: parseCsvPayload,
     parseGvizTable: parseGvizTable,
     refreshSheetData: refreshSheetData,
     renderLinks: renderLinks,

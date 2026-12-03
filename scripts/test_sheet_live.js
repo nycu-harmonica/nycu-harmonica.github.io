@@ -82,6 +82,15 @@ function testGvizColumnLabels() {
   assert.equal(rows[0].date_note, '');
 }
 
+function testChronologyCsvPreservesTextDates() {
+  const csv = '\uFEFFid,sort_date,date_label,category,statement,source_label,source_url,status\r\n'
+    + 'later-event,2026-09-15,2026/09/15,社課,"練習 ""A"", B。\n共同合奏。",來源,https://example.com/,';
+  const [row] = sheetLive.normalizeTab('chronology_events', sheetLive.parseCsvPayload(csv));
+  assert.equal(row.sort_date, '2026-09-15');
+  assert.equal(row.statement, '練習 "A", B。 共同合奏。');
+  assert.throws(() => sheetLive.parseCsvPayload('id,title\nbad,"unclosed'), /CSV 格式錯誤/);
+}
+
 function testInvalidTablesAreRejected() {
   const invalid = [
     ['links', payload(['key', 'label', 'url', 'token'], [['discord', 'Discord', 'https://example.com/', 'secret']])],
@@ -181,6 +190,8 @@ async function testAtomicRefresh() {
 async function main() {
   testNormalizeAndSort();
   testChineseHeaders();
+  testGvizColumnLabels();
+  testChronologyCsvPreservesTextDates();
   testInvalidTablesAreRejected();
   testUnnamedExtraColumnIsRejected();
   testGvizUrl();
