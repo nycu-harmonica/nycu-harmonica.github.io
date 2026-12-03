@@ -513,7 +513,6 @@
 .concert-program__perf b { margin-right: 10px; font-size: 12px; letter-spacing: 0.14em; color: var(--rose); }
 .concert-program__perf span { white-space: nowrap; }
 .concert-program__title small { margin-left: 10px; font-size: 12px; font-weight: 400; letter-spacing: 0.06em; color: var(--ink-soft); }
-.concert-program__badge { display: inline-block; margin-left: 10px; padding: 0 8px; border-radius: 999px; background: var(--rose); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; line-height: 1.8; vertical-align: 2px; }
 .concert-program li.is-pending h4 { font-weight: 500; letter-spacing: 0.2em; color: var(--ink-soft); }
 /* 依樂器分組的演出人員：半音階／低音／和弦。 */
 .concert-program__parts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; margin: 4px 0 0; font-size: 14px; line-height: 1.75; }
@@ -531,6 +530,91 @@
   .concert-program__intermission { margin-inline: 36px; }
   .concert-program__intermission + .concert-program > li:nth-child(2) { border-top: 0; }
   .concert-program li.is-finale { grid-column: 1 / -1; }
+}
+
+/* 有封面的曲目表：編號｜文字｜右欄（上封面、下社團頭貼），文字一律從同一條線開始。 */
+.concert-program li.has-cover {
+  --cover-size: 54px;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) var(--cover-size);
+  grid-template-rows: auto 1fr;
+  gap: 8px 12px;
+  align-items: start;
+}
+.has-cover > .concert-program__num { grid-area: 1 / 1 / 3 / 2; }
+.has-cover > .concert-program__entry { grid-area: 1 / 2 / 3 / 3; }
+.has-cover > .concert-program__cover { grid-area: 1 / 3; }
+.has-cover > .concert-program__logos { grid-area: 2 / 3; align-self: end; justify-self: end; margin: 0; }
+/* 沒有封面的曲目：文字延伸到右欄，作曲者貼齊最右邊；最後一行避開頭貼。 */
+.has-cover:not(:has(> .concert-program__cover)) > .concert-program__entry { grid-column: 2 / 4; }
+.has-cover:not(:has(> .concert-program__cover)):has(> .concert-program__logos) :is(.concert-program__parts > div:last-child dd, .concert-program__perf) { padding-inline-end: 28px; }
+.has-cover:not(:has(> .concert-program__cover)):has(> .concert-program__logos img + img) :is(.concert-program__parts > div:last-child dd, .concert-program__perf) { padding-inline-end: 54px; }
+.concert-program__cover {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--night);
+  overflow: hidden;
+}
+.concert-program__cover img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+/* 曲名先用滿整行；作曲者浮在曲名最後一行的右邊，放不下就移到下一行靠右，和副標同一行。 */
+.has-cover .concert-program__heading { display: block; line-height: 24px; }
+.has-cover .concert-program__entry > p.concert-program__subtitle { display: flow-root; width: max-content; max-width: 100%; margin-top: 0; line-height: 24px; }
+.has-cover :is(.concert-program__parts, .concert-program__perf) { clear: both; }
+.has-cover .concert-program__heading h4 { display: inline; overflow-wrap: break-word; }
+.has-cover .concert-program__attribution { float: right; margin-inline-start: 10px; line-height: 24px; }
+.concert-program__attribution {
+  flex: none;
+  max-width: 100%;
+  margin-inline-start: auto;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: end;
+}
+.has-cover .concert-program__logos img { width: 22px; height: 22px; }
+.concert-program p.concert-program__subtitle { margin: 2px 0 7px; line-height: 1.55; }
+
+.concert-cover-dialog {
+  position: fixed;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--cream);
+}
+.concert-cover-dialog::backdrop { background: #0d0e20e6; backdrop-filter: blur(4px); }
+/* 關閉鈕放在封面右上角的外側，不蓋到封面。 */
+.concert-cover-dialog__close { position: absolute; inset: auto -12px calc(100% + 2px) auto; }
+.concert-cover-dialog button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: 30px / 1 sans-serif;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.concert-cover-dialog button:hover { opacity: 1; }
+.concert-cover-dialog button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.concert-cover-dialog__art {
+  display: block;
+  max-width: min(calc(100vw - 32px), 408px);
+  max-height: min(calc(100dvh - 140px), 408px);
+  border-radius: 6px;
+  box-shadow: 0 18px 48px #0008;
+}
+
+@media (min-width: 760px) {
+  .concert-program li.has-cover { --cover-size: 64px; }
 }
 
 /* ---------- 收尾 ---------- */

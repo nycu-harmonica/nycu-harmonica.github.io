@@ -123,45 +123,90 @@ events:
     # 曲序與演出人員依曲目表「12/4 交大場」分頁。壓軸保留全員合奏名單，依新版曲目表更新聲部。
     program:
       - title: 萬水千山縱橫
+        attribution: "關正傑"
+        subtitle: "《天龍八部之虛竹傳奇》主題曲"
+        cover:
+          image: images/1151/program/rivers-and-mountains.webp
+          credit: "《天龍八部之虛竹傳奇》專輯"
+          url: https://music.apple.com/hk/album/%E8%90%AC%E6%B0%B4%E5%8D%83%E5%B1%B1%E7%B8%B1%E6%A9%AB/1443269962
+          width: 300
+          height: 297
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [蔡培婷, 洪軾凱, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 出埃及記
+        attribution: "Ernest Gold"
+        subtitle: "1960 年同名電影主題曲"
+        cover:
+          image: images/1151/program/exodus.webp
+          credit: "《Exodus》電影原聲帶"
+          url: https://music.apple.com/us/album/theme-of-exodus/483793969
+          width: 300
+          height: 300
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [黃薪翰, 賴蓓郁, 許恩齊] }
           - { part: 低音, names: [陳昕渝] }
           - { part: 和弦, names: [黃奕瑞] }
       - title: 狂暴之海 A Stormy Sea
+        attribution: "Shlomo Gronich"
+        subtitle: "《HarmoniCadence》第三樂章"
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [蔡培婷, 洪軾凱] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
-      - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57 (I, III)'
+      - title: 'Duet No. 4 in F Major, F. 57 (I, III)'
+        attribution: "W. F. Bach"
         clubs: [nycu]
-        performers: [洪軾凱, 吳冠廷]
+        parts:
+          - { part: 半音階, names: [洪軾凱, 吳冠廷] }
       - title: 霍爾的移動城堡
+        attribution: "久石讓"
+        cover:
+          image: images/1151/program/howls-moving-castle.webp
+          credit: "《霍爾的移動城堡》電影原聲帶"
+          url: https://music.apple.com/us/album/opening-song-merry-go-round-of-life/883513360
+          width: 800
+          height: 800
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [賴蓓郁, 黃薪翰, 阮佳寧] }
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [陳昱銘] }
       - title: Vogel im Käfig
+        attribution: "澤野弘之"
+        subtitle: "《進擊的巨人》第一季配樂"
+        cover:
+          image: images/1151/program/vogel-im-kafig.webp
+          credit: "《進擊的巨人》第一季原聲帶"
+          url: https://music.apple.com/us/album/vogel-im-k%C3%A4fig/661050312
+          width: 300
+          height: 300
         clubs: [attack]
         parts:
           - { part: 半音階, names: [廖敏安, 廖傑克, 翁詠筑] }
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: Oblivion
+        attribution: "Astor Piazzolla"
+        subtitle: "電影《Enrico IV》配樂"
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [洪軾凱, 白柏毅, 廖傑克, 蔡培婷, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 加勒比海盜
+        attribution: "Klaus Badelt"
+        subtitle: "《神鬼奇航：鬼盜船魔咒》配樂"
+        cover:
+          image: images/1151/program/pirates.webp
+          credit: "《鬼盜船魔咒》電影原聲帶"
+          url: https://music.apple.com/us/album/the-black-pearl/1440649561
+          width: 300
+          height: 300
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑] }
@@ -169,66 +214,116 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
     program_second_half:
       - title: 勇者
+        attribution: "YOASOBI"
+        subtitle: "《葬送的芙莉蓮》OP1"
+        cover:
+          image: images/1151/program/yusha.webp
+          credit: "YOASOBI《勇者》單曲"
+          url: https://music.apple.com/jp/album/%E5%8B%87%E8%80%85/1707001460
+          width: 300
+          height: 300
         clubs: [nycu, nthu]
         parts:
           - { part: 半音階, names: [洪軾凱] }
           - { part: 低音, names: [陳昕渝] }
           - { part: 和弦, names: [吳冠廷] }
       - title: 火之墨西哥
+        attribution: "Albert Marland"
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [馬皜展, 陳郁璇] }
           - { part: 低音, names: [陳昕渝] }
           - { part: 和弦, names: [陳昱銘] }
       - title: 屋頂上的提琴手
+        attribution: "Jerry Bock"
+        cover:
+          image: images/1151/program/fiddler-on-the-roof.webp
+          credit: "1964 年百老匯原卡司錄音"
+          url: https://www.youtube.com/watch?v=va0UBPt7Z1E
+          width: 214
+          height: 214
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [黃奕瑞, 阮佳寧] }
           - { part: 低音, names: [陳郁璇] }
           - { part: 和弦, names: [陳昱銘] }
       - title: Ashes on The Fire
+        attribution: "KOHTA YAMAMOTO"
+        subtitle: "《進擊的巨人》最終季配樂"
+        cover:
+          image: images/1151/program/ashes-on-the-fire.webp
+          credit: "《進擊的巨人》最終季原聲帶"
+          url: https://music.apple.com/us/album/ashes-on-the-fire/1571106796
+          width: 300
+          height: 300
         clubs: [nycu, attack]
         parts:
           - { part: 半音階, names: [洪軾凱, 廖傑克, 翁詠筑, 廖敏安] }
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: 宮崎駿組曲
+        attribution: "久石讓"
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [蔡培婷, 洪軾凱, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: Just the Two of Us
+        attribution: "Grover Washington Jr.／Bill Withers"
+        cover:
+          image: images/1151/program/just-the-two-of-us.webp
+          credit: "Grover Washington Jr.《Winelight》"
+          url: https://music.apple.com/us/album/just-the-two-of-us/321974938
+          width: 300
+          height: 300
         clubs: [attack]
         parts:
           - { part: 半音階, names: [廖傑克, 廖敏安, 翁詠筑] }
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: 名偵探柯南
+        attribution: "大野克夫"
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [黃奕瑞, 馬皜展, 宋福原] }
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [陳昱銘] }
       - title: 沙士散拍 Root Beer Rag
+        attribution: "Billy Joel"
+        cover:
+          image: images/1151/program/root-beer-rag.webp
+          credit: "Billy Joel《Streetlife Serenade》"
+          url: https://music.apple.com/us/album/root-beer-rag/259213388
+          width: 300
+          height: 300
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [陳郁璇, 馬皜展] }
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [黃奕瑞] }
       - title: 情熱大陸
+        attribution: "葉加瀨太郎"
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [廖傑克, 翁詠筑] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: Merry Christmas, Mr. Lawrence
+        attribution: "坂本龍一"
+        subtitle: "《俘虜》主題曲"
+        cover:
+          image: images/1151/program/merry-christmas-mr-lawrence.webp
+          credit: "《Merry Christmas, Mr. Lawrence》電影原聲帶"
+          url: https://music.apple.com/us/album/merry-christmas-mr-lawrence/1500818100
+          width: 300
+          height: 300
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [蔡培婷, 廖傑克, 白柏毅] }
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 海闊天空
+        attribution: "Beyond"
         clubs: [nycu, nthu]
         finale: true
         parts:
@@ -350,7 +445,8 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
       - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57'
         clubs: [nycu]
-        performers: [洪軾凱, 吳冠廷]
+        parts:
+          - { part: 半音階, names: [洪軾凱, 吳冠廷] }
       - title: 情熱大陸
         clubs: [nycu]
         parts:

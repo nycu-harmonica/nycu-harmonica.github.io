@@ -118,6 +118,8 @@
         {{- $halves := slice . }}
         {{- with $secondHalf }}{{ $halves = $halves | append . }}{{ end }}
         {{- $number := 0 }}
+        {{- $showCovers := false }}
+        {{- range $halves }}{{ range . }}{{ if and (reflect.IsMap .) .cover }}{{ $showCovers = true }}{{ end }}{{ end }}{{ end }}
         {{- range $half, $songs := $halves }}
         {{- if $half }}<p class="concert-program__intermission">中場休息</p>{{ end }}
         <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}"{{ if $half }} start="{{ add $number 1 }}"{{ end }}>
@@ -127,7 +129,7 @@
           <li class="is-pending"><span class="concert-program__num" aria-hidden="true">…</span><div><h4>{{ $s.title }}</h4></div></li>
           {{- continue }}
           {{- end }}
-          <li{{ if $s.finale }} class="is-finale"{{ end }}>
+          <li{{ if or $s.finale $showCovers }} class="{{ if $s.finale }}is-finale{{ end }}{{ if $showCovers }}{{ if $s.finale }} {{ end }}has-cover{{ end }}"{{ end }}>
             {{- if $unordered }}
             <span class="concert-program__num" aria-hidden="true">・</span>
             {{- else }}
@@ -136,15 +138,17 @@
             {{- end }}
             <div class="concert-program__entry">
               <div class="concert-program__heading">
-                {{- with $s.title }}<h4>{{ . }}{{ if $s.finale }}<span class="concert-program__badge">壓軸</span>{{ end }}</h4>{{ end }}
-                {{- with $s.clubs }}
+                {{- with $s.title }}<h4>{{ . }}</h4>{{ end }}
+                {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
+                {{- if not $showCovers }}{{ with $s.clubs }}
                 <span class="concert-program__logos">
                   {{- range where $accounts "id" "in" . }}
                   <img src="{{ .avatar | relURL }}" width="28" height="28" alt="{{ .name }}" loading="lazy" decoding="async">
                   {{- end }}
                 </span>
-                {{- end }}
+                {{- end }}{{ end }}
               </div>
+              {{- with $s.subtitle }}<p class="concert-program__subtitle">{{ . }}</p>{{ end }}
               {{- with $s.note }}<p>{{ . }}</p>{{ end }}
               {{- with $s.parts }}
               <dl class="concert-program__parts">
@@ -154,6 +158,18 @@
               </dl>
               {{- else }}{{ with $s.performers }}<p class="concert-program__perf"><b>演出</b>{{ range $k, $n := . }}{{ if $k }}、{{ end }}<span>{{ $n }}</span>{{ end }}</p>{{ end }}{{ end }}
             </div>
+            {{- with $s.cover }}
+            <a class="concert-program__cover" href="{{ .url }}" data-cover-credit="{{ .credit }}" aria-label="{{ $s.title }}，{{ .credit }}">
+              <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" decoding="async">
+            </a>
+            {{- end }}
+            {{- if $showCovers }}{{ with $s.clubs }}
+            <span class="concert-program__logos">
+              {{- range where $accounts "id" "in" . }}
+              <img src="{{ .avatar | relURL }}" width="28" height="28" alt="{{ .name }}" loading="lazy" decoding="async">
+              {{- end }}
+            </span>
+            {{- end }}{{ end }}
           </li>
           {{- end }}
         </ol>
@@ -163,6 +179,11 @@
       {{- end }}
     </div>
   </section>
+
+  <dialog class="concert-cover-dialog" aria-label="專輯封面">
+    <form class="concert-cover-dialog__close" method="dialog"><button aria-label="關閉封面" autofocus>×</button></form>
+    <img class="concert-cover-dialog__art" alt="">
+  </dialog>
 
   <section class="concert-outro" id="share" aria-labelledby="outro-title">
     <div class="concert-wrap concert-outro__grid">

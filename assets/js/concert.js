@@ -79,6 +79,30 @@
     select(fromHash || upcoming || tabs[0]);
   }
 
+  function setupCoverDialog() {
+    var dialog = document.querySelector(".concert-cover-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    var art = dialog.querySelector(".concert-cover-dialog__art");
+    document.querySelectorAll(".concert-program__cover").forEach(function (cover) {
+      cover.setAttribute("aria-haspopup", "dialog");
+      cover.addEventListener("click", function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        var credit = cover.getAttribute("data-cover-credit");
+        art.src = cover.querySelector("img").src;
+        art.alt = credit;
+        dialog.setAttribute("aria-label", credit);
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target !== dialog) return;
+      var bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+  }
+
   // 「我們現場見」的 hashtag：點一下複製。
   function setupCopy() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
@@ -127,6 +151,7 @@
 
   updateStatus();
   setupTabs();
+  setupCoverDialog();
   setupCopy();
   scatterAlbumPhotos();
   revealOnScroll();
