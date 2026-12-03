@@ -20,7 +20,6 @@ API_URL = "https://chumei.observe.tw/api/org/465.json"
 SOURCE_URL = "https://chumei.observe.tw/org/465/"
 SOURCE_ID = 465
 MAX_RESPONSE_BYTES = 1024 * 1024
-MAX_ITEMS = 3
 MAX_TITLE_LENGTH = 140
 TAIPEI = timezone(timedelta(hours=8))
 ITEM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
@@ -152,11 +151,11 @@ def snapshot_from_payload(payload: object, *, updated_at: datetime) -> dict:
         item = normalize_item(row)
         if item is None or item["id"] in seen_ids or item["link"] in seen_links:
             continue
+        if parse_timestamp(row["publishedAt"], "publishedAt") < updated_at - timedelta(days=365):
+            continue
         items.append(item)
         seen_ids.add(item["id"])
         seen_links.add(item["link"])
-        if len(items) == MAX_ITEMS:
-            break
     if not items:
         raise ObserveSyncError("API 沒有符合公開條件的竹韻動態")
     return {
@@ -181,7 +180,7 @@ def validate_existing_snapshot(value: object) -> bool:
     except ObserveSyncError:
         return False
     items = value.get("items")
-    if not isinstance(items, list) or not 1 <= len(items) <= MAX_ITEMS:
+    if not isinstance(items, list) or not items:
         return False
     seen_ids: set[str] = set()
     seen_links: set[str] = set()

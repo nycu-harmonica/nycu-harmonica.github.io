@@ -6,7 +6,7 @@
   var OBSERVE_ASSET_PREFIX = 'https://chumei.observe.tw/assets/';
   var SOURCE_URL = 'https://chumei.observe.tw/org/465/';
   var SOURCE_ID = 465;
-  var MAX_ITEMS = 6;
+  var YEAR_MS = 365 * 24 * 60 * 60 * 1000;
   var MAX_TITLE_LENGTH = 140;
   var MAX_RESPONSE_BYTES = 1024 * 1024;
   var ITEM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -120,7 +120,7 @@
     };
   }
 
-  function normalizePayload(payload) {
+  function normalizePayload(payload, now = Date.now()) {
     if (!payload || typeof payload !== 'object' || payload.schemaVersion !== 1) {
       throw new Error('API schemaVersion 不是 1');
     }
@@ -130,13 +130,13 @@
     var items = [];
     var seenIds = new Set();
     var seenUrls = new Set();
-    payload.items.some(function (row) {
+    payload.items.forEach(function (row) {
       var item = normalizeItem(row);
-      if (!item || !item.image || seenIds.has(item.id) || seenUrls.has(item.url)) return false;
+      if (!item || Date.parse(item.publishedAt) < now - YEAR_MS ||
+          !item.image || seenIds.has(item.id) || seenUrls.has(item.url)) return;
       items.push(item);
       seenIds.add(item.id);
       seenUrls.add(item.url);
-      return items.length === MAX_ITEMS;
     });
     if (!items.length) {
       var empty = new Error('API 沒有安全的竹韻動態');
@@ -217,7 +217,7 @@
       if (Number.isFinite(length) && length > MAX_RESPONSE_BYTES) throw new Error('API 回應過大');
       var raw = await response.text();
       if (utf8ByteLength(raw) > MAX_RESPONSE_BYTES) throw new Error('API 回應過大');
-      var normalized = normalizePayload(JSON.parse(raw));
+      var normalized = normalizePayload(JSON.parse(raw), options.now);
       renderUpdates(doc, grid, status, normalized);
       return true;
     } catch (error) {

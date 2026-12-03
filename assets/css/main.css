@@ -442,9 +442,9 @@ p, li { text-wrap: pretty; }
 }
 .placeholder-card p { margin: 0.25rem 0; }
 
-.observe-update-media { display: block; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-sunk); }
+.observe-update-media { display: block; }
 .observe-update-media:focus-visible { outline-offset: -4px; }
-.observe-update-media img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: top; }
+.observe-update-media img { display: block; width: 100%; height: clamp(7rem, 25vw, 11rem); object-fit: contain; }
 .observe-update-media:hover img { opacity: 0.86; }
 
 /* ---------- 資料狀態列 ---------- */
@@ -632,6 +632,11 @@ p, li { text-wrap: pretty; }
   scrollbar-color: var(--line-strong) var(--surface-2);
 }
 .thumbnail-strip.is-moving { scrollbar-width: none; }
+.observe-update-strip {
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: min(56%, 14rem);
+}
+.observe-update-strip > li[data-strip-cycle-start] { grid-row-start: 1; }
 .donate-video-media { min-width: 0; overflow: hidden; border-radius: var(--radius-sm); }
 .donate-video-preview { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--brand-950); cursor: pointer; }
 .donate-video-preview:focus-visible { outline-offset: -4px; }

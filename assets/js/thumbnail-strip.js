@@ -93,17 +93,18 @@
       first = items[0];
       repeated = undefined;
       if (items.length > 1) {
-        const copies = items.length < 4 ? 2 : 1;
-        for (let batch = 0; batch < copies; batch++) {
+        do {
           for (const item of items) {
             const copy = item.cloneNode(true);
             copy.setAttribute("data-strip-copy", "");
             copy.setAttribute("aria-hidden", "true");
+            if (item === first) copy.setAttribute("data-strip-cycle-start", "");
             copy.querySelector("a, button").tabIndex = -1;
             track.append(copy);
             repeated ??= copy;
           }
-        }
+          measure();
+        } while (cycleWidth > 0 && track.scrollWidth - track.clientWidth < cycleWidth);
       }
       observer.observe(track, { childList: true });
       track.scrollLeft = 0;

@@ -134,9 +134,18 @@ def test_truncates_long_title_and_deduplicates_id_or_url():
         valid_item(id="post-5", url="https://example.com/5"),
     ]
     normalized = so.snapshot_from_payload(payload(items), updated_at=NOW)["items"]
-    assert [item["id"] for item in normalized] == ["post-1", "post-3", "post-4"]
+    assert [item["id"] for item in normalized] == ["post-1", "post-3", "post-4", "post-5"]
     assert len(normalized[0]["title"]) == so.MAX_TITLE_LENGTH
     assert normalized[0]["title"].endswith("…") and "中文！" in normalized[0]["title"]
+
+
+def test_omits_posts_older_than_a_year():
+    rows = [
+        valid_item(id="in-range", publishedAt="2025-11-16T12:00:00Z"),
+        valid_item(id="too-old", url="https://example.com/old", publishedAt="2025-07-16T11:59:59Z"),
+    ]
+    normalized = so.snapshot_from_payload(payload(rows), updated_at=NOW)["items"]
+    assert [item["id"] for item in normalized] == ["in-range"]
 
 
 def test_invalid_or_empty_payload_is_rejected():

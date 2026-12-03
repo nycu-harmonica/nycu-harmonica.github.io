@@ -56,9 +56,10 @@
   </div>
   {{ $observe := site.Data.generated.observe_updates }}
   {{ $fallbackTime := "" }}{{ with $observe }}{{ $fallbackTime = time.Format "2006/01/02" (time.In "Asia/Taipei" (time.AsTime .source_generated_at)) }}{{ end }}
-  <ul class="thumbnail-strip" id="observe-updates-grid" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip data-observe-mode="fallback">
+  <ul class="thumbnail-strip observe-update-strip" id="observe-updates-grid" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip data-observe-mode="fallback">
     {{ if and $observe $observe.items }}
-    {{ range $observe.items }}{{ partial "observe-update-preview.html" . }}{{ end }}
+    {{ $cutoff := (now.AddDate 0 0 -365) | time.In "Asia/Taipei" | time.Format "2006/01/02 15:04" }}
+    {{ range $observe.items }}{{ if ge .posted_at_local $cutoff }}{{ partial "observe-update-preview.html" . }}{{ end }}{{ end }}
     {{ end }}
   </ul>
   <p class="sr-only" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">

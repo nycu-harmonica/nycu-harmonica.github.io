@@ -4,6 +4,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const observe = require('../assets/js/observe-updates.js');
+const NOW = Date.parse('2026-07-16T12:00:00Z');
+
+function refreshUpdates(options) {
+  return observe.refreshObserveUpdates({ now: NOW, ...options });
+}
 
 class FakeElement {
   constructor(tag) {
@@ -65,7 +70,7 @@ function response(value, ok = true, contentLength = '1031') {
 
 async function testSuccessReplacesFallbackAtomically() {
   const view = fixture();
-  const changed = await observe.refreshObserveUpdates({
+  const changed = await refreshUpdates({
     document: view.document, grid: view.grid, status: view.status,
     fetchImpl: async () => response(payload())
   });
@@ -83,6 +88,14 @@ async function testSuccessReplacesFallbackAtomically() {
   assert.equal(link.children[0].tagName, 'img');
 }
 
+function testKeepsAllImagePostsWithinThePastYear() {
+  const rows = Array.from({ length: 20 }, (_, index) => item({
+    id: 'post-' + index, url: 'https://example.com/recent/' + index
+  }));
+  rows.push(item({ id: 'old', url: 'https://example.com/old', publishedAt: '2025-07-16T11:59:59Z' }));
+  assert.equal(observe.normalizePayload(payload(rows), NOW).items.length, 20);
+}
+
 async function testInvalidPayloadsKeepFallback() {
   const invalid = [
     Object.assign(payload(), { schemaVersion: 2 }),
@@ -97,7 +110,7 @@ async function testInvalidPayloadsKeepFallback() {
     : '暫時連不上竹梅活動觀測站，先顯示網站內建的動態');
   for (const value of invalid) {
     const view = fixture();
-    const changed = await observe.refreshObserveUpdates({
+    const changed = await refreshUpdates({
       document: view.document, grid: view.grid, status: view.status,
       fetchImpl: async () => response(value)
     });
@@ -110,7 +123,7 @@ async function testInvalidPayloadsKeepFallback() {
 
 async function testHttpFailureKeepsFallback() {
   const view = fixture();
-  const changed = await observe.refreshObserveUpdates({
+  const changed = await refreshUpdates({
     document: view.document, grid: view.grid, status: view.status,
     fetchImpl: async () => response(payload(), false)
   });
@@ -127,7 +140,7 @@ async function testActualBodyLimitAndMalformedJsonKeepFallback() {
   ];
   for (const remoteResponse of responses) {
     const view = fixture();
-    const changed = await observe.refreshObserveUpdates({
+    const changed = await refreshUpdates({
       document: view.document, grid: view.grid, status: view.status,
       fetchImpl: async () => remoteResponse
     });
@@ -142,7 +155,7 @@ async function testTimeoutKeepsFallback() {
   const fetchImpl = (_url, options) => new Promise((_resolve, reject) => {
     options.signal.addEventListener('abort', () => reject(new Error('aborted')));
   });
-  const changed = await observe.refreshObserveUpdates({
+  const changed = await refreshUpdates({
     document: view.document, grid: view.grid, status: view.status, fetchImpl, timeoutMs: 1
   });
   assert.equal(changed, false);
@@ -152,7 +165,7 @@ async function testTimeoutKeepsFallback() {
 async function testRendersObserveHostedImageAndRejectsForeignOnes() {
   const image = { url: 'https://chumei.observe.tw/assets/posts/ok.jpg', width: 1440, height: 1920 };
   const view = fixture();
-  await observe.refreshObserveUpdates({
+  await refreshUpdates({
     document: view.document, grid: view.grid, status: view.status,
     fetchImpl: async () => response(payload([item({ image })]))
   });
@@ -178,7 +191,7 @@ async function testRendersObserveHostedImageAndRejectsForeignOnes() {
     'not-an-object'
   ]) {
     const rejected = fixture();
-    const changed = await observe.refreshObserveUpdates({
+    const changed = await refreshUpdates({
       document: rejected.document, grid: rejected.grid, status: rejected.status,
       fetchImpl: async () => response(payload([item({ image: unsafe })]))
     });
@@ -196,6 +209,7 @@ function testNoRemoteInnerHtmlSink() {
 async function main() {
   const tests = [
     testSuccessReplacesFallbackAtomically,
+    testKeepsAllImagePostsWithinThePastYear,
     testInvalidPayloadsKeepFallback,
     testHttpFailureKeepsFallback,
     testActualBodyLimitAndMalformedJsonKeepFallback,
