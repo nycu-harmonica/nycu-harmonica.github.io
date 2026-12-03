@@ -1,34 +1,10 @@
 (() => {
-  const gallery = document.querySelector("[data-donate-videos]");
-  if (!gallery) return;
+  const track = document.querySelector("[data-video-track]");
+  if (!track) return;
 
-  const track = gallery.querySelector("[data-video-track]");
-  const controls = gallery.querySelector("[data-video-controls]");
-  const prev = gallery.querySelector("[data-video-prev]");
-  const next = gallery.querySelector("[data-video-next]");
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let active;
   let drag;
   let suppressClick = false;
-
-  function updateControls() {
-    const end = track.scrollWidth - track.clientWidth;
-    controls.hidden = end <= 1;
-    prev.disabled = track.scrollLeft <= 1;
-    next.disabled = track.scrollLeft >= end - 1;
-  }
-
-  function scrollByCard(direction) {
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    const width = track.firstElementChild.getBoundingClientRect().width;
-    track.scrollBy({ left: direction * (width + gap), behavior: motion.matches ? "instant" : "smooth" });
-  }
-
-  prev.addEventListener("click", () => scrollByCard(-1));
-  next.addEventListener("click", () => scrollByCard(1));
-  track.addEventListener("scroll", updateControls, { passive: true });
-  window.addEventListener("resize", updateControls);
-  updateControls();
 
   track.addEventListener("pointerdown", (event) => {
     suppressClick = false;
@@ -66,7 +42,7 @@
       return;
     }
     const preview = event.target.closest("[data-video-id]");
-    if (!preview || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!preview) return;
     const id = preview.dataset.videoId;
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
 
