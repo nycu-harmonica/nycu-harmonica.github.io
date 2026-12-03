@@ -50,12 +50,13 @@ function payload(items = [item()]) {
 
 function fixture() {
   const grid = new FakeElement('div');
-  const fallback = new FakeElement('article');
-  fallback.textContent = 'fallback';
-  grid.append(fallback);
+  const rows = [new FakeElement('ul'), new FakeElement('ul')];
+  const fallback = new FakeElement('li');
+  rows[0].append(fallback);
+  grid.append(...rows);
   const status = new FakeElement('p');
   status.textContent = '上次同步資料';
-  return { grid, status, fallback, document: new FakeDocument(grid, status) };
+  return { grid, rows, status, fallback, document: new FakeDocument(grid, status) };
 }
 
 function response(value, ok = true, contentLength = '1031') {
@@ -72,19 +73,25 @@ async function testSuccessReplacesFallbackAtomically() {
   const view = fixture();
   const changed = await refreshUpdates({
     document: view.document, grid: view.grid, status: view.status,
-    fetchImpl: async () => response(payload())
+    fetchImpl: async () => response(payload([
+      item(),
+      item({ id: 'second', url: 'https://example.com/post/2' }),
+      item({ id: 'third', url: 'https://example.com/post/3' })
+    ]))
   });
   assert.equal(changed, true);
-  assert.equal(view.grid.children.length, 1);
-  assert.notEqual(view.grid.children[0], view.fallback);
-  const link = view.grid.children[0].children[0];
+  assert.equal(view.rows[0].children.length, 2);
+  assert.equal(view.rows[1].children[0].children[0].attributes.href, 'https://example.com/post/2');
+  assert.equal(view.rows[0].children[1].children[0].attributes.href, 'https://example.com/post/3');
+  assert.notEqual(view.rows[0].children[0], view.fallback);
+  const link = view.rows[0].children[0].children[0];
   assert.equal(link.attributes['aria-label'], '社團成果發表～');
   assert.equal(link.attributes.href, 'https://example.com/post/1');
   assert.equal(link.attributes.rel, 'noopener noreferrer');
   assert.equal(view.grid.dataset.observeMode, 'live');
   assert.match(view.status.textContent, /^已讀取最新動態（2026\/07\/16 19:45 更新）・/);
   assert.equal(view.status.dataset.observeMode, 'live');
-  assert.equal(view.grid.children[0].children.length, 1);
+  assert.equal(view.rows[0].children[0].children.length, 1);
   assert.equal(link.children[0].tagName, 'img');
 }
 
@@ -115,7 +122,7 @@ async function testInvalidPayloadsKeepFallback() {
       fetchImpl: async () => response(value)
     });
     assert.equal(changed, false);
-    assert.deepEqual(view.grid.children, [view.fallback]);
+    assert.deepEqual(view.rows[0].children, [view.fallback]);
     assert.equal(view.status.textContent, expected(value));
     assert.equal(view.status.dataset.observeMode, 'fallback');
   }
@@ -128,7 +135,7 @@ async function testHttpFailureKeepsFallback() {
     fetchImpl: async () => response(payload(), false)
   });
   assert.equal(changed, false);
-  assert.deepEqual(view.grid.children, [view.fallback]);
+  assert.deepEqual(view.rows[0].children, [view.fallback]);
 }
 
 async function testActualBodyLimitAndMalformedJsonKeepFallback() {
@@ -145,7 +152,7 @@ async function testActualBodyLimitAndMalformedJsonKeepFallback() {
       fetchImpl: async () => remoteResponse
     });
     assert.equal(changed, false);
-    assert.deepEqual(view.grid.children, [view.fallback]);
+    assert.deepEqual(view.rows[0].children, [view.fallback]);
     assert.equal(view.status.textContent, '暫時連不上竹梅活動觀測站，先顯示網站內建的動態');
   }
 }
@@ -159,7 +166,7 @@ async function testTimeoutKeepsFallback() {
     document: view.document, grid: view.grid, status: view.status, fetchImpl, timeoutMs: 1
   });
   assert.equal(changed, false);
-  assert.deepEqual(view.grid.children, [view.fallback]);
+  assert.deepEqual(view.rows[0].children, [view.fallback]);
 }
 
 async function testRendersObserveHostedImageAndRejectsForeignOnes() {
@@ -169,7 +176,7 @@ async function testRendersObserveHostedImageAndRejectsForeignOnes() {
     document: view.document, grid: view.grid, status: view.status,
     fetchImpl: async () => response(payload([item({ image })]))
   });
-  const card = view.grid.children[0];
+  const card = view.rows[0].children[0];
   const media = card.children[0];
   assert.equal(media.className, 'observe-update-media');
   assert.equal(media.attributes.href, 'https://example.com/post/1');
@@ -196,7 +203,7 @@ async function testRendersObserveHostedImageAndRejectsForeignOnes() {
       fetchImpl: async () => response(payload([item({ image: unsafe })]))
     });
     assert.equal(changed, false, JSON.stringify(unsafe));
-    assert.deepEqual(rejected.grid.children, [rejected.fallback]);
+    assert.deepEqual(rejected.rows[0].children, [rejected.fallback]);
   }
 }
 

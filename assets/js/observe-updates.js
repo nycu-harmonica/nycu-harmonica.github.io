@@ -170,8 +170,14 @@
   }
 
   function renderUpdates(doc, grid, status, normalized) {
-    var previews = normalized.items.map(function (item) { return createUpdatePreview(doc, item); });
-    grid.replaceChildren.apply(grid, previews);
+    var rows = Array.from(grid.children);
+    var previews = rows.map(function () { return []; });
+    normalized.items.forEach(function (item, index) {
+      previews[index % rows.length].push(createUpdatePreview(doc, item));
+    });
+    rows.forEach(function (row, index) {
+      row.replaceChildren.apply(row, previews[index]);
+    });
     grid.dataset.observeMode = 'live';
     setStatus(status, 'live', '已讀取最新動態（' + formatTaipei(normalized.generatedAt) + ' 更新）・' + SOURCE_NOTE);
   }

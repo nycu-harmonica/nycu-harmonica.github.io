@@ -81,6 +81,7 @@
       if (motion.matches) setMoving(false);
     });
     window.addEventListener("resize", measure);
+    track.addEventListener("load", measure, true);
     const observer = new MutationObserver(rebuild);
 
     function rebuild() {
@@ -98,7 +99,6 @@
             const copy = item.cloneNode(true);
             copy.setAttribute("data-strip-copy", "");
             copy.setAttribute("aria-hidden", "true");
-            if (item === first) copy.setAttribute("data-strip-cycle-start", "");
             copy.querySelector("a, button").tabIndex = -1;
             track.append(copy);
             repeated ??= copy;
