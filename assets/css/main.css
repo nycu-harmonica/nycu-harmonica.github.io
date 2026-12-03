@@ -29,6 +29,7 @@
   --link-hover: var(--brand-900);
   --header-bg: var(--brand-900);
   --footer-bg: var(--brand-950);
+  --footer-divider: #5b8593;
   --hero-bg: linear-gradient(135deg, #0f5b72 0%, #176b84 48%, #2386a5 100%);
   --success: #1f8a52;
   --warning: #b86e00;
@@ -60,7 +61,7 @@
     --brand-100: #15394a;
     --brand-50: #10303b;
     --header-bg: #06222c;
-    --footer-bg: #051a22;
+    --footer-bg: #102f3a;
     --hero-bg: linear-gradient(135deg, #07303e 0%, #0c4557 55%, #11576d 100%);
     --amber-ink: #f0b85a;
     --success: #4cc487;
@@ -1024,6 +1025,7 @@ body:has(.site-nav.open) .website-agent-launch { display: none; }
 .site-footer {
   margin-top: 3rem;
   padding: 2.5rem 0 1.25rem;
+  border-top: 2px solid var(--footer-divider);
   background: var(--footer-bg);
   color: #c3dbe2;
   font-size: 0.92rem;
