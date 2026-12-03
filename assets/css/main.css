@@ -701,7 +701,10 @@ p, li { text-wrap: pretty; }
 .donate-contact__copy:hover { background: var(--surface-2); }
 .donate-contact__copy[hidden] { display: none; }
 .donate-contact__copy .icon { width: 18px; height: 18px; }
-.donate-contact__status { display: block; color: var(--ink-soft); }
+.donate-contact__copy > span { display: contents; }
+.donate-contact__copy:not(.is-copied) .donate-contact__check-icon,
+.donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
+.donate-contact__status { color: var(--ink-soft); }
 @media (min-width: 800px) {
   .donate-hero-inner, .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .donate-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }

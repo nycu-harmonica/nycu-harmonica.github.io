@@ -37,8 +37,12 @@
       status.textContent = '';
       try {
         await navigator.clipboard.writeText(button.dataset.copyEmail);
+        button.classList.add('is-copied');
+        status.classList.add('sr-only');
         status.textContent = '已複製信箱';
       } catch {
+        button.classList.remove('is-copied');
+        status.classList.remove('sr-only');
         status.textContent = '複製失敗，請手動選取上方的信箱。';
       }
     });
