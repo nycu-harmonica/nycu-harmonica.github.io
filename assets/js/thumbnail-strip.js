@@ -1,0 +1,129 @@
+(() => {
+  const strips = new WeakMap();
+  window.ThumbnailStrips = strips;
+
+  function setupStrip(track) {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let playback = false;
+    let first;
+    let repeated;
+    let request;
+    let position;
+    let lastTime;
+    let cycleWidth;
+    let touching = false;
+    let gestureTimer;
+
+    function measure() {
+      cycleWidth = repeated ? repeated.offsetLeft - first.offsetLeft : 0;
+    }
+
+    function advance(time) {
+      const elapsed = lastTime === undefined ? 0 : Math.min(time - lastTime, 50);
+      lastTime = time;
+      if (cycleWidth > 0) {
+        position = (position + elapsed * 0.035) % cycleWidth;
+        track.scrollLeft = position;
+      }
+      request = requestAnimationFrame(advance);
+    }
+
+    function setMoving(moving) {
+      if (request !== undefined) cancelAnimationFrame(request);
+      request = undefined;
+      measure();
+      moving = moving && !playback && cycleWidth > 0;
+      track.classList.toggle("is-moving", moving);
+      if (moving) {
+        position = track.scrollLeft;
+        lastTime = undefined;
+        request = requestAnimationFrame(advance);
+      }
+    }
+
+    function resumeAfterGesture() {
+      clearTimeout(gestureTimer);
+      gestureTimer = setTimeout(() => {
+        gestureTimer = undefined;
+        if (!playback && !touching) setMoving(!motion.matches);
+      }, 900);
+    }
+
+    track.addEventListener("touchstart", () => {
+      touching = true;
+      clearTimeout(gestureTimer);
+      gestureTimer = undefined;
+      setMoving(false);
+    }, { passive: true });
+    function finishTouch(event) {
+      if (!touching || event.touches.length) return;
+      touching = false;
+      resumeAfterGesture();
+    }
+    window.addEventListener("touchend", finishTouch, { passive: true });
+    window.addEventListener("touchcancel", finishTouch, { passive: true });
+    track.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) && !(event.shiftKey && event.deltaY)) return;
+      if (request !== undefined) setMoving(false);
+      resumeAfterGesture();
+    }, { passive: true });
+    track.addEventListener("scroll", () => {
+      if (gestureTimer !== undefined) resumeAfterGesture();
+    }, { passive: true });
+
+    track.addEventListener("focusin", () => setMoving(false));
+    track.addEventListener("focusout", (event) => {
+      if (!playback && !touching && gestureTimer === undefined && !track.contains(event.relatedTarget)) {
+        setMoving(!motion.matches);
+      }
+    });
+    motion.addEventListener("change", () => {
+      if (motion.matches) setMoving(false);
+    });
+    window.addEventListener("resize", measure);
+    const observer = new MutationObserver(rebuild);
+
+    function rebuild() {
+      observer.disconnect();
+      const items = Array.from(track.children).filter((item) => {
+        if (!item.hasAttribute("data-strip-copy")) return true;
+        item.remove();
+        return false;
+      });
+      first = items[0];
+      repeated = undefined;
+      if (items.length > 1) {
+        const copies = items.length < 4 ? 2 : 1;
+        for (let batch = 0; batch < copies; batch++) {
+          for (const item of items) {
+            const copy = item.cloneNode(true);
+            copy.setAttribute("data-strip-copy", "");
+            copy.setAttribute("aria-hidden", "true");
+            copy.querySelector("a, button").tabIndex = -1;
+            track.append(copy);
+            repeated ??= copy;
+          }
+        }
+      }
+      observer.observe(track, { childList: true });
+      track.scrollLeft = 0;
+      setMoving(!motion.matches);
+    }
+
+    strips.set(track, {
+      pause() {
+        playback = true;
+        clearTimeout(gestureTimer);
+        gestureTimer = undefined;
+        setMoving(false);
+      },
+      resume() {
+        playback = false;
+        setMoving(!motion.matches);
+      }
+    });
+    rebuild();
+  }
+
+  document.querySelectorAll("[data-thumbnail-strip]").forEach(setupStrip);
+})();

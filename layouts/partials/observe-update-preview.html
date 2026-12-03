@@ -1,0 +1,10 @@
+{{ with .image }}
+{{ if hasPrefix .url "https://chumei.observe.tw/assets/" }}
+<li>
+  <a class="observe-update-media" href="{{ $.link }}" aria-label="{{ $.title }}" target="_blank" rel="noopener noreferrer">
+    <img src="{{ .url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+      {{- with .width }} width="{{ . }}"{{ end }}{{ with .height }} height="{{ . }}"{{ end }}>
+  </a>
+</li>
+{{ end }}
+{{ end }}

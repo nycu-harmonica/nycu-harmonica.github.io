@@ -6,7 +6,7 @@
   var OBSERVE_ASSET_PREFIX = 'https://chumei.observe.tw/assets/';
   var SOURCE_URL = 'https://chumei.observe.tw/org/465/';
   var SOURCE_ID = 465;
-  var MAX_ITEMS = 3;
+  var MAX_ITEMS = 6;
   var MAX_TITLE_LENGTH = 140;
   var MAX_RESPONSE_BYTES = 1024 * 1024;
   var ITEM_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -132,7 +132,7 @@
     var seenUrls = new Set();
     payload.items.some(function (row) {
       var item = normalizeItem(row);
-      if (!item || seenIds.has(item.id) || seenUrls.has(item.url)) return false;
+      if (!item || !item.image || seenIds.has(item.id) || seenUrls.has(item.url)) return false;
       items.push(item);
       seenIds.add(item.id);
       seenUrls.add(item.url);
@@ -146,57 +146,32 @@
     return { generatedAt: payload.generatedAt, source: source, items: items };
   }
 
-  function createUpdateCard(doc, item) {
-    var article = doc.createElement('article');
-    article.className = 'card observe-update-card';
-    if (item.image) {
-      var figure = doc.createElement('a');
-      figure.className = 'observe-update-media';
-      figure.setAttribute('href', item.url);
-      figure.setAttribute('target', '_blank');
-      figure.setAttribute('rel', 'noopener noreferrer');
-      figure.setAttribute('tabindex', '-1');
-      figure.setAttribute('aria-hidden', 'true');
-      var picture = doc.createElement('img');
-      picture.setAttribute('src', item.image.url);
-      picture.setAttribute('alt', '');
-      picture.setAttribute('loading', 'lazy');
-      picture.setAttribute('decoding', 'async');
-      picture.setAttribute('referrerpolicy', 'no-referrer');
-      if (item.image.width) {
-        picture.setAttribute('width', String(item.image.width));
-        picture.setAttribute('height', String(item.image.height));
-      }
-      figure.append(picture);
-      article.append(figure);
-    }
-    var body = doc.createElement('div');
-    body.className = 'card-body';
-    var dateLine = doc.createElement('p');
-    dateLine.className = 'card-date';
-    var time = doc.createElement('time');
-    time.setAttribute('datetime', item.publishedAt);
-    time.textContent = item.postedAtLocal;
-    var platform = doc.createElement('span');
-    platform.className = 'card-platform';
-    platform.textContent = item.platform;
-    dateLine.append(time, platform);
-    var heading = doc.createElement('h3');
-    heading.className = 'card-title';
+  function createUpdatePreview(doc, item) {
+    var preview = doc.createElement('li');
     var link = doc.createElement('a');
+    link.className = 'observe-update-media';
     link.setAttribute('href', item.url);
     link.setAttribute('target', '_blank');
     link.setAttribute('rel', 'noopener noreferrer');
-    link.textContent = item.title;
-    heading.append(link);
-    body.append(dateLine, heading);
-    article.append(body);
-    return article;
+    link.setAttribute('aria-label', item.title);
+    var picture = doc.createElement('img');
+    picture.setAttribute('src', item.image.url);
+    picture.setAttribute('alt', '');
+    picture.setAttribute('loading', 'lazy');
+    picture.setAttribute('decoding', 'async');
+    picture.setAttribute('referrerpolicy', 'no-referrer');
+    if (item.image.width) {
+      picture.setAttribute('width', String(item.image.width));
+      picture.setAttribute('height', String(item.image.height));
+    }
+    link.append(picture);
+    preview.append(link);
+    return preview;
   }
 
   function renderUpdates(doc, grid, status, normalized) {
-    var cards = normalized.items.map(function (item) { return createUpdateCard(doc, item); });
-    grid.replaceChildren.apply(grid, cards);
+    var previews = normalized.items.map(function (item) { return createUpdatePreview(doc, item); });
+    grid.replaceChildren.apply(grid, previews);
     grid.dataset.observeMode = 'live';
     setStatus(status, 'live', '已讀取最新動態（' + formatTaipei(normalized.generatedAt) + ' 更新）・' + SOURCE_NOTE);
   }

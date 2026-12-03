@@ -2,7 +2,7 @@
 {{ with site.Data.donate_videos }}
 <section class="recent-videos{{ if $home }} section container{{ end }}"{{ if $home }} id="recent-videos"{{ end }} aria-labelledby="donate-videos-title">
   <h2 id="donate-videos-title">近期影片</h2>
-  <ul class="donate-video-track" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-video-track>
+  <ul class="thumbnail-strip" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-thumbnail-strip data-video-track>
     {{ range . }}
     <li class="donate-video-media">
       <button class="donate-video-preview" type="button" data-video-id="{{ .youtube }}" data-video-title="{{ .title }}" aria-label="播放〈{{ .title }}〉">
@@ -22,7 +22,4 @@
     <a class="donate-video-external" target="_blank" rel="noopener" data-video-external>在 YouTube 開啟<span aria-hidden="true"> ↗</span></a>
   </dialog>
 </section>
-{{ with resources.Get "js/donate-videos.js" | minify | fingerprint }}
-<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-{{ end }}
 {{ end }}

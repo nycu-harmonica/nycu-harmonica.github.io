@@ -56,14 +56,12 @@
   </div>
   {{ $observe := site.Data.generated.observe_updates }}
   {{ $fallbackTime := "" }}{{ with $observe }}{{ $fallbackTime = time.Format "2006/01/02" (time.In "Asia/Taipei" (time.AsTime .source_generated_at)) }}{{ end }}
-  <div class="card-grid" id="observe-updates-grid" data-observe-mode="fallback">
+  <ul class="thumbnail-strip" id="observe-updates-grid" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip data-observe-mode="fallback">
     {{ if and $observe $observe.items }}
-    {{ range $observe.items }}{{ partial "observe-update-card.html" . }}{{ end }}
-    {{ else }}
-    <div class="placeholder-card"><p>目前沒有可顯示的竹韻近期動態。</p></div>
+    {{ range $observe.items }}{{ partial "observe-update-preview.html" . }}{{ end }}
     {{ end }}
-  </div>
-  <p class="data-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
+  </ul>
+  <p class="sr-only" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
     <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
   </p>
 </section>

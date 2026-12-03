@@ -442,25 +442,10 @@ p, li { text-wrap: pretty; }
 }
 .placeholder-card p { margin: 0.25rem 0; }
 
-.observe-update-card { flex-direction: column; }
-.observe-update-card .card-title a::after { content: " ↗"; font-size: 0.85em; color: var(--ink-faint); }
-.observe-update-media { display: block; background: var(--surface-sunk); border-bottom: 1px solid var(--line); }
-.observe-update-media img {
-  width: 100%;
-  /* 貼文多為直式海報：裁成方形並對齊上緣，標題與主視覺不會被切掉。 */
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  object-position: top;
-  height: auto;
-}
-@media (max-width: 639px) {
-  /* 手機改成左圖右文的清單，一屏看得到三則動態。 */
-  .observe-update-card { flex-direction: row; align-items: stretch; }
-  .observe-update-media { flex: 0 0 7.5rem; border-bottom: 0; border-right: 1px solid var(--line); }
-  .observe-update-media img { height: 100%; min-height: 7.5rem; }
-  .observe-update-card .card-body { padding: 0.8rem 0.9rem; }
-  .observe-update-card .card-title { font-size: 1rem; }
-}
+.observe-update-media { display: block; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-sunk); }
+.observe-update-media:focus-visible { outline-offset: -4px; }
+.observe-update-media img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: top; }
+.observe-update-media:hover img { opacity: 0.86; }
 
 /* ---------- 資料狀態列 ---------- */
 .data-status {
@@ -632,7 +617,7 @@ p, li { text-wrap: pretty; }
 .donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-concert img { display: block; width: 100%; height: auto; }
 .donate-concert > span { display: block; padding: 0.75rem 1rem; font-weight: 750; }
-.donate-video-track {
+.thumbnail-strip {
   position: relative;
   display: grid;
   grid-auto-flow: column;
@@ -646,7 +631,7 @@ p, li { text-wrap: pretty; }
   overscroll-behavior-inline: contain;
   scrollbar-color: var(--line-strong) var(--surface-2);
 }
-.donate-video-track.is-moving { scrollbar-width: none; }
+.thumbnail-strip.is-moving { scrollbar-width: none; }
 .donate-video-media { min-width: 0; overflow: hidden; border-radius: var(--radius-sm); }
 .donate-video-preview { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--brand-950); cursor: pointer; }
 .donate-video-preview:focus-visible { outline-offset: -4px; }

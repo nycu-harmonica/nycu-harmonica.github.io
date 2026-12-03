@@ -29,7 +29,8 @@ function item(overrides = {}) {
   return Object.assign({
     id: 'post-1234abcd', title: '社團成果發表~', excerpt: '不可顯示',
     url: 'https://example.com/post/1',
-    platform: 'Instagram', publishedAt: '2026-07-16T11:30:00Z'
+    platform: 'Instagram', publishedAt: '2026-07-16T11:30:00Z',
+    image: { url: 'https://chumei.observe.tw/assets/posts/default.jpg' }
   }, overrides);
 }
 
@@ -71,15 +72,15 @@ async function testSuccessReplacesFallbackAtomically() {
   assert.equal(changed, true);
   assert.equal(view.grid.children.length, 1);
   assert.notEqual(view.grid.children[0], view.fallback);
-  const link = view.grid.children[0].children[0].children[1].children[0];
-  assert.equal(link.textContent, '社團成果發表～');
+  const link = view.grid.children[0].children[0];
+  assert.equal(link.attributes['aria-label'], '社團成果發表～');
   assert.equal(link.attributes.href, 'https://example.com/post/1');
   assert.equal(link.attributes.rel, 'noopener noreferrer');
   assert.equal(view.grid.dataset.observeMode, 'live');
   assert.match(view.status.textContent, /^已讀取最新動態（2026\/07\/16 19:45 更新）・/);
   assert.equal(view.status.dataset.observeMode, 'live');
-  const cardTime = view.grid.children[0].children[0].children[0].children[0];
-  assert.equal(cardTime.textContent, '2026/07/16 19:30');
+  assert.equal(view.grid.children[0].children.length, 1);
+  assert.equal(link.children[0].tagName, 'img');
 }
 
 async function testInvalidPayloadsKeepFallback() {
@@ -158,9 +159,8 @@ async function testRendersObserveHostedImageAndRejectsForeignOnes() {
   const card = view.grid.children[0];
   const media = card.children[0];
   assert.equal(media.className, 'observe-update-media');
-  // 圖片連到原始貼文,但對輔助技術隱藏,避免與下方標題連結重複朗讀。
   assert.equal(media.attributes.href, 'https://example.com/post/1');
-  assert.equal(media.attributes['aria-hidden'], 'true');
+  assert.equal(media.attributes['aria-label'], '社團成果發表～');
   const img = media.children[0];
   assert.equal(img.attributes.src, image.url);
   assert.equal(img.attributes.alt, '');
@@ -168,7 +168,7 @@ async function testRendersObserveHostedImageAndRejectsForeignOnes() {
   assert.equal(img.attributes.referrerpolicy, 'no-referrer');
   assert.equal(img.attributes.width, '1440');
   assert.equal(img.attributes.height, '1920');
-  assert.equal(card.children[1].className, 'card-body');
+  assert.equal(card.children.length, 1);
 
   for (const unsafe of [
     { url: 'https://scontent.cdninstagram.com/v/expiring.jpg' },
@@ -178,13 +178,12 @@ async function testRendersObserveHostedImageAndRejectsForeignOnes() {
     'not-an-object'
   ]) {
     const rejected = fixture();
-    await observe.refreshObserveUpdates({
+    const changed = await observe.refreshObserveUpdates({
       document: rejected.document, grid: rejected.grid, status: rejected.status,
       fetchImpl: async () => response(payload([item({ image: unsafe })]))
     });
-    const only = rejected.grid.children[0];
-    assert.equal(only.children.length, 1, JSON.stringify(unsafe));
-    assert.equal(only.children[0].className, 'card-body', JSON.stringify(unsafe));
+    assert.equal(changed, false, JSON.stringify(unsafe));
+    assert.deepEqual(rejected.grid.children, [rejected.fallback]);
   }
 }
 
