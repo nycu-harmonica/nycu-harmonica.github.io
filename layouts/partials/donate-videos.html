@@ -1,9 +1,6 @@
 {{ with site.Data.donate_videos }}
 <section class="donate-videos" aria-labelledby="donate-videos-title">
-  <div class="donate-video-heading">
-    <h2 id="donate-videos-title">近期影片</h2>
-    <button class="btn btn-small" type="button" data-video-motion aria-controls="donate-video-track" hidden>暫停滑動</button>
-  </div>
+  <h2 id="donate-videos-title">近期影片</h2>
   <ul class="donate-video-track" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-video-track>
     {{ range . }}
     <li class="donate-video-media">

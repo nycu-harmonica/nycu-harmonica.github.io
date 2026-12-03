@@ -632,9 +632,6 @@ p, li { text-wrap: pretty; }
 .donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-concert img { display: block; width: 100%; height: auto; }
 .donate-concert > span { display: block; padding: 0.75rem 1rem; font-weight: 750; }
-.donate-video-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
-.donate-video-heading h2 { margin: 0; }
-.donate-video-heading button[hidden] { display: none; }
 .donate-video-track {
   position: relative;
   display: grid;

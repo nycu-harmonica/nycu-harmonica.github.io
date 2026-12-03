@@ -1,8 +1,7 @@
 (() => {
   const track = document.querySelector("[data-video-track]");
-  const toggle = document.querySelector("[data-video-motion]");
   const dialog = document.querySelector("[data-video-dialog]");
-  if (!track || !toggle || !dialog || track.children.length < 2) return;
+  if (!track || !dialog || track.children.length < 2) return;
   const player = dialog.querySelector("[data-video-player]");
   const title = dialog.querySelector("[data-video-playing]");
   const fallback = dialog.querySelector("[data-video-external]");
@@ -40,7 +39,6 @@
     if (request !== undefined) cancelAnimationFrame(request);
     request = undefined;
     track.classList.toggle("is-moving", moving);
-    toggle.textContent = moving ? "暫停滑動" : "繼續滑動";
     if (moving) {
       measure();
       position = track.scrollLeft;
@@ -49,9 +47,10 @@
     }
   }
 
-  toggle.hidden = false;
-  toggle.addEventListener("click", () => setMoving(request === undefined));
   track.addEventListener("focusin", () => setMoving(false));
+  track.addEventListener("focusout", (event) => {
+    if (!opener && !track.contains(event.relatedTarget)) setMoving(!motion.matches);
+  });
   motion.addEventListener("change", () => {
     if (motion.matches) setMoving(false);
   });
@@ -62,6 +61,7 @@
     player.replaceChildren();
     opener?.focus({ preventScroll: true });
     opener = undefined;
+    setMoving(!motion.matches);
   });
 
   track.addEventListener("click", (event) => {
@@ -70,14 +70,14 @@
     const id = preview.dataset.videoId;
     if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
 
-    setMoving(false);
     const watchUrl = "https://www.youtube.com/watch?v=" + id;
     if (typeof dialog.showModal !== "function") {
       window.open(watchUrl, "_blank", "noopener");
       return;
     }
 
-    opener = preview.parentElement.hasAttribute("aria-hidden") ? toggle : preview;
+    setMoving(false);
+    opener = preview.parentElement.hasAttribute("aria-hidden") ? track : preview;
     title.textContent = preview.dataset.videoTitle;
     fallback.href = watchUrl;
     const frame = document.createElement("iframe");
