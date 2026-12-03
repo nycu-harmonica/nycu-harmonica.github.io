@@ -589,7 +589,7 @@
 }
 .concert-download:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; text-decoration: none; }
 .concert-download svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* 兩社並列、樣式完全相同，不分主從。 */
+/* 演出團隊的帳號使用等寬卡片。 */
 .concert-hosts { display: grid; gap: 12px; width: min(100%, 360px); margin-top: 28px; text-align: left; }
 .concert-hosts a {
   display: flex;
@@ -611,22 +611,149 @@
 .concert-hosts strong { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.4; overflow-wrap: anywhere; }
 
 
-@media (min-width: 640px) {
-  .concert-hosts { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 640px); }
-  .concert-hosts__guest { grid-column: 1 / -1; justify-self: center; width: calc((100% - 12px) / 2); }
-}
 @media (min-width: 760px) {
   .concert-outro { padding: 90px 0 110px; }
+  .concert-hosts { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+}
+
+/* ---------- 相簿 ---------- */
+
+.concert-collage {
+  background: var(--deep);
+}
+.concert-collage__link {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: 430px;
+  overflow: hidden;
+  place-items: center;
+}
+.concert-collage__photos {
+  --columns: 4;
+  --rows: 4;
+  --photo-width: min(27vw, 150px);
+  --photo-height: 65px;
+  position: absolute;
+  inset: 39px max(33px, 3vw);
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  place-items: center;
+  pointer-events: none;
+}
+.concert-collage__photo {
+  --angle: -7deg;
+  --offset: -5px;
+  --size: 1;
+  transform: translate(calc(var(--dx, 0px) * 0.55), calc(var(--offset) + var(--dy, 0px))) rotate(calc(var(--angle) + var(--dr, 0deg)));
+}
+.concert-collage__photo:nth-child(4n + 2) { --angle: 8deg; --offset: 7px; }
+.concert-collage__photo:nth-child(4n + 3) { --angle: -10deg; --offset: 1px; }
+.concert-collage__photo:nth-child(4n) { --angle: 5deg; --offset: -8px; }
+.concert-collage__photo:nth-child(7n) { --angle: 1deg; --offset: 5px; }
+.concert-collage__photo:nth-child(5n) { z-index: 1; }
+.concert-collage__photo--small { --size: 0.87; }
+.concert-collage__photo--large { --size: 1.19; z-index: 1; }
+.concert-collage__photo img {
+  display: block;
+  box-sizing: content-box;
+  width: auto;
+  height: auto;
+  max-width: calc(var(--photo-width) * var(--size));
+  max-height: calc(var(--photo-height) * var(--size));
+  padding: 4px 4px 10px;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 4px 12px #0708188c;
+}
+.concert-collage__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: min(100%, 650px);
+  height: clamp(270px, 28vw, 350px);
+  margin: auto;
+  background: radial-gradient(ellipse closest-side, #141632f7 18%, #141632db 39%, #14163291 62%, #14163235 83%, transparent);
+  pointer-events: none;
+}
+.concert-collage__copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--cream);
+  font-family: var(--serif);
+  text-align: center;
+}
+.concert-page .concert-collage__copy h2 {
+  font-weight: 700;
+  font-size: clamp(23px, 4.5vw, 40px);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px var(--deep), 0 1px 14px var(--deep);
+}
+.concert-collage__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 700;
+}
+.concert-collage__link:hover .concert-collage__action,
+.concert-collage__link:focus-visible .concert-collage__action {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.concert-page .concert-collage__link:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.concert-collage__link:focus-visible .concert-collage__action {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--deep);
+}
+
+@media (max-width: 599px) {
+  .concert-collage__photo:nth-child(n + 17) { display: none; }
+}
+
+@media (min-width: 600px) {
+  .concert-collage__link { height: clamp(550px, 38vw + 50px, 790px); }
+  .concert-collage__photos {
+    --columns: 6;
+    --photo-width: min(18vw, 205px);
+    --photo-height: clamp(80px, 10.5vw, 104px);
+    inset: 55px max(53px, 3vw) 62px;
+  }
+  .concert-collage__photo img { padding: 6px 6px 14px; }
+}
+
+@media (min-width: 1040px) {
+  .concert-collage__photos {
+    --columns: 8;
+    --rows: 3;
+    --photo-width: min(15vw, 307px);
+    --photo-height: clamp(118px, 9.8vw, 210px);
+    inset: max(46px, 3.8vw) max(53px, 3.6vw) max(61px, 4.6vw);
+  }
+  .concert-collage__photo img { padding: 7px 7px 17px; }
 }
 
 /* ---------- 製作名單 ---------- */
-/* 接在「我們現場見」之後，延續同一片夜色；兩社並列、份量對等。 */
 
 .concert-staff {
   padding: 8px 0 96px;
   background: var(--deep);
   color: #fff;
 }
+.concert-collage + .concert-staff { padding-top: clamp(48px, 6vw, 95px); }
 .concert-staff .concert-eyebrow { color: var(--gold); }
 .concert-staff h3 {
   padding-bottom: 10px;
@@ -690,6 +817,45 @@
   .concert-staff__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; }
   .concert-staff__shows { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px; }
   .concert-staff__roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- 支持竹韻 ---------- */
+
+.concert-support {
+  padding-bottom: clamp(64px, 8vw, 108px);
+  color: var(--cream);
+  text-align: center;
+}
+.concert-support__inner {
+  padding-top: clamp(36px, 5vw, 64px);
+  border-top: 1px solid #f8d9a350;
+}
+.concert-page .concert-support h2 {
+  font-size: clamp(25px, 5vw, 40px);
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+.concert-support p {
+  max-width: 39em;
+  margin: 14px auto 0;
+  color: #fffdf2d9;
+  font-size: 15px;
+}
+.concert-support__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  margin-top: 24px;
+}
+.concert-support .concert-button { background: var(--gold); }
+.concert-support .concert-support__accounts {
+  padding: 10px 8px;
+  color: var(--cream);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 /* ---------- 動態 ---------- */

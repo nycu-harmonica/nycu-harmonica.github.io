@@ -164,11 +164,11 @@
     </div>
   </section>
 
-  <section class="concert-outro" aria-labelledby="outro-title">
+  <section class="concert-outro" id="share" aria-labelledby="outro-title">
     <div class="concert-wrap concert-outro__grid">
-      <h2 id="outro-title">我們現場見</h2>
+      <h2 id="outro-title">分享現場片刻</h2>
       {{- with $concert.hashtag }}
-      <p class="concert-outro__lead">拍照、發限動時，加上 hashtag 並標記兩社</p>
+      <p class="concert-outro__lead">發貼文或限動時，歡迎加上活動標籤，並標記下方的演出團隊。</p>
       <button type="button" class="concert-tag" data-copy="#{{ . }}"><span>#{{ . }}</span><small data-copy-label hidden>點一下複製</small></button>
       {{- end }}
       {{- with $concert.poster }}
@@ -178,7 +178,7 @@
       {{- end }}
       <ul class="concert-hosts">
         {{- range $accounts }}
-        <li{{ if not .school }} class="concert-hosts__guest"{{ end }}>
+        <li>
           <a href="{{ .instagram }}" target="_blank" rel="noopener">
             <img src="{{ .avatar | relURL }}" width="96" height="96" alt="" loading="lazy" decoding="async">
             <span class="concert-hosts__text">
@@ -190,6 +190,24 @@
         {{- end }}
       </ul>
     </div>
+  </section>
+
+  <section class="concert-collage" id="album" aria-labelledby="album-title">
+    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-action">
+      <div class="concert-collage__photos" aria-hidden="true">
+        {{- $largePhotos := slice "nth-ensemble" "stage-group" "studio" "lesson" "between-songs" "booth-prep" "stage-prep" "duet" }}
+        {{- $smallPhotos := slice "program-prep" "soloist" "backstage" "auditorium" "stands" }}
+        {{- range slice "opening" "nth-ensemble" "stage-group" "program-prep" "booth" "harmonicas" "soloist" "rehearsal-group" "rainy-campus" "expo-stage" "studio" "sound-team" "evening-solo" "lesson" "between-songs" "backstage" "posters" "auditorium" "booth-prep" "stage-prep" "bass" "after-rehearsal" "duet" "stands" }}
+        <span class="concert-collage__photo{{ if in $largePhotos . }} concert-collage__photo--large{{ else if in $smallPhotos . }} concert-collage__photo--small{{ end }}">
+          <img src="{{ printf "images/1151/collage/%s.webp" . | relURL }}" alt="" loading="lazy" decoding="async">
+        </span>
+        {{- end }}
+      </div>
+      <div class="concert-collage__copy">
+        <h2 id="album-title">115 學年度上學期回顧</h2>
+        <span class="concert-collage__action" id="album-action">翻開共享相簿 <span aria-hidden="true">↗</span></span>
+      </div>
+    </a>
   </section>
 
   {{- with $concert.credits }}
@@ -292,6 +310,16 @@
     </div>
   </section>
   {{- end }}
+  <section class="concert-support" id="support" aria-labelledby="support-title">
+    <div class="concert-wrap concert-support__inner">
+      <h2 id="support-title">支持竹韻的下一場演出</h2>
+      <p>如果你喜歡這場演出，歡迎支持陽明交大竹韻口琴社。你的捐款能幫我們添購社課與演出所需的口琴和設備，讓更多同學有琴可練、有機會上台。</p>
+      <div class="concert-support__actions">
+        <a class="concert-button" href="{{ "/donate/" | relURL }}">捐款支持竹韻</a>
+        <a class="concert-support__accounts" href="{{ "/finance/" | relURL }}">查看公開帳務</a>
+      </div>
+    </div>
+  </section>
 </main>
 
 {{/* 頁尾沿用全站共用的 footer。 */}}

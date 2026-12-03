@@ -664,6 +664,43 @@ p, li { text-wrap: pretty; }
 .donate-video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100dvh - 9rem); border: 0; border-radius: var(--radius-sm); background: #000; }
 .donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-size: 0.9rem; }
 .donate-ways { display: grid; gap: 1rem; }
+/* 手機：說明 → 表單 → 捐琴與合作；桌面：左欄說明與其他支持方式，右欄表單。 */
+.donate-support { display: flex; flex-direction: column; gap: 1rem; scroll-margin-top: 5rem; }
+.donate-side { display: contents; }
+.donate-intro { order: 1; }
+.donate-frame { order: 2; }
+.donate-ways { order: 3; }
+.donate-intro p { margin-bottom: 0.25rem; }
+.donate-intro a { display: inline-block; }
+.donate-frame {
+  display: block;
+  width: 100%;
+  height: clamp(1740px, 2520px - 115vw, 2160px);
+  border: 0;
+  /* 表單本身背景透明；color-scheme 與表單一致時，兩側才會透出頁面底色。 */
+  color-scheme: light;
+  background: transparent;
+}
+@media (min-width: 960px) {
+  .donate-support {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 680px);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+  .donate-side {
+    display: grid;
+    gap: 1.5rem;
+    position: sticky;
+    top: 6rem;
+    /* Google 表單內左側留白約 5%，讓左欄文字與表單卡片頂端對齊。 */
+    padding-top: 12px;
+  }
+  /* 表單卡片兩側各有約 5% 內距，右移讓卡片右緣對齊版面。 */
+  .donate-frame { height: 1740px; margin-right: -5.3%; width: 105.3%; }
+  /* 超出的只是表單透明內距，裁掉以免窄桌面出現橫向捲動。 */
+  .donate-support { overflow-x: clip; }
+}
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
 .donate-finance .finance-totals > div { padding-inline: clamp(0.35rem, 2vw, 1.25rem); }
@@ -678,11 +715,32 @@ p, li { text-wrap: pretty; }
   background: var(--surface);
 }
 .donate-ways p { margin-bottom: 1rem; }
-.donate-ways .btn { margin-top: auto; }
+.donate-contact { margin-top: auto; font-size: 0.9rem; overflow-wrap: anywhere; }
+.donate-contact__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.donate-contact__copy {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--link);
+  cursor: pointer;
+}
+.donate-contact__copy:hover { background: var(--surface-2); }
+.donate-contact__copy[hidden] { display: none; }
+.donate-contact__copy .icon { width: 18px; height: 18px; }
+.donate-contact__copy > span { display: contents; }
+.donate-contact__copy:not(.is-copied) .donate-contact__check-icon,
+.donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
+.donate-contact__status { color: var(--ink-soft); }
 @media (min-width: 800px) {
   .donate-hero-inner, .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .donate-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .donate-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (min-width: 960px) { .donate-ways { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- 公開帳務 ---------- */
 .finance-page { max-width: 58rem; font-variant-numeric: tabular-nums; }
