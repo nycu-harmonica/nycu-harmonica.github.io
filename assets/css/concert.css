@@ -671,24 +671,44 @@
   background: #fffdf7;
   box-shadow: 0 4px 12px #0708188c;
 }
+.concert-collage__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: min(100%, 650px);
+  height: clamp(270px, 28vw, 350px);
+  margin: auto;
+  background: radial-gradient(ellipse closest-side, #141632f7 18%, #141632db 39%, #14163291 62%, #14163235 83%, transparent);
+  pointer-events: none;
+}
+.concert-collage__copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--cream);
+  text-align: center;
+}
+.concert-page .concert-collage__copy h2 {
+  font-family: var(--serif);
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+}
 .concert-collage__action {
-  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 17px;
-  border: 1px solid #fff8;
-  border-radius: 999px;
-  background: #141632d9;
-  color: var(--cream);
-  backdrop-filter: blur(8px);
-  font-size: clamp(14px, 1.5vw, 17px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--gold);
+  font-size: 15px;
   font-weight: 700;
-  transition: background 0.18s ease;
 }
 .concert-collage__link:hover .concert-collage__action,
 .concert-collage__link:focus-visible .concert-collage__action {
-  background: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .concert-page .concert-collage__link:focus-visible {
   outline: none;
@@ -815,7 +835,6 @@
   html:has(.concert-page) { scroll-behavior: auto; }
   .concert-title { animation: none; }
   .concert-button { transition: none; }
-  .concert-collage__action { transition: none; }
 }
 
 /* 列印或存成 PDF 時，尚未捲到的區塊也要完整顯示。 */

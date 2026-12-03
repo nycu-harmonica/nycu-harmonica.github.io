@@ -192,8 +192,8 @@
     </div>
   </section>
 
-  <section class="concert-collage" id="album" aria-label="活動相簿">
-    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener">
+  <section class="concert-collage" id="album" aria-labelledby="album-title">
+    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-action">
       <div class="concert-collage__photos" aria-hidden="true">
         {{- $largePhotos := slice "nth-ensemble" "stage-group" "studio" "lesson" "between-songs" "booth-prep" "stage-prep" "duet" }}
         {{- $smallPhotos := slice "program-prep" "soloist" "backstage" "auditorium" "stands" }}
@@ -203,7 +203,10 @@
         </span>
         {{- end }}
       </div>
-      <span class="concert-collage__action">看完整相簿 <span aria-hidden="true">↗</span></span>
+      <div class="concert-collage__copy">
+        <h2 id="album-title">舞台前後</h2>
+        <span class="concert-collage__action" id="album-action">看完整相簿 <span aria-hidden="true">↗</span></span>
+      </div>
     </a>
   </section>
 
