@@ -351,32 +351,87 @@ events:
     intermission_minutes: 5
     program:
       - title: 有一種悲傷
+        attribution: "A-Lin"
+        subtitle: "電影《比悲傷更悲傷的故事》主題曲"
+        cover:
+          image: images/1151/program/a-kind-of-sadness.webp
+          credit: "A-Lin〈有一種悲傷〉單曲"
+          url: https://music.apple.com/tw/album/%E6%9C%89%E4%B8%80%E7%A8%AE%E6%82%B2%E5%82%B7-%E9%9B%BB%E5%BD%B1-%E6%AF%94%E6%82%B2%E5%82%B7%E6%9B%B4%E6%82%B2%E5%82%B7%E7%9A%84%E6%95%85%E4%BA%8B-%E4%B8%BB%E9%A1%8C%E6%9B%B2/1438207199?i=1438207200
+          width: 600
+          height: 600
         clubs: [nthu]
         performers: [李玲萱]
       - title: Proud of You
+        attribution: "馮曦妤"
+        cover:
+          image: images/1151/program/proud-of-you.webp
+          credit: "馮曦妤《A Little Love》"
+          url: https://music.apple.com/tw/album/proud-of-you/299850343?i=299850397
+          width: 600
+          height: 541
         clubs: [nthu]
         performers: [王瑞蘋, 陳月樺, 李妍蓁]
       - title: "Summer (Nature's Crescendo)"
+        attribution: "ConcernedApe"
+        subtitle: "《星露谷物語》遊戲配樂"
+        cover:
+          image: images/1151/program/summer-natures-crescendo.webp
+          credit: "《星露谷物語》遊戲原聲帶"
+          url: https://music.apple.com/tw/album/summer-natures-crescendo/1158129204?i=1158131467
+          width: 600
+          height: 600
         clubs: [nycu]
         performers: [王俊閔, 李欣螢]
       - title: 光陰的故事
+        attribution: "羅大佑"
+        cover:
+          image: images/1151/program/story-of-time.webp
+          credit: "羅大佑《之乎者也》"
+          url: https://music.apple.com/tw/album/%E5%85%89%E9%99%B0%E7%9A%84%E6%95%85%E4%BA%8B/1720704994?i=1720705380
+          width: 600
+          height: 600
         clubs: [nycu]
         performers: [黃靖恩]
       - title: Merry Christmas, Mr. Lawrence
+        attribution: "坂本龍一"
+        subtitle: "《俘虜》主題曲"
+        cover:
+          image: images/1151/program/merry-christmas-mr-lawrence.webp
+          credit: "《Merry Christmas, Mr. Lawrence》電影原聲帶"
+          url: https://music.apple.com/us/album/merry-christmas-mr-lawrence/1500818100
+          width: 300
+          height: 300
         clubs: [nthu]
         performers: [陳睿哲]
     program_second_half:
       - title: "Saria's Song"
+        attribution: "近藤浩治"
+        subtitle: "《薩爾達傳說 時之笛》遊戲配樂"
+        cover:
+          image: images/1151/program/sarias-song.webp
+          credit: "《薩爾達傳說 時之笛》封面"
+          url: https://www.nintendo.com/en-gb/Games/Nintendo-64/The-Legend-of-Zelda-Ocarina-of-Time-269536.html
+          width: 447
+          height: 447
         clubs: [nycu]
         performers: [曹宸皓]
       - title: 香格里拉
+        attribution: "黃玠"
+        cover:
+          image: images/1151/program/shangri-la.webp
+          credit: "黃玠《綠色的日子》"
+          url: https://music.apple.com/tw/album/%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89/6766850211?i=6766850224
+          width: 600
+          height: 600
         clubs: [nthu]
         performers: [王瑞蘋, 陳月樺]
-      - title: 'W.F. Bach: Duet No. 4 in F Major, F. 57'
+      - title: "Duet No. 4 in F Major, F. 57"
+        attribution: "W. F. Bach"
+        subtitle: "三個樂章的長笛二重奏"
         clubs: [nycu]
-        parts:
-          - { part: 半音階, names: [洪軾凱, 吳冠廷] }
+        performers: [洪軾凱, 吳冠廷]
       - title: 海闊天空
+        attribution: "Beyond"
         clubs: [nycu, nthu]
         finale: true
         parts:
