@@ -113,6 +113,7 @@
         </div>
         {{- $unordered := .program_unordered }}
         {{- $secondHalf := .program_second_half }}
+        {{- $intermissionMinutes := .intermission_minutes }}
         {{- with .program }}
         <h3 class="concert-program__title">曲目{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
         {{- $halves := slice . }}
@@ -121,7 +122,7 @@
         {{- $showCovers := false }}
         {{- range $halves }}{{ range . }}{{ if and (reflect.IsMap .) .cover }}{{ $showCovers = true }}{{ end }}{{ end }}{{ end }}
         {{- range $half, $songs := $halves }}
-        {{- if $half }}<p class="concert-program__intermission">中場休息</p>{{ end }}
+        {{- if $half }}<p class="concert-program__intermission">中場休息{{ with $intermissionMinutes }}（{{ . }} 分鐘）{{ end }}</p>{{ end }}
         <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}"{{ if $half }} start="{{ add $number 1 }}"{{ end }}>
           {{- range $song := $songs }}
           {{- $s := cond (reflect.IsMap $song) $song (dict "title" $song) }}
