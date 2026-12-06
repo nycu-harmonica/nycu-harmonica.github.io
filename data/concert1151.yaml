@@ -403,6 +403,17 @@ events:
           height: 300
         clubs: [nthu]
         performers: [陳睿哲]
+      - title: 晴る
+        attribution: "ヨルシカ"
+        subtitle: "《葬送的芙莉蓮》OP2"
+        cover:
+          image: images/1151/program/haru.webp
+          credit: "ヨルシカ〈晴る〉單曲"
+          url: https://music.apple.com/jp/album/%E6%99%B4%E3%82%8B/1721450220?i=1721450223
+          width: 600
+          height: 600
+        clubs: [nycu]
+        performers: [洪軾凱]
     program_second_half:
       - title: "Saria's Song"
         attribution: "近藤浩治"
