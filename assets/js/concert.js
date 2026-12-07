@@ -111,6 +111,7 @@
     if (!dialog || typeof dialog.showModal !== "function") return;
     var heading = dialog.querySelector("h2");
     var cover = dialog.querySelector(".concert-video-dialog__cover");
+    var by = dialog.querySelector(".concert-video-dialog__by");
     var player = dialog.querySelector(".concert-video-dialog__player");
     var steps = Array.prototype.slice.call(dialog.querySelectorAll(".concert-video-dialog__step"));
     var validId = /^[A-Za-z0-9_-]{11}$/;
@@ -127,6 +128,9 @@
       if (art) cover.src = art.currentSrc || art.src;
       else cover.removeAttribute("src");
       cover.hidden = !art;
+      var attribution = song && song.querySelector(".concert-program__attribution");
+      by.textContent = attribution ? attribution.textContent : "";
+      by.hidden = !attribution;
       var frame = document.createElement("iframe");
       frame.title = heading.textContent;
       frame.src = "https://www.youtube-nocookie.com/embed/" + link.getAttribute("data-video") + "?autoplay=1&playsinline=1&rel=0";

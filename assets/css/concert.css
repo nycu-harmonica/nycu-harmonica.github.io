@@ -621,22 +621,22 @@
   .concert-program li.has-cover { --cover-size: 64px; }
 }
 
-/* 曲目的「聆聽」：曲名本身就是連結，右邊接一個播放圖示；點曲名或圖示都會播放。不加底色與邊框。 */
-.concert-program__listen { color: inherit; transition: color 0.2s ease; }
-.concert-program__listen svg {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  margin-inline-start: 7px;
-  vertical-align: -1px;
-  fill: var(--badge);
+/* 曲目的「聆聽」：有錄影的曲名加底線，點曲名或封面都會播放。 */
+.concert-program__listen {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #c2577a80;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
-.concert-program__listen:hover { color: var(--badge); text-decoration: none; }
+.concert-program__listen:hover { color: var(--badge); text-decoration: underline; text-decoration-color: currentColor; }
 .concert-program__listen:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 4px; }
 
 /* 演出錄影播放視窗：沒有面板，影片直接浮在遮罩上（同封面放大）。 */
 .concert-video-dialog {
-  width: min(960px, calc(100% - 24px));
+  /* 矮螢幕時縮窄視窗，讓影片維持 16:9 又放得下標題列。 */
+  width: min(960px, calc(100% - 24px), calc((100dvh - 240px) * 16 / 9));
   max-width: none;
   max-height: calc(100dvh - 24px);
   padding: 0;
@@ -646,8 +646,20 @@
   color: var(--cream);
 }
 .concert-video-dialog::backdrop { background: #0d0e20e6; backdrop-filter: blur(4px); }
-.concert-video-dialog__head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.concert-video-dialog__cover { flex: none; width: 44px; height: 44px; border-radius: 5px; object-fit: contain; background: var(--night); }
+/* 標題列：左邊大封面，右邊曲名與作曲者。 */
+.concert-video-dialog__head { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 12px; }
+.concert-video-dialog__cover { flex: none; width: 84px; height: 84px; border-radius: 6px; object-fit: contain; background: var(--night); box-shadow: 0 10px 30px #0008; }
+.concert-video-dialog__titles { flex: 1; min-width: 0; align-self: center; }
+.concert-video-dialog__cover:not([hidden]) + .concert-video-dialog__titles { align-self: flex-end; }
+/* 全站的 img { display: block } 會蓋掉 hidden；沒有封面的曲目不留空白方塊。 */
+.concert-video-dialog [hidden] { display: none; }
+.concert-page .concert-video-dialog__by { margin: 2px 0 0; color: var(--gold); font-size: 13px; line-height: 1.5; }
+.concert-video-dialog__head form { align-self: flex-start; }
+@media (min-width: 760px) {
+  .concert-video-dialog__cover { width: 132px; height: 132px; }
+  .concert-page .concert-video-dialog h2 { font-size: 20px; }
+  .concert-page .concert-video-dialog__by { font-size: 14px; }
+}
 /* 標題沿用內文字型：襯線字型只是頁面標題用字的子集，曲名會缺字。 */
 .concert-page .concert-video-dialog h2 { flex: 1; min-width: 0; margin: 0; font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.45; text-align: start; overflow-wrap: anywhere; }
 .concert-video-dialog button {
@@ -672,7 +684,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: calc(100dvh - 130px);
+  max-height: calc(100dvh - 240px);
   border: 0;
   background: #000;
 }

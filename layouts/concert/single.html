@@ -149,7 +149,7 @@
             {{- end }}
             <div class="concert-program__entry">
               <div class="concert-program__heading">
-                {{- with $s.title }}<h4>{{ with $s.youtube }}<a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}">{{ $s.title }}<span class="sr-only">，聆聽演出錄影</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19 12z"/></svg></a>{{ else }}{{ . }}{{ end }}</h4>{{ end }}
+                {{- with $s.title }}<h4>{{ with $s.youtube }}<a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}">{{ $s.title }}<span class="sr-only">，聆聽演出錄影</span></a>{{ else }}{{ . }}{{ end }}</h4>{{ end }}
                 {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
                 {{- if not $showCovers }}{{ with $s.clubs }}
                 <span class="concert-program__logos">
@@ -205,7 +205,10 @@
   <dialog class="concert-video-dialog" aria-labelledby="concert-video-title">
     <div class="concert-video-dialog__head">
       <img class="concert-video-dialog__cover" alt="" hidden>
-      <h2 id="concert-video-title"></h2>
+      <div class="concert-video-dialog__titles">
+        <h2 id="concert-video-title"></h2>
+        <p class="concert-video-dialog__by" hidden></p>
+      </div>
       <form method="dialog"><button class="concert-video-dialog__close" aria-label="關閉影片">×</button></form>
     </div>
     <div class="concert-video-dialog__player"></div>
