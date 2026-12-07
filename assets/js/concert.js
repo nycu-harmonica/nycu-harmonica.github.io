@@ -103,6 +103,73 @@
     });
   }
 
+  // 演出錄影：「聆聽」與「觀看整場錄影」在頁內播放視窗播放；曲目可用上一首／下一首切換。
+  // 按住修飾鍵點擊，或瀏覽器不支援 <dialog> 時，照原本連結到 YouTube。
+  function setupVideoDialog() {
+    var dialog = document.querySelector(".concert-video-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    var heading = dialog.querySelector("h2");
+    var player = dialog.querySelector(".concert-video-dialog__player");
+    var external = dialog.querySelector(".concert-video-dialog__external");
+    var steps = Array.prototype.slice.call(dialog.querySelectorAll(".concert-video-dialog__step"));
+    var validId = /^[A-Za-z0-9_-]{11}$/;
+    var queue = [];
+    var index = 0;
+    var opener = null;
+
+    function play(i) {
+      index = i;
+      var link = queue[i];
+      heading.textContent = link.getAttribute("data-video-title");
+      external.href = link.href;
+      var frame = document.createElement("iframe");
+      frame.title = heading.textContent;
+      frame.src = "https://www.youtube-nocookie.com/embed/" + link.getAttribute("data-video") + "?autoplay=1&playsinline=1&rel=0";
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      player.replaceChildren(frame);
+      steps.forEach(function (button) {
+        var target = i + Number(button.getAttribute("data-step"));
+        button.disabled = target < 0 || target >= queue.length;
+      });
+      dialog.classList.toggle("is-single", queue.length < 2);
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-video]"), function (link) {
+      if (!validId.test(link.getAttribute("data-video"))) return;
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        var panel = link.closest(".concert-panel");
+        queue = link.classList.contains("concert-program__listen") && panel
+          ? Array.prototype.slice.call(panel.querySelectorAll(".concert-program__listen[data-video]"))
+          : [link];
+        opener = link;
+        dialog.showModal();
+        play(Math.max(0, queue.indexOf(link)));
+      });
+    });
+    steps.forEach(function (button) {
+      button.addEventListener("click", function () {
+        play(index + Number(button.getAttribute("data-step")));
+        opener = queue[index];
+      });
+    });
+    dialog.addEventListener("close", function () {
+      player.replaceChildren();
+      if (opener) opener.focus({ preventScroll: true });
+      opener = null;
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target !== dialog) return;
+      var bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+  }
+
   // 頁尾上方的留言板：用 Guestbooks 的公開 API 讀留言、送留言，介面保持中文。
   function setupGuestbook() {
     var root = document.querySelector("[data-guestbook]");
@@ -251,6 +318,7 @@
   updateStatus();
   setupTabs();
   setupCoverDialog();
+  setupVideoDialog();
   setupCopy();
   setupGuestbook();
   scatterAlbumPhotos();

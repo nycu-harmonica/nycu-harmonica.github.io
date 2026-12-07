@@ -67,9 +67,15 @@ events:
       - { role: 錄影, names: [陳昱銘] }
       - { role: 前台, names: [洪乙恩, 許恩齊, 阮佳寧] }
       - { role: 工作人員, names: [吳冠廷, 施禹平, 馬皜展, 黃靖恩, 廖傑克, 魏承瀚] }
+    # 演出錄影：完整音樂會與單曲播放清單（皆為 YouTube 不公開影片）。
+    # 每首曲目的 youtube 是播放清單裡那首的單曲影片 ID。
+    recording:
+      video: K75Bt9iKaMk
+      playlist: PLX9lDV00baCw
     # 曲序與演出人員依曲目表「12/4 交大場」分頁。壓軸保留全員合奏名單，依新版曲目表更新聲部。
     program:
       - title: 萬水千山縱橫
+        youtube: wy9iD7M1kZI
         attribution: "關正傑"
         subtitle: "《天龍八部之虛竹傳奇》主題曲"
         cover:
@@ -84,6 +90,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 出埃及記
+        youtube: qVPeuIT4vaI
         attribution: "Ernest Gold"
         cover:
           image: images/1151/program/exodus.webp
@@ -97,6 +104,7 @@ events:
           - { part: 低音, names: [陳昕渝] }
           - { part: 和弦, names: [黃奕瑞] }
       - title: 狂暴之海 A Stormy Sea
+        youtube: 69RCv_ALEfo
         attribution: "Shlomo Gronich"
         subtitle: "《HarmoniCadence》第三樂章"
         clubs: [nycu]
@@ -105,11 +113,13 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 'Duet No. 4 in F Major, F. 57 (I, III)'
+        youtube: 1q0fn4QtKjk
         attribution: "W. F. Bach"
         clubs: [nycu]
         parts:
           - { part: 半音階, names: [洪軾凱, 吳冠廷] }
       - title: 霍爾的移動城堡
+        youtube: J3iyleTJO30
         attribution: "久石讓"
         cover:
           image: images/1151/program/howls-moving-castle.webp
@@ -123,6 +133,7 @@ events:
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [陳昱銘] }
       - title: Vogel im Käfig
+        youtube: sBNBtzF633M
         attribution: "澤野弘之"
         subtitle: "《進擊的巨人》第一季配樂"
         cover:
@@ -137,6 +148,7 @@ events:
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: Oblivion
+        youtube: uokX2i5H-AM
         attribution: "Astor Piazzolla"
         clubs: [nycu]
         parts:
@@ -144,6 +156,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 加勒比海盜
+        youtube: KpPHhwCqfmg
         attribution: "Klaus Badelt"
         cover:
           image: images/1151/program/pirates.webp
@@ -158,6 +171,7 @@ events:
           - { part: 和弦, names: [羅瑋翔] }
     program_second_half:
       - title: 勇者
+        youtube: fwhvkWCNyD8
         attribution: "YOASOBI"
         subtitle: "《葬送的芙莉蓮》OP1"
         cover:
@@ -172,6 +186,7 @@ events:
           - { part: 低音, names: [陳昕渝] }
           - { part: 和弦, names: [吳冠廷] }
       - title: 火之墨西哥
+        youtube: 7SeMco2fsNI
         attribution: "Albert Marland"
         clubs: [nthu]
         parts:
@@ -179,6 +194,7 @@ events:
           - { part: 低音, names: [陳昕渝] }
           - { part: 和弦, names: [陳昱銘] }
       - title: 屋頂上的提琴手
+        youtube: Q80eSRgkM5c
         attribution: "Jerry Bock"
         cover:
           image: images/1151/program/fiddler-on-the-roof.webp
@@ -192,6 +208,7 @@ events:
           - { part: 低音, names: [陳郁璇] }
           - { part: 和弦, names: [陳昱銘] }
       - title: Ashes on The Fire
+        youtube: _MtqqpHFZjo
         attribution: "KOHTA YAMAMOTO"
         subtitle: "《進擊的巨人》最終季配樂"
         cover:
@@ -206,6 +223,7 @@ events:
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: 宮崎駿組曲
+        youtube: v4BzJMQF2s0
         attribution: "久石讓"
         clubs: [nycu]
         parts:
@@ -213,6 +231,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: Just the Two of Us
+        youtube: 3V6Cx_Najck
         attribution: "Grover Washington Jr.／Bill Withers"
         cover:
           image: images/1151/program/just-the-two-of-us.webp
@@ -226,6 +245,7 @@ events:
           - { part: 低音, names: [李承憲] }
           - { part: 和弦, names: [薛亦均] }
       - title: 名偵探柯南
+        youtube: poihJG4YKkg
         attribution: "大野克夫"
         clubs: [nthu]
         parts:
@@ -233,6 +253,7 @@ events:
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [陳昱銘] }
       - title: 沙士散拍 Root Beer Rag
+        youtube: RKea_qvf-UI
         attribution: "Billy Joel"
         clubs: [nthu]
         parts:
@@ -240,6 +261,7 @@ events:
           - { part: 低音, names: [魏承瀚] }
           - { part: 和弦, names: [黃奕瑞] }
       - title: 情熱大陸
+        youtube: gBneKhV6apQ
         attribution: "葉加瀨太郎"
         clubs: [nycu]
         parts:
@@ -247,6 +269,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: Merry Christmas, Mr. Lawrence
+        youtube: mhqIzgd3ays
         attribution: "坂本龍一"
         subtitle: "《俘虜》主題曲"
         cover:
@@ -261,6 +284,7 @@ events:
           - { part: 低音, names: [李明哲] }
           - { part: 和弦, names: [羅瑋翔] }
       - title: 海闊天空
+        youtube: BLHB7lRWI0E
         attribution: "Beyond"
         clubs: [nycu, nthu]
         finale: true
