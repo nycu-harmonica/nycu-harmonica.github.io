@@ -170,7 +170,12 @@
               {{- else }}{{ with $s.performers }}<p class="concert-program__perf"><b>演出</b>{{ range $k, $n := . }}{{ if $k }}、{{ end }}<span>{{ $n }}</span>{{ end }}</p>{{ end }}{{ end }}
             </div>
             {{- with $s.cover }}
+            {{- if $s.youtube }}
+            {{/* 有錄影的曲目：點封面和點曲名一樣開啟播放視窗。 */}}
+            <a class="concert-program__cover" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video-cover aria-label="聆聽〈{{ $s.title }}〉">
+            {{- else }}
             <a class="concert-program__cover" href="{{ .url }}" data-cover-credit="{{ .credit }}" aria-label="{{ $s.title }}，{{ .credit }}">
+            {{- end }}
               <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" decoding="async">
             </a>
             {{- end }}
@@ -199,6 +204,7 @@
   {{/* 演出錄影播放視窗：由 concert.js 開啟；沒有 JavaScript 時「聆聽」直接連到 YouTube。 */}}
   <dialog class="concert-video-dialog" aria-labelledby="concert-video-title">
     <div class="concert-video-dialog__head">
+      <img class="concert-video-dialog__cover" alt="" hidden>
       <h2 id="concert-video-title"></h2>
       <form method="dialog"><button class="concert-video-dialog__close" aria-label="關閉影片">×</button></form>
     </div>

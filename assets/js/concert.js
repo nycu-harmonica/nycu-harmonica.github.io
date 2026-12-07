@@ -83,7 +83,8 @@
     var dialog = document.querySelector(".concert-cover-dialog");
     if (!dialog || typeof dialog.showModal !== "function") return;
     var art = dialog.querySelector(".concert-cover-dialog__art");
-    document.querySelectorAll(".concert-program__cover").forEach(function (cover) {
+    // 有錄影的曲目，封面改由播放視窗處理（見 setupVideoDialog）。
+    document.querySelectorAll(".concert-program__cover:not([data-video-cover])").forEach(function (cover) {
       cover.setAttribute("aria-haspopup", "dialog");
       cover.addEventListener("click", function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -109,6 +110,7 @@
     var dialog = document.querySelector(".concert-video-dialog");
     if (!dialog || typeof dialog.showModal !== "function") return;
     var heading = dialog.querySelector("h2");
+    var cover = dialog.querySelector(".concert-video-dialog__cover");
     var player = dialog.querySelector(".concert-video-dialog__player");
     var steps = Array.prototype.slice.call(dialog.querySelectorAll(".concert-video-dialog__step"));
     var validId = /^[A-Za-z0-9_-]{11}$/;
@@ -120,6 +122,11 @@
       index = i;
       var link = queue[i];
       heading.textContent = link.getAttribute("data-video-title");
+      var song = link.closest("li");
+      var art = song && song.querySelector(".concert-program__cover img");
+      if (art) cover.src = art.currentSrc || art.src;
+      else cover.removeAttribute("src");
+      cover.hidden = !art;
       var frame = document.createElement("iframe");
       frame.title = heading.textContent;
       frame.src = "https://www.youtube-nocookie.com/embed/" + link.getAttribute("data-video") + "?autoplay=1&playsinline=1&rel=0";
@@ -134,20 +141,33 @@
       dialog.classList.toggle("is-single", queue.length < 2);
     }
 
-    Array.prototype.forEach.call(document.querySelectorAll("[data-video]"), function (link) {
-      if (!validId.test(link.getAttribute("data-video"))) return;
-      link.setAttribute("aria-haspopup", "dialog");
-      link.addEventListener("click", function (event) {
+    function open(link, from) {
+      var panel = link.closest(".concert-panel");
+      queue = link.classList.contains("concert-program__listen") && panel
+        ? Array.prototype.slice.call(panel.querySelectorAll(".concert-program__listen[data-video]"))
+        : [link];
+      opener = from;
+      dialog.showModal();
+      play(Math.max(0, queue.indexOf(link)));
+    }
+
+    function bind(trigger, link) {
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.addEventListener("click", function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        var panel = link.closest(".concert-panel");
-        queue = link.classList.contains("concert-program__listen") && panel
-          ? Array.prototype.slice.call(panel.querySelectorAll(".concert-program__listen[data-video]"))
-          : [link];
-        opener = link;
-        dialog.showModal();
-        play(Math.max(0, queue.indexOf(link)));
+        open(link, trigger);
       });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-video]"), function (link) {
+      if (validId.test(link.getAttribute("data-video"))) bind(link, link);
+    });
+    // 封面和曲名開同一支影片。
+    Array.prototype.forEach.call(document.querySelectorAll("[data-video-cover]"), function (trigger) {
+      var song = trigger.closest("li");
+      var link = song && song.querySelector(".concert-program__listen[data-video]");
+      if (link && validId.test(link.getAttribute("data-video"))) bind(trigger, link);
     });
     steps.forEach(function (button) {
       button.addEventListener("click", function () {

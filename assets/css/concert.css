@@ -647,6 +647,7 @@
 }
 .concert-video-dialog::backdrop { background: #0d0e20e6; backdrop-filter: blur(4px); }
 .concert-video-dialog__head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.concert-video-dialog__cover { flex: none; width: 44px; height: 44px; border-radius: 5px; object-fit: contain; background: var(--night); }
 /* 標題沿用內文字型：襯線字型只是頁面標題用字的子集，曲名會缺字。 */
 .concert-page .concert-video-dialog h2 { flex: 1; min-width: 0; margin: 0; font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.45; text-align: start; overflow-wrap: anywhere; }
 .concert-video-dialog button {
