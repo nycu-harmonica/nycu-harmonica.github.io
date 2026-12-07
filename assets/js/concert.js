@@ -110,7 +110,6 @@
     if (!dialog || typeof dialog.showModal !== "function") return;
     var heading = dialog.querySelector("h2");
     var player = dialog.querySelector(".concert-video-dialog__player");
-    var external = dialog.querySelector(".concert-video-dialog__external");
     var steps = Array.prototype.slice.call(dialog.querySelectorAll(".concert-video-dialog__step"));
     var validId = /^[A-Za-z0-9_-]{11}$/;
     var queue = [];
@@ -121,7 +120,6 @@
       index = i;
       var link = queue[i];
       heading.textContent = link.getAttribute("data-video-title");
-      external.href = link.href;
       var frame = document.createElement("iframe");
       frame.title = heading.textContent;
       frame.src = "https://www.youtube-nocookie.com/embed/" + link.getAttribute("data-video") + "?autoplay=1&playsinline=1&rel=0";

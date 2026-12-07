@@ -621,25 +621,25 @@
   .concert-program li.has-cover { --cover-size: 64px; }
 }
 
-/* 曲目的「聆聽」：純文字連結，接在演出人員下面；不加底色與邊框。 */
+/* 曲目的「聆聽」：曲名右邊的播放圖示，不加底色與邊框。 */
 .concert-program__listen {
   position: relative;
-  clear: both;
-  display: flex;
-  width: fit-content;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 6px;
-  min-height: 24px;
-  margin-top: 6px;
+  justify-content: center;
+  width: 22px;
+  height: 24px;
+  margin-inline-start: 2px;
+  vertical-align: top;
   color: var(--badge);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  transition: color 0.2s ease;
 }
-.concert-program__listen svg { width: 12px; height: 12px; fill: currentColor; }
-.concert-program__listen:hover { text-decoration: underline; text-underline-offset: 4px; }
+.concert-program__listen svg { width: 14px; height: 14px; fill: currentColor; }
+.concert-program__listen:hover { color: var(--ink); }
+.concert-program__listen:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 4px; }
 /* 加大點擊範圍到 44px，外觀不變。 */
-.concert-program__listen::after { content: ""; position: absolute; inset: -10px -8px; }
+.concert-program__listen::after { content: ""; position: absolute; inset: -10px; }
 
 /* 演出錄影播放視窗：沒有面板，影片直接浮在遮罩上（同封面放大）。 */
 .concert-video-dialog {
@@ -656,8 +656,7 @@
 .concert-video-dialog__head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 /* 標題沿用內文字型：襯線字型只是頁面標題用字的子集，曲名會缺字。 */
 .concert-page .concert-video-dialog h2 { flex: 1; min-width: 0; margin: 0; font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.45; text-align: start; overflow-wrap: anywhere; }
-.concert-video-dialog button,
-.concert-video-dialog__external {
+.concert-video-dialog button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -672,10 +671,8 @@
   cursor: pointer;
 }
 .concert-video-dialog__close { justify-content: flex-end; width: 44px; font: 30px / 1 sans-serif !important; }
-.concert-video-dialog button:hover:not(:disabled),
-.concert-video-dialog__external:hover { text-decoration: none; opacity: 1; }
-.concert-video-dialog button:focus-visible,
-.concert-video-dialog__external:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.concert-video-dialog button:hover:not(:disabled) { text-decoration: none; opacity: 1; }
+.concert-video-dialog button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
 .concert-video-dialog button:disabled { opacity: 0.3; cursor: default; }
 .concert-video-dialog__player iframe {
   display: block;
@@ -686,7 +683,6 @@
   background: #000;
 }
 .concert-video-dialog__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.concert-video-dialog__external { color: var(--gold); font-size: 13px; }
 .concert-video-dialog.is-single .concert-video-dialog__step { visibility: hidden; }
 
 /* ---------- 收尾 ---------- */

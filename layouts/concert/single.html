@@ -150,6 +150,7 @@
             <div class="concert-program__entry">
               <div class="concert-program__heading">
                 {{- with $s.title }}<h4>{{ . }}</h4>{{ end }}
+                {{- with $s.youtube }}<a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}" aria-label="聆聽〈{{ $s.title }}〉" title="聆聽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19 12z"/></svg></a>{{ end }}
                 {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
                 {{- if not $showCovers }}{{ with $s.clubs }}
                 <span class="concert-program__logos">
@@ -168,9 +169,6 @@
                 {{- end }}
               </dl>
               {{- else }}{{ with $s.performers }}<p class="concert-program__perf"><b>演出</b>{{ range $k, $n := . }}{{ if $k }}、{{ end }}<span>{{ $n }}</span>{{ end }}</p>{{ end }}{{ end }}
-              {{- with $s.youtube }}
-              <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}" aria-label="聆聽〈{{ $s.title }}〉演出錄影"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>聆聽</a>
-              {{- end }}
             </div>
             {{- with $s.cover }}
             <a class="concert-program__cover" href="{{ .url }}" data-cover-credit="{{ .credit }}" aria-label="{{ $s.title }}，{{ .credit }}">
@@ -208,7 +206,6 @@
     <div class="concert-video-dialog__player"></div>
     <div class="concert-video-dialog__foot">
       <button type="button" class="concert-video-dialog__step" data-step="-1"><span aria-hidden="true">‹</span> 上一首</button>
-      <a class="concert-video-dialog__external" target="_blank" rel="noopener">在 YouTube 開啟<span aria-hidden="true">↗</span></a>
       <button type="button" class="concert-video-dialog__step" data-step="1">下一首 <span aria-hidden="true">›</span></button>
     </div>
   </dialog>
