@@ -149,8 +149,7 @@
             {{- end }}
             <div class="concert-program__entry">
               <div class="concert-program__heading">
-                {{- with $s.title }}<h4>{{ . }}</h4>{{ end }}
-                {{- with $s.youtube }}<a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}" aria-label="聆聽〈{{ $s.title }}〉" title="聆聽"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19 12z"/></svg></a>{{ end }}
+                {{- with $s.title }}<h4>{{ with $s.youtube }}<a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}">{{ $s.title }}<span class="sr-only">，聆聽演出錄影</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19 12z"/></svg></a>{{ else }}{{ . }}{{ end }}</h4>{{ end }}
                 {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
                 {{- if not $showCovers }}{{ with $s.clubs }}
                 <span class="concert-program__logos">
