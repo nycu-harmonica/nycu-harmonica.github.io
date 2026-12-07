@@ -255,6 +255,12 @@ events:
       - title: 沙士散拍 Root Beer Rag
         youtube: RKea_qvf-UI
         attribution: "Billy Joel"
+        cover:
+          image: images/1151/program/root-beer-rag.webp
+          credit: "Billy Joel《Streetlife Serenade》"
+          url: https://music.apple.com/us/album/root-beer-rag/259213388
+          width: 600
+          height: 600
         clubs: [nthu]
         parts:
           - { part: 半音階, names: [陳郁璇, 馬皜展] }
