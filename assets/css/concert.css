@@ -1,6 +1,6 @@
 /* 竹夢初聲活動頁（/1151/）
    概念：整頁是一段「從黃昏到入夜」的天空。主視覺的漸層往下延伸，
-   三場演出依時間落在金色、暮色、夜色上，最後收在星空。 */
+   場次依時間落在暮色與夜色上，最後收在星空。 */
 
 @font-face {
   font-family: "Concert Serif";
@@ -449,11 +449,11 @@
 }
 
 /* ---------- 場次分頁與曲目 ---------- */
-/* 一次看一場：分頁切換場次，卡片下方接這場的曲目。沒有 JavaScript 時三場依序全部列出。 */
+/* 一次看一場：分頁切換場次，卡片下方接這場的曲目。沒有 JavaScript 時各場依序全部列出。 */
 
 .concert-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   padding: 6px;
   border-radius: 20px;

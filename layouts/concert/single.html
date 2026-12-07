@@ -46,7 +46,7 @@
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
     <div class="concert-hero__cta">
-      <a class="concert-button" href="#shows">看三場時間地點
+      <a class="concert-button" href="#shows">看兩場時間地點
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
       </a>
       {{ if $concert.free }}<span class="concert-free">免費入場</span>{{ end }}
