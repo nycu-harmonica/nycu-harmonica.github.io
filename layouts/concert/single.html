@@ -327,17 +327,16 @@
         {{- end }}
       </div>
       {{- end }}
-      {{- with $concert.sponsors }}
+      {{- with $concert.sponsors | append $concert.sponsor_acknowledgements }}
       <section class="concert-staff__sponsors">
-        <h3>贊助單位</h3>
+        <h3>贊助與致謝</h3>
         <ul>
           {{- range . }}
           {{- $shows := slice }}
           {{- range $id := .shows }}{{ range where $concert.events "id" $id }}{{ $shows = $shows | append (printf "%s %s" ((time.AsTime .date).Format "1.02") .title) }}{{ end }}{{ end }}
-          <li><a href="{{ .url }}" target="_blank" rel="noopener"><strong>{{ .name }}</strong></a>{{ with $shows }}<span>{{ delimit . "、" }}</span>{{ end }}</li>
+          <li>{{ with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}<strong>{{ .name }}</strong>{{ if .url }}</a>{{ end }}{{ with $shows }}<span>{{ delimit . "、" }}</span>{{ end }}</li>
           {{- end }}
         </ul>
-        {{ with $concert.credits.alumni_thanks }}<p>{{ . }}</p>{{ end }}
       </section>
       {{- end }}
       {{- with .thanks }}

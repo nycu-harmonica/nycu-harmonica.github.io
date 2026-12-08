@@ -45,6 +45,11 @@ sponsors:
   - name: 國立陽明交通大學校友總會
     url: https://nycuaa.org/
     shows: [nycu]
+sponsor_acknowledgements:
+  - name: 國立陽明大學校友總會
+    shows: [nycu]
+  - name: 台灣交通大學校友總會
+    shows: [nycu]
 events:
   - id: nycu
     act: 交大場
@@ -430,7 +435,6 @@ events:
 # 演出人員依姓氏筆畫排列（教育部標準字體，左「阝」計 3 畫）；同姓再依名字筆畫。
 # 姓名會用到標題襯線字型；新增或改名時記得重新產生字型子集（scripts/subset_concert_fonts.py）。
 credits:
-  alumni_thanks: 感謝國立陽明大學校友總會及台灣交通大學校友總會對 12 月 4 日交大場的支持。
   # 製作團隊：依兩社實際分工（recording-todos T182–T211），社長確認。
   production:
     title: 製作團隊

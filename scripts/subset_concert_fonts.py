@@ -28,7 +28,7 @@ DATA = ROOT / "data" / "concert1151.yaml"
 
 # Text written directly in layouts/concert/single.html that uses the serif.
 TEMPLATE_SERIF = (
-    "我們現場見製作名單演出人員各場工作人員第一二三場贊助單位"
+    "我們現場見製作名單演出人員各場工作人員第一二三場贊助與致謝"
     "分享現場片刻"
     "115 學年度上學期回顧翻開共享相簿↗"
     "支持竹韻的下一場演出"
@@ -53,6 +53,7 @@ def collect(data: dict) -> dict[str, str]:
     thanks = credits.get("thanks", {})
     serif += thanks.get("title", "") + "".join(org["name"] for org in thanks.get("orgs", []))
     serif += "".join(s["name"] for s in data.get("sponsors", []))
+    serif += "".join(s["name"] for s in data.get("sponsor_acknowledgements", []))
 
     return {
         "concert-title.woff2": data["title"] + "#" + data.get("hashtag", ""),

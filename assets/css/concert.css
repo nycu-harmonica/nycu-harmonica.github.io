@@ -949,7 +949,6 @@
 .concert-staff__sponsors li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
 .concert-staff__sponsors a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
 .concert-staff__sponsors li span { font-size: 12px; letter-spacing: 0.16em; color: var(--gold); }
-.concert-staff__sponsors p { margin-top: 12px; line-height: 1.6; }
 .concert-staff__thanks { margin-top: 48px; }
 .concert-staff__thanks ul.concert-staff__thanks-orgs { display: grid; gap: 10px; margin-top: 16px; }
 .concert-staff__thanks-orgs li { font-size: inherit; letter-spacing: 0; word-break: keep-all; }
