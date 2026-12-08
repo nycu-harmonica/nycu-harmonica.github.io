@@ -33,7 +33,6 @@
 {{ define "main" }}
 {{- $concert := site.Data.concert1151 }}
 {{- $accounts := $concert.hosts | append $concert.guest_ensemble }}
-{{- $permalink := .Permalink }}
 <header class="concert-hero">
   <div class="concert-hero__art" aria-hidden="true">
     <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" fetchpriority="high" decoding="async">
@@ -68,9 +67,6 @@
       <div class="concert-panel" role="tabpanel" id="panel-{{ .id }}" aria-labelledby="tab-{{ .id }}" tabindex="0"{{ if ne $i 0 }} data-inactive{{ end }}>
         {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
         {{- $end := time.AsTime (printf "%sT%s:00+08:00" .date .end) }}
-        {{- $summary := printf "%s｜%s" $concert.title .title }}
-        {{- $details := printf "%s共同主辦。活動頁：%s" (delimit (apply $concert.hosts "index" "." "full") " × ") $permalink }}
-        {{- $gcal := printf "https://calendar.google.com/calendar/render?action=TEMPLATE&text=%s&dates=%s/%s&location=%s&details=%s" (urlquery $summary) ($start.UTC.Format "20060102T150405Z") ($end.UTC.Format "20060102T150405Z") (urlquery (printf "%s（%s）" .location .address)) (urlquery $details) }}
         <div class="concert-show"{{ if .cancellation }} data-cancelled{{ end }} id="show-{{ .id }}" data-start="{{ $start.Format "2006-01-02T15:04:05-07:00" }}" data-end="{{ $end.Format "2006-01-02T15:04:05-07:00" }}">
           <div class="concert-show__date">
             <span class="concert-show__act">{{ .act }}</span>
@@ -78,7 +74,7 @@
           </div>
           <div class="concert-show__body">
             {{- if not .cancellation }}
-            <p class="concert-show__status" hidden></p>
+            <p class="concert-show__status"{{ if .hide_ended_status }} data-hide-ended-status{{ end }} hidden></p>
             {{- end }}
             <div class="concert-show__heading">
               <h3>{{ .title }}</h3>
@@ -102,30 +98,41 @@
                 <dd>{{ .location }}</dd>
               </div>
             </dl>
-            {{- if .recording }}{{ with .recording }}
-            {{/* 演出結束、有錄影之後：地圖與行事曆換成整場錄影與單曲播放清單。 */}}
-            <ul class="concert-show__actions" aria-label="{{ $e.title }}的演出錄影">
-              <li><a class="is-primary" href="https://www.youtube.com/watch?v={{ .video }}" target="_blank" rel="noopener" data-video="{{ .video }}" data-video-title="完整音樂會｜{{ $e.title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>觀看整場錄影</a></li>
-              {{- with .playlist }}
-              <li><a href="https://www.youtube.com/playlist?list={{ . }}" target="_blank" rel="noopener">單曲播放清單<span aria-hidden="true">↗</span></a></li>
-              {{- end }}
-            </ul>
-            {{- end }}
-            {{- else if not .cancellation }}
-            <ul class="concert-show__actions" aria-label="{{ .title }}的地圖與行事曆">
-              <li><a class="is-primary" href="{{ with .map_url }}{{ . }}{{ else }}https://www.google.com/maps/search/?api=1&amp;query={{ .map | urlquery }}{{ end }}" target="_blank" rel="noopener">地圖導航</a></li>
-              <li><a href="{{ $gcal }}" target="_blank" rel="noopener">加入 Google 日曆</a></li>
-              <li><a href="{{ printf "1151/%s.ics" .id | relURL }}" download>下載行事曆檔</a></li>
-            </ul>
-            {{- end }}
           </div>
+          {{- with .recording }}
+          <a class="concert-recording" href="https://www.youtube.com/watch?v={{ .video }}" target="_blank" rel="noopener" data-video="{{ .video }}" data-video-title="完整音樂會｜{{ $e.title }}">
+            <span class="concert-recording__thumbnail">
+              <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" loading="lazy" decoding="async">
+              <span class="concert-play-mark" aria-hidden="true"></span>
+            </span>
+            <strong>觀看整場錄影</strong>
+          </a>
+          {{- end }}
         </div>
+        {{- with .album }}
+        <a class="concert-album" href="{{ .url }}" target="_blank" rel="noopener">
+          {{- with .cover }}
+          <img class="concert-album__photo" src="{{ . }}" alt="" loading="lazy" decoding="async">
+          {{- end }}
+          <span class="concert-album__caption">
+            <strong>打開演出相簿</strong>
+            <span class="concert-album__arrow" aria-hidden="true">↗</span>
+          </span>
+        </a>
+        {{- end }}
         {{- $unordered := .program_unordered }}
         {{- $secondHalf := .program_second_half }}
         {{- $intermissionMinutes := .intermission_minutes }}
         {{- $playlist := "" }}{{ with .recording }}{{ $playlist = .playlist }}{{ end }}
+        {{- if or .program $playlist }}
+        <div class="concert-program__header">
+          <h3 class="concert-program__title">曲目{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
+          {{- with $playlist }}
+          <a class="concert-program__playlist" href="https://www.youtube.com/playlist?list={{ . }}" target="_blank" rel="noopener">單曲播放清單 <span aria-hidden="true">↗</span></a>
+          {{- end }}
+        </div>
+        {{- end }}
         {{- with .program }}
-        <h3 class="concert-program__title">曲目{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
         {{- $halves := slice . }}
         {{- with $secondHalf }}{{ $halves = $halves | append . }}{{ end }}
         {{- $number := 0 }}
@@ -149,7 +156,13 @@
             {{- end }}
             <div class="concert-program__entry">
               <div class="concert-program__heading">
-                {{- with $s.title }}<h4>{{ with $s.youtube }}<a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}">{{ $s.title }}<span class="sr-only">，聆聽演出錄影</span></a>{{ else }}{{ . }}{{ end }}</h4>{{ end }}
+                {{- with $s.title }}
+                <h4>
+                  {{- with $s.youtube }}
+                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}">{{ $s.title }}<span class="sr-only">，播放演出錄影</span></a>
+                  {{- else }}{{ . }}{{ end }}
+                </h4>
+                {{- end }}
                 {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
                 {{- if not $showCovers }}{{ with $s.clubs }}
                 <span class="concert-program__logos">

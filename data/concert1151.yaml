@@ -54,6 +54,7 @@ events:
   - id: nycu
     act: 交大場
     title: 陽明交大演藝廳
+    hide_ended_status: true
     date: '2026-12-04'
     weekday: 五
     start: '18:30'
@@ -77,6 +78,10 @@ events:
     recording:
       video: K75Bt9iKaMk
       playlist: PLX9lDV00baCw
+      thumbnail: https://i.ytimg.com/vi/K75Bt9iKaMk/maxresdefault.jpg
+    album:
+      url: https://qchen.smugmug.com/Case-backup/Performing-Art-Event/NTHUNYCU/n-HPCX3Q/20261204-s
+      cover: https://photos.smugmug.com/photos/i-n4zV5tz/0/LCpzrVs2vfzTNWPzJPgQtS7dnQL3RHvXnWH6WZzf4/XL/20261204-3_4000px-XL.jpg
     # 曲序與演出人員依曲目表「12/4 交大場」分頁。壓軸保留全員合奏名單，依新版曲目表更新聲部。
     program:
       - title: 萬水千山縱橫
@@ -307,6 +312,7 @@ events:
   - id: nthu
     act: 清大場
     title: 清大湖畔一練
+    hide_ended_status: true
     date: '2026-12-08'
     weekday: 二
     start: '19:00'

@@ -26,7 +26,7 @@
       var text = "";
       if (now >= end) {
         show.classList.add("is-past");
-        text = "已結束";
+        if (!badge.hasAttribute("data-hide-ended-status")) text = "已結束";
       } else if (now >= start) {
         show.classList.add("is-live");
         nextMarked = true;

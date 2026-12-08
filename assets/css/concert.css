@@ -401,31 +401,10 @@
 }
 .concert-show__meta dd { font-size: 17px; font-weight: 700; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
 
-.concert-show__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.concert-show__actions a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1.5px solid #cfc4cc;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.concert-show__actions a:hover { border-color: var(--ink); text-decoration: none; }
-.concert-show__actions a.is-primary { border-color: var(--ink); background: var(--ink); color: var(--cream); }
-.concert-show__actions a.is-primary:hover { background: #413c6b; border-color: #413c6b; }
-.concert-show__actions a:focus-visible { box-shadow: 0 0 0 6px var(--rose); }
-.concert-show__actions svg { width: 15px; height: 15px; margin-inline-end: 7px; fill: currentColor; }
-.concert-show__actions a span { margin-inline-start: 5px; font-weight: 400; }
-
 .concert-show.is-next,
 .concert-show.is-live { box-shadow: 0 0 0 3px var(--rose), 0 18px 44px rgba(52, 38, 70, 0.22); }
 .concert-show.is-past { background: rgba(255, 250, 241, 0.72); box-shadow: none; }
 .concert-show.is-past .concert-show__status { background: var(--badge-past); }
-.concert-show.is-past .concert-show__date b,
-.concert-show.is-past h3 { color: #6f6a86; }
 
 @media (min-width: 760px) {
   .concert-shows { padding: 110px 0 140px; }
@@ -456,9 +435,11 @@
 .concert-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px;
-  border-radius: 20px;
+  gap: 4px;
+  width: min(100% - 20px, 400px);
+  margin-inline: auto;
+  padding: 4px;
+  border-radius: 18px;
   background: rgba(255, 250, 241, 0.45);
 }
 .concert-tab {
@@ -466,8 +447,8 @@
   align-content: center;
   justify-items: center;
   gap: 2px;
-  min-height: 64px;
-  padding: 8px 4px;
+  min-height: 52px;
+  padding: 5px 4px;
   border-radius: 14px;
   color: var(--ink);
   text-align: center;
@@ -496,13 +477,112 @@
 .concert-panel:has(.is-live) { box-shadow: 0 0 0 3px var(--rose), 0 18px 44px rgba(52, 38, 70, 0.22); }
 .concert-panel:has(.is-past) { background: rgba(255, 250, 241, 0.82); }
 
-.concert-program__title {
-  padding: 4px 22px 0;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+.concert-panel .concert-recording,
+.concert-panel .concert-album {
+  border-radius: 14px;
+  text-decoration: none;
 }
+
+.concert-recording {
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #dfd3da;
+  background: var(--cream);
+}
+.concert-recording__thumbnail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--night);
+}
+.concert-recording__thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.concert-recording strong { padding: 9px 14px; font-size: 15px; line-height: 1.35; }
+.concert-recording:hover strong { color: var(--badge); }
+
+.concert-play-mark {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.concert-play-mark::before {
+  content: "";
+  margin-inline-start: 0.12em;
+  border-block: 0.31em solid transparent;
+  border-inline-start: 0.52em solid currentColor;
+}
+.concert-recording .concert-play-mark {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cream);
+  background: var(--night);
+  color: var(--cream);
+  font-size: 20px;
+}
+.concert-recording:hover .concert-play-mark,
+.concert-recording:focus-visible .concert-play-mark { background: var(--cream); color: var(--night); }
+
+.concert-panel .concert-album {
+  display: grid;
+  margin: 0 22px 24px;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--cream);
+}
+.concert-album__photo,
+.concert-album__caption { grid-area: 1 / 1; }
+.concert-album__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.75;
+  min-height: 92px;
+  object-fit: cover;
+  object-position: center 59%;
+}
+.concert-album__caption {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px clamp(16px, 3vw, 24px);
+  font-size: clamp(18px, 2.6vw, 23px);
+  line-height: 1.35;
+}
+.concert-album__photo + .concert-album__caption {
+  padding-top: clamp(18px, 5vw, 38px);
+  background: linear-gradient(0deg, #141632e8, #1416329c 52%, transparent);
+}
+.concert-album__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 250, 241, 0.55);
+  border-radius: 50%;
+  font-size: 17px;
+  line-height: 1;
+}
+.concert-album:hover .concert-album__arrow,
+.concert-album:focus-visible .concert-album__arrow { background: var(--cream); color: var(--night); }
+
+.concert-program__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 4px 22px 0;
+}
+.concert-program__title { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; }
+.concert-program__playlist { color: var(--badge); font-size: 13px; font-weight: 700; }
+.concert-program__playlist:hover { text-decoration: underline; }
 .concert-program { display: grid; margin: 8px 22px 0; padding-bottom: 14px; }
+.concert-program:has(+ .concert-program__intermission) { padding-bottom: 0; }
 .concert-program__intermission { margin: 0 22px; padding: 10px 0; border-block: 1px solid #ece2d8; text-align: center; font-size: 13px; color: var(--ink-soft); }
 .concert-program li { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid #ece2d8; }
 .concert-program__intermission + .concert-program > li:first-child { border-top: 0; }
@@ -526,10 +606,14 @@
 .concert-program__parts span { white-space: nowrap; }
 
 @media (min-width: 760px) {
-  .concert-tabs { max-width: 640px; }
-  .concert-tab b { font-size: 26px; }
+  .concert-tab b { font-size: 24px; }
   .concert-tab span { font-size: 13px; }
-  .concert-program__title { padding: 6px 36px 0; }
+  .concert-panel .concert-album { margin-inline: 36px; }
+  .concert-show:has(> .concert-recording) { grid-template-columns: clamp(170px, 23%, 210px) minmax(0, 1fr) minmax(170px, 27%); }
+  .concert-show:has(> .concert-recording) .concert-show__body { padding-inline-end: 22px; }
+  .concert-recording { align-self: center; margin: 24px 36px 24px 0; }
+  .concert-album__photo { aspect-ratio: 3.15; }
+  .concert-program__header { padding: 6px 36px 0; }
   .concert-program { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin: 8px 36px 0; padding-bottom: 22px; }
   .concert-program__intermission { margin-inline: 36px; }
   .concert-program__intermission + .concert-program > li:nth-child(2) { border-top: 0; }
@@ -621,7 +705,7 @@
   .concert-program li.has-cover { --cover-size: 64px; }
 }
 
-/* 曲目的「聆聽」：有錄影的曲名加底線，點曲名或封面都會播放。 */
+/* 有錄影的曲名加底線，點曲名或封面即可播放。 */
 .concert-program__listen {
   color: inherit;
   text-decoration: underline;
