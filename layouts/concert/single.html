@@ -337,6 +337,7 @@
           <li><a href="{{ .url }}" target="_blank" rel="noopener"><strong>{{ .name }}</strong></a>{{ with $shows }}<span>{{ delimit . "、" }}</span>{{ end }}</li>
           {{- end }}
         </ul>
+        {{ with $concert.credits.alumni_thanks }}<p>{{ . }}</p>{{ end }}
       </section>
       {{- end }}
       {{- with .thanks }}
