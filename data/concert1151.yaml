@@ -332,10 +332,15 @@ events:
       - { role: 錄影, names: [陳昱銘, 陳睿哲] }
       - { role: 前台, names: [李妍蓁, 王俊閔, 李欣螢] }
       - { role: 工作人員, names: [吳冠廷, 馬皜展, 郭文豪, 黃奕鈞, 黃靖恩, 廖傑克] }
+    recording:
+      video: D_vzj34qEqI
+      playlist: PLX9lDV00baCw
+      thumbnail: https://i.ytimg.com/vi/D_vzj34qEqI/maxresdefault.jpg
     # 曲序與演出人員依曲目表「12/8 清大場」的正式演出順序；壓軸為全員合奏。
     intermission_minutes: 5
     program:
       - title: 有一種悲傷
+        youtube: zF_dKCIS0vE
         attribution: "A-Lin"
         subtitle: "電影《比悲傷更悲傷的故事》主題曲"
         cover:
@@ -347,6 +352,7 @@ events:
         clubs: [nthu]
         performers: [李玲萱]
       - title: Proud of You
+        youtube: YmCFGah6OxQ
         attribution: "馮曦妤"
         cover:
           image: images/1151/program/proud-of-you.webp
@@ -357,6 +363,7 @@ events:
         clubs: [nthu]
         performers: [王瑞蘋, 陳月樺, 李妍蓁]
       - title: "Summer (Nature's Crescendo)"
+        youtube: 0qaouckmkAg
         attribution: "ConcernedApe"
         subtitle: "《星露谷物語》遊戲配樂"
         cover:
@@ -368,6 +375,7 @@ events:
         clubs: [nycu]
         performers: [王俊閔, 李欣螢]
       - title: 光陰的故事
+        youtube: k1_YU0SC-dE
         attribution: "羅大佑"
         cover:
           image: images/1151/program/story-of-time.webp
@@ -378,6 +386,7 @@ events:
         clubs: [nycu]
         performers: [黃靖恩]
       - title: Merry Christmas, Mr. Lawrence
+        youtube: j_APBs8ybms
         attribution: "坂本龍一"
         subtitle: "《俘虜》主題曲"
         cover:
@@ -389,6 +398,7 @@ events:
         clubs: [nthu]
         performers: [陳睿哲]
       - title: 晴る
+        youtube: tqYAMVqeHDM
         attribution: "ヨルシカ"
         subtitle: "《葬送的芙莉蓮》OP2"
         cover:
@@ -401,6 +411,7 @@ events:
         performers: [洪軾凱]
     program_second_half:
       - title: "Saria's Song"
+        youtube: 5_tomlSJPzA
         attribution: "近藤浩治"
         subtitle: "《薩爾達傳說 時之笛》遊戲配樂"
         cover:
@@ -412,6 +423,7 @@ events:
         clubs: [nycu]
         performers: [曹宸皓]
       - title: 香格里拉
+        youtube: 28Te4RMzxdg
         attribution: "黃玠"
         cover:
           image: images/1151/program/shangri-la.webp
@@ -422,11 +434,13 @@ events:
         clubs: [nthu]
         performers: [王瑞蘋, 陳月樺]
       - title: "Duet No. 4 in F Major, F. 57"
+        youtube: ja78kSB_uaY
         attribution: "W. F. Bach"
         subtitle: "三個樂章的長笛二重奏"
         clubs: [nycu]
         performers: [洪軾凱, 吳冠廷]
       - title: 海闊天空
+        youtube: lCk1-Ut-sYA
         attribution: "Beyond"
         clubs: [nycu, nthu]
         finale: true
