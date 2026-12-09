@@ -292,24 +292,8 @@
   }
 
   // 「我們現場見」的 hashtag：點一下複製。
-  function setupCopy() {
-    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
-      var label = button.querySelector("[data-copy-label]");
-      if (!navigator.clipboard || !label) return;
-      var original = label.textContent;
-      label.hidden = false;
-      button.addEventListener("click", function () {
-        navigator.clipboard.writeText(button.getAttribute("data-copy")).then(function () {
-          label.textContent = "已複製，發文時貼上";
-          button.classList.add("is-copied");
-          setTimeout(function () { label.textContent = original; button.classList.remove("is-copied"); }, 2400);
-        });
-      });
-    });
-  }
-
   function revealOnScroll() {
-    var targets = document.querySelectorAll(".concert-heading, .concert-tabs, .concert-panel, .concert-outro__grid > *");
+    var targets = document.querySelectorAll(".concert-heading, .concert-tabs, .concert-panel");
     var query = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     if ((query && query.matches) || !("IntersectionObserver" in window)) return;
     document.documentElement.classList.add("concert-motion");
@@ -341,7 +325,6 @@
   setupTabs();
   setupCoverDialog();
   setupVideoDialog();
-  setupCopy();
   setupGuestbook();
   scatterAlbumPhotos();
   revealOnScroll();

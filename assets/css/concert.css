@@ -185,13 +185,19 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.concert-free {
-  padding: 5px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  border-radius: 999px;
-  font-size: 13px;
-  letter-spacing: 0.12em;
+.concert-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 6px;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
+.concert-download:hover { color: var(--gold); }
+.concert-download svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .concert-hero__art {
   position: relative;
@@ -294,8 +300,8 @@
 .concert-shows {
   padding: 72px 0 96px;
   scroll-margin-top: 4rem;
-  /* 接續主視覺底部的暖色，一路暗到入夜。 */
-  background: linear-gradient(to bottom, #f1c49e 0%, #f0bd9c 10%, #e6a797 26%, #cf9a95 42%, #ac8c92 58%, #857b90 72%, #626d8d 80%, #3d446f 92%, var(--night) 100%);
+  /* 從主視覺的暖色漸變到相簿的深藍底色。 */
+  background: linear-gradient(to bottom, #f1c49e 0%, #f0bd9c 10%, #e6a797 26%, #cf9a95 42%, #ac8c92 58%, #857b90 72%, #626d8d 80%, #3d446f 92%, var(--night) 97%, var(--deep) 100%);
 }
 
 .concert-staff { scroll-margin-top: 4rem; }
@@ -775,89 +781,6 @@
 .concert-video-dialog__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .concert-video-dialog.is-single .concert-video-dialog__step { visibility: hidden; }
 
-/* ---------- 收尾 ---------- */
-
-.concert-outro {
-  padding: 64px 0 90px;
-  background: linear-gradient(to bottom, var(--night) 0%, var(--deep) 100%);
-  color: #fff;
-  text-align: center;
-}
-.concert-outro__grid { display: grid; justify-items: center; }
-.concert-outro__lead { margin-top: 12px; font-size: 15px; color: rgba(255, 255, 255, 0.82); }
-/* 請觀眾發文時加的 hashtag，用標題字與金色漸層呼應主視覺；點一下複製。 */
-.concert-tag {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  margin-top: 18px;
-  padding: 10px 26px 12px;
-  border: 1px dashed rgba(248, 217, 163, 0.55);
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.04);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-.concert-tag:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--gold); }
-.concert-page .concert-tag:focus-visible { border-radius: 20px; }
-.concert-tag span {
-  font-family: var(--title);
-  font-size: clamp(40px, 12vw, 60px);
-  font-weight: 900;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  background: linear-gradient(100deg, #d6a35c 0%, #e9c58f 34%, #f6e3c2 66%, #fffaf0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.concert-tag small { font-size: 12px; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.7); }
-.concert-tag.is-copied small { color: var(--gold); }
-.concert-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 14px;
-  padding: 0 20px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-.concert-download:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; text-decoration: none; }
-.concert-download svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* 演出團隊的帳號使用等寬卡片。 */
-.concert-hosts { display: grid; gap: 12px; width: min(100%, 360px); margin-top: 28px; text-align: left; }
-.concert-hosts a {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 100%;
-  padding: 12px 18px 12px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-.concert-hosts a:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.7); transform: translateY(-2px); text-decoration: none; }
-.concert-page .concert-hosts a:focus-visible { border-radius: 999px; }
-/* Instagram 頭像加全大寫帳號。 */
-.concert-hosts img { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; }
-.concert-hosts__text { display: grid; gap: 1px; min-width: 0; }
-.concert-hosts__school { font-size: 11.5px; letter-spacing: 0.16em; color: var(--gold); }
-.concert-hosts strong { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; line-height: 1.4; overflow-wrap: anywhere; }
-
-
-@media (min-width: 760px) {
-  .concert-outro { padding: 90px 0 110px; }
-  .concert-hosts { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-}
-
 /* ---------- 相簿 ---------- */
 
 .concert-collage {
@@ -1041,6 +964,9 @@
 .concert-staff__thanks p { margin-top: 12px; font-size: 13px; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.72); }
 .concert-staff__thanks ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
 .concert-staff__thanks li { font-size: 16px; letter-spacing: 0.08em; }
+.concert-staff__member-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.concert-staff__member-heading a { color: rgba(255, 255, 255, 0.75); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.concert-staff__member-heading a:hover { color: #fff; }
 .concert-staff__members ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
 .concert-staff__members li { font-size: 16px; letter-spacing: 0.08em; }
 .concert-staff__shows { display: grid; gap: 28px; margin-top: 18px; }
@@ -1173,8 +1099,7 @@
 /* ---------- 動態 ---------- */
 
 .concert-motion .concert-heading,
-.concert-motion .concert-panel,
-.concert-motion .concert-outro__grid > * {
+.concert-motion .concert-panel {
   opacity: 0;
   translate: 0 22px;
   transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -1190,8 +1115,7 @@
 /* 列印或存成 PDF 時，尚未捲到的區塊也要完整顯示。 */
 @media print {
   .concert-motion .concert-heading,
-  .concert-motion .concert-panel,
-  .concert-motion .concert-outro__grid > * {
+  .concert-motion .concert-panel {
     opacity: 1;
     translate: none;
     transition: none;

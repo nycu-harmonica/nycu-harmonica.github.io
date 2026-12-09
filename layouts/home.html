@@ -9,8 +9,7 @@
         <a class="btn btn-ghost btn-large" href="#calendar">查看行事曆</a>
       </div>
       <dl class="hero-facts">
-        <div><dt>社課</dt><dd>開學期間每週二晚上</dd></div>
-        <div><dt>地點</dt><dd>學生活動中心 1 樓聯誼廳</dd></div>
+        <div><dt>社課安排</dt><dd>時間與地點以 <a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準</dd></div>
         <div><dt>參加資格</dt><dd>不限校內同學</dd></div>
       </dl>
     </div>
@@ -19,6 +18,8 @@
     </div>
   </div>
 </section>
+
+{{ partial "home-concert.html" . }}
 
 <section class="section container home-about" id="join" aria-labelledby="home-about">
   <div>
@@ -33,14 +34,9 @@
   </div>
 </section>
 
-{{ partial "home-concert.html" . }}
-
 <section class="section container" id="calendar" aria-labelledby="home-activities">
   <div class="section-head">
     <h2 id="home-activities">社團行事曆</h2>
-    {{ with site.GetPage "/1151" }}
-    <a class="more-link" href="{{ .RelPermalink }}">{{ .Title }}節目單<span aria-hidden="true"> →</span></a>
-    {{ end }}
   </div>
   {{ partial "calendar-embed.html" . }}
 </section>

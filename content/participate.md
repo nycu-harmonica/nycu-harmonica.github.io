@@ -8,7 +8,7 @@ layout: participate
 
 ## 第一次來社課
 
-開學期間每週二晚上，在陽明交大學生活動中心 1 樓聯誼廳。[查看行事曆](/#calendar)。
+社課時間與地點以 [Discord 公告]({{< relref "/discord" >}}) 為準。已公布的活動可在[社團行事曆](../#calendar)查看。
 
 ## 入社與社費
 

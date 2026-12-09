@@ -1,20 +1,14 @@
 {{ $concert := site.Data.concert1151 }}
-{{ $page := site.GetPage "/1151" }}
-{{ range where $concert.events "id" "nycu" }}
-  {{ $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
-  {{ $end := time.AsTime (printf "%sT%s:00+08:00" .date .end) }}
-  {{ if and $page (not .cancellation) (time.Now.Before $end) }}
-  <section class="container home-concert" aria-labelledby="home-concert-title" data-expires="{{ $end.Format "2006-01-02T15:04:05-07:00" }}">
+{{ with site.GetPage "/1151" }}
+  <section class="section container home-concert" aria-labelledby="home-concert-title">
     <div class="home-concert-inner">
       <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" decoding="async">
       <div class="home-concert-copy">
         <p class="home-concert-kicker">竹韻 × 清大口琴社聯合成發</p>
         <h2 class="home-concert-title" id="home-concert-title">{{ $concert.title }}</h2>
-        <p><time datetime="{{ $start.Format "2006-01-02T15:04:05-07:00" }}">{{ $start.Format "1/2" }}（{{ .weekday }}）{{ .start }}–{{ .end }}</time>{{ with .doors }}・{{ . }} 開放入場{{ end }}</p>
-        <p>{{ .location }}{{ if $concert.free }}・免費入場{{ end }}</p>
-        <a class="btn btn-primary btn-small" href="{{ $page.RelPermalink }}#show-{{ .id }}">查看曲目與交通<span aria-hidden="true">→</span></a>
+        <p>兩場演出的錄影、相簿與節目單</p>
+        <a class="btn btn-primary btn-small" href="{{ .RelPermalink }}">看演出回顧<span aria-hidden="true"> →</span></a>
       </div>
     </div>
   </section>
-  {{ end }}
 {{ end }}

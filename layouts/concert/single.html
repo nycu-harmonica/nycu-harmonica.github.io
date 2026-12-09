@@ -45,11 +45,15 @@
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
     <div class="concert-hero__cta">
-      <a class="concert-button" href="#shows">看兩場時間地點
+      <a class="concert-button" href="#shows">看演出回顧
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
       </a>
-      {{ if $concert.free }}<span class="concert-free">免費入場</span>{{ end }}
     </div>
+    {{- with $concert.poster }}
+    <a class="concert-download" id="poster" href="{{ . | relURL }}" download="{{ $concert.title }}海報.jpg">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下載海報
+    </a>
+    {{- end }}
   </div>
 </header>
 
@@ -231,34 +235,6 @@
     </div>
   </dialog>
 
-  <section class="concert-outro" id="share" aria-labelledby="outro-title">
-    <div class="concert-wrap concert-outro__grid">
-      <h2 id="outro-title">分享現場片刻</h2>
-      {{- with $concert.hashtag }}
-      <p class="concert-outro__lead">發貼文或限動時，歡迎加上活動標籤，並標記下方的演出團隊。</p>
-      <button type="button" class="concert-tag" data-copy="#{{ . }}"><span>#{{ . }}</span><small data-copy-label hidden>點一下複製</small></button>
-      {{- end }}
-      {{- with $concert.poster }}
-      <a class="concert-download" href="{{ . | relURL }}" download="{{ $concert.title }}海報.jpg">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下載海報
-      </a>
-      {{- end }}
-      <ul class="concert-hosts">
-        {{- range $accounts }}
-        <li>
-          <a href="{{ .instagram }}" target="_blank" rel="noopener">
-            <img src="{{ .avatar | relURL }}" width="96" height="96" alt="" loading="lazy" decoding="async">
-            <span class="concert-hosts__text">
-              <span class="concert-hosts__school">{{ with .school }}{{ . }}・{{ end }}{{ .name }}</span>
-              <strong lang="en">@{{ upper .handle }}</strong>
-            </span>
-          </a>
-        </li>
-        {{- end }}
-      </ul>
-    </div>
-  </section>
-
   <section class="concert-collage" id="album" aria-labelledby="album-title">
     <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-action">
       <div class="concert-collage__photos" aria-hidden="true">
@@ -310,12 +286,17 @@
         </div>
       </section>
       {{- with .members }}
-      <section class="concert-staff__members">
-        <h3>{{ .title }}</h3>
+      <section class="concert-staff__members" id="performers" aria-labelledby="performers-title">
+        <h3 id="performers-title">{{ .title }}</h3>
         <div class="concert-staff__clubs">
           {{- range .clubs }}
           <div>
-            <h4>{{ .name }}</h4>
+            <div class="concert-staff__member-heading">
+              <h4>{{ .name }}</h4>
+              {{- range where $accounts "name" .name }}
+              <a href="{{ .instagram }}" target="_blank" rel="noopener" lang="en" aria-label="Instagram @{{ .handle }}">@{{ .handle }} <span aria-hidden="true">↗</span></a>
+              {{- end }}
+            </div>
             <ul>
               {{- range .names }}
               <li>{{ . }}</li>
