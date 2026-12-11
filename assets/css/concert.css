@@ -581,11 +581,11 @@
 .concert-album:focus-visible .concert-album__arrow { background: var(--cream); color: var(--night); }
 .concert-album__text { display: grid; gap: 2px; min-width: 0; }
 .concert-album__text small { font-size: 13px; letter-spacing: 0.08em; opacity: 0.82; }
-/* 同一場有兩本相簿（不同攝影師）時並排，照片改成較高的比例。 */
+/* 同一場有兩本相簿（不同攝影師）時，寬螢幕並排並改成較高的比例；手機上下疊，維持單本相簿的扁長比例。 */
 @media (min-width: 560px) {
   .concert-albums--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .concert-albums--pair .concert-album__photo { aspect-ratio: 1.6; object-position: center 45%; }
 }
-.concert-albums--pair .concert-album__photo { aspect-ratio: 1.6; object-position: center 45%; }
 
 .concert-program__header {
   display: flex;

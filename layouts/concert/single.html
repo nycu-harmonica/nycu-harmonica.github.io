@@ -120,7 +120,7 @@
           {{- range $album := . }}
           <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
             {{- with $album.cover }}
-            <img class="concert-album__photo" src="{{ . }}" alt="" loading="lazy" decoding="async">
+            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" decoding="async">
             {{- end }}
             <span class="concert-album__caption">
               <span class="concert-album__text">
