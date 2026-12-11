@@ -113,16 +113,27 @@
           </a>
           {{- end }}
         </div>
-        {{- with .album }}
-        <a class="concert-album" href="{{ .url }}" target="_blank" rel="noopener">
-          {{- with .cover }}
-          <img class="concert-album__photo" src="{{ . }}" alt="" loading="lazy" decoding="async">
+        {{- $albums := slice }}
+        {{- with .albums }}{{ $albums = . }}{{ else }}{{ with .album }}{{ $albums = slice . }}{{ end }}{{ end }}
+        {{- with $albums }}
+        <div class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
+          {{- range $album := . }}
+          <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
+            {{- with $album.cover }}
+            <img class="concert-album__photo" src="{{ . }}" alt="" loading="lazy" decoding="async">
+            {{- end }}
+            <span class="concert-album__caption">
+              <span class="concert-album__text">
+                <strong>打開演出相簿</strong>
+                {{- with $album.label }}
+                <small>攝影｜{{ . }}</small>
+                {{- end }}
+              </span>
+              <span class="concert-album__arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
           {{- end }}
-          <span class="concert-album__caption">
-            <strong>打開演出相簿</strong>
-            <span class="concert-album__arrow" aria-hidden="true">↗</span>
-          </span>
-        </a>
+        </div>
         {{- end }}
         {{- $unordered := .program_unordered }}
         {{- $secondHalf := .program_second_half }}

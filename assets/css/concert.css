@@ -530,9 +530,13 @@
 .concert-recording:hover .concert-play-mark,
 .concert-recording:focus-visible .concert-play-mark { background: var(--cream); color: var(--night); }
 
+.concert-albums {
+  display: grid;
+  gap: 14px;
+  margin: 0 22px 24px;
+}
 .concert-panel .concert-album {
   display: grid;
-  margin: 0 22px 24px;
   overflow: hidden;
   background: var(--night);
   color: var(--cream);
@@ -575,6 +579,13 @@
 }
 .concert-album:hover .concert-album__arrow,
 .concert-album:focus-visible .concert-album__arrow { background: var(--cream); color: var(--night); }
+.concert-album__text { display: grid; gap: 2px; min-width: 0; }
+.concert-album__text small { font-size: 13px; letter-spacing: 0.08em; opacity: 0.82; }
+/* 同一場有兩本相簿（不同攝影師）時並排，照片改成較高的比例。 */
+@media (min-width: 560px) {
+  .concert-albums--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.concert-albums--pair .concert-album__photo { aspect-ratio: 1.6; object-position: center 45%; }
 
 .concert-program__header {
   display: flex;
@@ -614,11 +625,12 @@
 @media (min-width: 760px) {
   .concert-tab b { font-size: 24px; }
   .concert-tab span { font-size: 13px; }
-  .concert-panel .concert-album { margin-inline: 36px; }
+  .concert-albums { margin-inline: 36px; }
   .concert-show:has(> .concert-recording) { grid-template-columns: clamp(170px, 23%, 210px) minmax(0, 1fr) minmax(170px, 27%); }
   .concert-show:has(> .concert-recording) .concert-show__body { padding-inline-end: 22px; }
   .concert-recording { align-self: center; margin: 24px 36px 24px 0; }
   .concert-album__photo { aspect-ratio: 3.15; }
+  .concert-albums--pair .concert-album__photo { aspect-ratio: 1.6; }
   .concert-program__header { padding: 6px 36px 0; }
   .concert-program { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; margin: 8px 36px 0; padding-bottom: 22px; }
   .concert-program__intermission { margin-inline: 36px; }

@@ -336,9 +336,14 @@ events:
       video: D_vzj34qEqI
       playlist: PLX9lDV00baCw
       thumbnail: https://i.ytimg.com/vi/D_vzj34qEqI/maxresdefault.jpg
-    album:
-      url: https://qchen.smugmug.com/Case-backup/Performing-Art-Event/NTHUNYCU/n-HPCX3Q/20261208-s
-      cover: https://photos.smugmug.com/photos/i-BmFHMGM/0/MGhsqCpWzRX9Z5DfbnPgfw98stBQTpZfnh6HWnrhK/XL/20261208-A7Q02222_4000px-XL.jpg
+    albums:
+      - url: https://qchen.smugmug.com/Case-backup/Performing-Art-Event/NTHUNYCU/n-HPCX3Q/20261208-s
+        cover: https://photos.smugmug.com/photos/i-BmFHMGM/0/MGhsqCpWzRX9Z5DfbnPgfw98stBQTpZfnh6HWnrhK/XL/20261208-A7Q02222_4000px-XL.jpg
+        label: 陳Q老師
+      # 封面是 Google Photos 共享相簿自己的預覽圖（og:image），=w1200 取寬 1200px 的版本。
+      - url: https://photos.app.goo.gl/ijdPwPrwkbze5iv97
+        cover: https://lh3.googleusercontent.com/pw/AP1GczNwG9r5mjc6NCky_gKqRUBab4lzqORVGqLHLKbod-Qx7nv2WTSGYP2FyAR0HAKBWKGrzgZB342wzTm4IevG9fmK51B3NIkYe0gUdVAWlEfqszeialo=w1200
+        label: 毛哥EM
     # 曲序與演出人員依曲目表「12/8 清大場」的正式演出順序；壓軸為全員合奏。
     intermission_minutes: 5
     program:
