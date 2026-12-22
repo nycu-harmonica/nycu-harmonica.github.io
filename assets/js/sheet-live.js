@@ -572,7 +572,7 @@
       section.className = 'chronology-decade';
       section.id = 'decade-' + decade.name;
       section.setAttribute('aria-labelledby', section.id + '-title');
-      var heading = doc.createElement('h3');
+      var heading = doc.createElement('h2');
       heading.id = section.id + '-title';
       heading.textContent = decade.name + ' 年代';
       section.append(heading);
@@ -688,7 +688,7 @@
     renderAlbumPage(doc, data.gallery_albums);
     renderChronology(doc, data.chronology_events);
     setSheetStatus(doc, 'live', function () {
-      return '已讀取最新的公開資料（' + formatTaipei(fetchedAt).slice(11, 16) + '）';
+      return '已讀取最新資料（' + formatTaipei(fetchedAt).slice(11, 16) + '）';
     });
   }
 
@@ -706,8 +706,8 @@
   function fallbackStatus(error) {
     return function (time) {
       var shown = '先顯示 ' + time + '整理的備份資料';
-      if (error && error.reason === 'network') return '暫時連不上 Google 試算表，' + shown;
-      return 'Google 試算表的資料暫時無法使用，' + shown;
+      if (error && error.reason === 'network') return '暫時連不上最新資料，' + shown;
+      return '最新資料暫時無法使用，' + shown;
     };
   }
 

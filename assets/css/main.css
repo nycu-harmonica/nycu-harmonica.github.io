@@ -241,7 +241,7 @@ p, li { text-wrap: pretty; }
   font-weight: 800;
 }
 .site-nav a.nav-cta:hover { background: #f6c773; color: #1c2a2f; }
-.site-nav a.nav-cta[aria-current], .header-donate[aria-current] { box-shadow: 0 0 0 2px var(--header-bg), 0 0 0 4px var(--amber-400); }
+.site-nav a.nav-cta[aria-current], .header-donate[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
 .site-nav :focus-visible { outline-color: #fff; }
 
 @media (min-width: 860px) {
@@ -493,7 +493,7 @@ p, li { text-wrap: pretty; }
 .observe-update-media:hover .observe-update-title { color: var(--link); text-decoration: underline; }
 .observe-update-date { color: var(--ink-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 /* 即時資料讀取成功時只留給報讀軟體；顯示的是備援資料時才讓所有人看到。 */
-.observe-status { margin: -0.5rem 0 1rem; }
+#updates .observe-status { margin: -0.4rem 0 1rem; }
 .observe-status:not([data-observe-mode="fallback"]) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- 資料狀態列 ---------- */
@@ -565,12 +565,11 @@ p, li { text-wrap: pretty; }
   /* 手機改用可捲動的議程清單，高度跟著視窗走。 */
   height: 460px;
   border: 0;
-  border-radius: calc(var(--radius-lg) - 1px);
   color-scheme: light;
 }
 @media (max-width: 639px) {
   /* Google 會把長活動名稱切在右緣：以較寬的版面載入再等比縮小，一列多放幾個字。 */
-  .calendar-embed { height: 460px; }
+  .calendar-embed { height: 496px; }
   .calendar-embed.is-failed { height: auto; }
   .calendar-embed iframe { width: 122%; height: 122%; transform: scale(0.82); transform-origin: 0 0; }
 }
@@ -747,11 +746,10 @@ p, li { text-wrap: pretty; }
   scrollbar-width: none;
 }
 #observe-updates-grid { display: grid; gap: 0.65rem; }
-@media (min-width: 800px) {
-  body:has(.thumbnail-strip) { overflow-x: clip; }
-  /* 縮圖列滿版捲動，但第一張對齊內容欄。 */
-  .recent-videos .thumbnail-strip, #observe-updates-grid .thumbnail-strip { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); scroll-padding-inline: calc(50vw - 50%); }
-}
+body:has(.thumbnail-strip) { overflow-x: clip; }
+/* 縮圖列滿版捲動，但第一張對齊內容欄。 */
+.recent-videos .thumbnail-strip, #observe-updates-grid .thumbnail-strip { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); scroll-padding-inline: calc(50vw - 50%); }
+.thumbnail-strip { scrollbar-width: none; }
 .donate-video-media { min-width: 0; }
 /* 寬螢幕剛好排滿四張，第五張只在內容欄外露出一角。 */
 @media (min-width: 1180px) { .recent-videos .thumbnail-strip { grid-auto-columns: calc((71.25rem - 3 * 0.65rem) / 4); } }
@@ -770,7 +768,7 @@ p, li { text-wrap: pretty; }
   transition: background-color 0.15s, color 0.15s;
 }
 .donate-video-preview:hover .donate-video-play, .donate-video-preview:focus-visible .donate-video-play { background: var(--amber-400); color: #1c2a2f; }
-.donate-video-title, .donate-details .donate-video-title { margin: 0.45rem 0.1rem 0; overflow: hidden; font-size: 0.95rem; font-weight: 650; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.donate-video-title, .donate-details .donate-video-title { margin: 0.45rem 0.1rem 0; font-size: 0.95rem; font-weight: 650; line-height: 1.5; text-wrap: balance; }
 .donate-video-preview:focus-visible { outline-offset: -4px; }
 .donate-video-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .donate-video-preview:hover img { opacity: 0.86; }
@@ -865,11 +863,11 @@ p, li { text-wrap: pretty; }
 .donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: auto; overflow-wrap: anywhere; }
 .donate-contact a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-weight: 650; }
 .donate-contact a span { text-decoration: underline; }
-.donate-contact__copy > span { display: contents; }
+.donate-contact__copy { min-width: 7.6rem; }
+.donate-contact__copy > span:not(.donate-contact__label) { display: contents; }
 .donate-contact__copy:not(.is-copied) .donate-contact__check-icon,
 .donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
 .donate-contact__status { color: var(--ink-soft); }
-.donate-contact__status.is-ok { color: var(--success); font-weight: 700; }
 @media (min-width: 800px) {
   .donate-hero-inner, .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .donate-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -895,6 +893,8 @@ p, li { text-wrap: pretty; }
 .finance-totals .finance-negative { color: var(--amber-ink); }
 .finance-breakdown { display: grid; gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
 .finance-breakdown h2 { margin: 0 0 0.35rem; color: var(--heading); font-size: 1.35rem; }
+.finance-breakdown h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.finance-breakdown h2 small { color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; }
 .finance-list { margin: 0; }
 .finance-list > div {
   display: grid;
@@ -912,7 +912,7 @@ p, li { text-wrap: pretty; }
   background: linear-gradient(to right, var(--link) var(--share), var(--surface-sunk) var(--share));
 }
 @media (min-width: 680px) {
-  .finance-breakdown { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 4rem; }
+  .finance-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; }
 }
 
 /* ---------- 內文 ---------- */
@@ -1059,8 +1059,9 @@ p, li { text-wrap: pretty; }
   .prose .chronology-decades a { font-size: 0.92rem; }
 }
 .chronology-timeline { margin: 0 0 2rem; --time: 9.5rem; --gap: 2rem; }
+.data-status a { flex: none; margin-left: 0.75rem; }
 .chronology-decade { scroll-margin-top: 8.5rem; padding-top: 1.75rem; }
-.prose .chronology-decade h3 { margin: 0 0 0.5rem; color: var(--heading); font-size: 1.3rem; }
+.prose .chronology-decade h2 { margin: 0 0 0.5rem; color: var(--heading); font-size: 1.3rem; }
 .chronology-item {
   position: relative;
   display: grid;
@@ -1105,7 +1106,16 @@ p, li { text-wrap: pretty; }
   .chronology-item:last-of-type .chronology-event-body { border-bottom: 0; }
   .chronology-source { flex: none; min-height: 1.6rem; padding-block: 0.05rem; }
 }
-@media (min-width: 900px) { .page-body:has(.chronology-timeline) { max-width: none; } }
+@media (min-width: 900px) {
+  /* 寬螢幕把年代放在左欄並固定，長時間軸捲到哪裡都能跳。 */
+  .page-body:has(.chronology-timeline) { max-width: none; }
+  .chronology-layout { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 3rem; align-items: start; margin-top: 1rem; }
+  .chronology-decades { top: 5.5rem; flex-direction: column; margin: 0; padding: 0; overflow: visible; border: 0; background: none; }
+  .prose .chronology-decades a { padding-inline: 1.1rem; }
+  .chronology-decade-count { margin-left: auto; }
+  .chronology-decade { scroll-margin-top: 5.5rem; }
+  .chronology-decade:first-child { padding-top: 0; }
+}
 @media (max-width: 639px) {
   /* 手機改成日期在上、敘述在下，線條靠左，不再擠出兩欄。 */
   .chronology-decades { margin-inline: -1.25rem; padding-inline: 1.25rem; }
@@ -1187,10 +1197,9 @@ p, li { text-wrap: pretty; }
 .website-agent-suggestions {
   display: flex;
   gap: 0.4rem;
-  overflow-x: auto;
-  padding: 0.65rem 0.85rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  flex-wrap: wrap;
+  padding: 0 0.85rem 0.75rem;
+  background: var(--surface-2);
 }
 .website-agent-suggestions button {
   flex: 0 0 auto;

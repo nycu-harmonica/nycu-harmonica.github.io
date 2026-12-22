@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{ partial "page-head.html" . }}
-<div class="container section page-grid">
-  <aside class="page-aside">{{ partial "page-toc.html" . }}</aside>
+<div class="container section{{ if ne .Params.toc false }} page-grid{{ end }}">
+  {{ if ne .Params.toc false }}<aside class="page-aside">{{ partial "page-toc.html" . }}</aside>{{ end }}
   <article class="prose page-body">
     {{ .Content }}
   </article>

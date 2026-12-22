@@ -222,6 +222,7 @@
     var more = root.querySelector(".concert-guestbook__more");
     var page = 1;
     var request;
+    var sent = [];
     var dateFormat = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 
     function item(message, reply) {
@@ -246,6 +247,26 @@
       return li;
     }
 
+    // 送出成功只代表已收到。等公開清單傳回同名、同文的留言，再換成正式項目。
+    function showSent(posted) {
+      var message = { Name: posted.get("name"), Text: posted.get("text") };
+      var li = item(message, false);
+      var label = document.createElement("span");
+      label.textContent = "剛送出";
+      li.className = "is-sent";
+      li.querySelector(".concert-guestbook__meta").append(label);
+      var hint = document.createElement("p");
+      hint.className = "concert-guestbook__hint";
+      hint.textContent = "處理完成後，其他人才能看到這則留言。";
+      li.append(hint);
+      sent.unshift({ message: message, element: li });
+      list.prepend(li);
+    }
+
+    function sameText(a, b) {
+      return a.trim().replace(/\r\n/g, "\n") === b.trim().replace(/\r\n/g, "\n");
+    }
+
     function load(reset) {
       // 留言送出後直接重新載入，避免較早的讀取結果蓋掉新留言。
       if (request) request.abort();
@@ -267,9 +288,13 @@
           if (controller !== request) return;
           var messages = data.messages;
           if (!Array.isArray(messages)) throw new Error("Invalid messages");
-          if (reset) list.textContent = "";
+          if (reset) list.replaceChildren(...sent.map(function (entry) { return entry.element; }));
           messages.forEach(function (message) {
             if (message.ParentMessageID != null) return;
+            var match = sent.findIndex(function (entry) {
+              return sameText(entry.message.Name, message.Name) && sameText(entry.message.Text, message.Text);
+            });
+            if (match !== -1) sent.splice(match, 1)[0].element.remove();
             list.appendChild(item(message, false));
             (message.Replies || []).forEach(function (r) { list.appendChild(item(r, true)); });
           });
@@ -309,6 +334,7 @@
           if (!result || result.success !== true) throw new Error("rejected");
           if (form.elements.name.value === posted.get("name") && form.elements.text.value === posted.get("text")) form.reset();
           status.textContent = "✓ 留言已送出，謝謝你！";
+          showSent(posted);
           load(true);
         })
         .catch(function () {

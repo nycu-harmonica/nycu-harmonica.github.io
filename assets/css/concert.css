@@ -34,6 +34,7 @@
   --screen-h: 100vh;
   /* 頁尾前「製作名單｜支持竹韻｜留言板」之間：分隔線上下留一樣的空間。 */
   --closing-gap: clamp(52px, 4vw, 56px);
+  --concert-sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
   --title: "Concert Title", "Concert Serif", "Songti TC", "Noto Serif TC", serif;
   --serif: "Concert Serif", "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "PMingLiU", serif;
   /* 主視覺背景的垂直漸層，取樣自原圖，讓圖片兩側與上方可以無縫延伸。 */
@@ -91,16 +92,19 @@
 .concert-top p { font-weight: 700; }
 .concert-top a { display: inline-flex; align-items: center; min-height: 44px; }
 .concert-top a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.concert-top p a:hover { color: var(--gold); }
 .concert-top__home {
   flex-shrink: 0;
-  padding: 0 14px;
+  padding: 0 16px;
+  border: 1px solid #fffaf1b3;
   border-radius: 999px;
-  background: #14163288;
-  font-size: 14px;
+  background: #141632cc;
+  font-size: 16px;
+  font-weight: 600;
   letter-spacing: 0.08em;
 }
 .concert-top__home:hover,
-.concert-top__home:focus-visible { background: var(--night); }
+.concert-top__home:focus-visible { background: var(--cream); color: var(--night); }
 
 .concert-hero__copy {
   width: min(100%, 600px);
@@ -196,12 +200,13 @@
   min-height: 44px;
   margin-top: 6px;
   color: #fff;
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 5px;
 }
 .concert-download:hover { color: var(--gold); }
-.concert-download svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.concert-download svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .concert-hero__art {
   position: relative;
@@ -331,12 +336,17 @@
 }
 .concert-nav a[aria-current], .concert-nav a:hover { color: var(--gold); box-shadow: inset 0 -2px var(--gold); }
 .concert-nav img { border-radius: 50%; }
-.concert-nav a:last-child { gap: 5px; }
+.concert-nav__edge { gap: 6px; }
+.concert-nav__edge svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 680px) and (max-width: 799px) {
+  .concert-nav a { padding-inline: 6px; }
+}
 @media (max-width: 679px) {
   .concert-nav { justify-content: space-evenly; gap: 0; }
   .concert-nav a { padding-inline: 0; font-size: 15px; }
   .concert-nav a span { display: none; }
-  .concert-nav a:last-child { font-size: 20px; }
+  .concert-nav .concert-nav__edge { flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.2; }
+  .concert-nav img { width: 21px; height: 21px; }
 }
 .concert-page main > section { scroll-margin-top: 52px; }
 .concert-page main :is(a, button, input, textarea, [tabindex]) { scroll-margin-top: 64px; }
@@ -657,7 +667,7 @@
 .concert-program__intermission + .concert-program > li:first-child { border-top: 0; }
 .concert-program__num { flex: none; width: 1.45em; padding-top: 1px; font-size: 14px; letter-spacing: 0.1em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .concert-program h4 { min-width: 0; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
-.concert-program__entry { flex: 1; min-width: 0; }
+.concert-program__entry { flex: 1; min-width: 0; font-family: var(--concert-sans); }
 .concert-program__heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
 .concert-program__logos {
   display: flex;
@@ -682,7 +692,7 @@
 .concert-program__parts dd { margin: 0; color: var(--ink); }
 .concert-program__perf span,
 .concert-program__parts span,
-.concert-staff__shows dd span { display: inline-block; max-width: 100%; }
+.concert-staff dd span { display: inline-block; max-width: 100%; }
 
 @media (min-width: 760px) {
   .concert-tab b { font-size: 24px; }
@@ -770,29 +780,32 @@
   box-shadow: 0 18px 48px #0008;
 }
 
-/* 上下內距擴大點擊範圍，外距只抵銷內距，保留每一行曲名的高度。 */
+/* 點擊範圍往上延伸到列內的留白，保留曲名與下一行的間距。 */
 .concert-program__listen {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
   min-width: 44px;
-  padding-block: 8px;
-  margin-block: -8px;
-  color: inherit;
+  padding: 6px 7px;
+  margin: -9px -7px -3px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #a3385c99;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  transition: color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 .concert-program__listen .concert-play-mark {
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: calc(0.75em - 10px);
+  width: 28px;
+  height: 28px;
   background: var(--rose);
   color: var(--cream);
 }
-.concert-program__listen:hover { color: var(--badge); text-decoration: underline; }
-.concert-program__listen:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 4px; }
+.concert-program__listen:is(:hover, :focus-visible) { background: #f7e2e4; color: var(--rose); text-decoration: underline 2px; }
+.concert-page .concert-program__listen:focus-visible { outline: 2px solid var(--rose); outline-offset: 1px; box-shadow: none; border-radius: 8px; }
 
 /* 演出錄影播放視窗 */
 .concert-video-dialog {
@@ -1015,62 +1028,68 @@
   font-weight: 700;
   letter-spacing: 0.1em;
 }
-.concert-staff__groups { display: grid; gap: 36px; }
-.concert-staff__group ul { display: grid; gap: 14px; margin-top: 16px; }
-.concert-staff__group li,
-.concert-staff__clubs dl > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
-.concert-staff strong,
-.concert-staff dd { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.4; }
-.concert-staff__group li span { font-size: 14px; letter-spacing: 0.16em; color: var(--gold); }
-.concert-staff__clubs.concert-staff__officers { margin-top: 56px; }
-.concert-staff__officers dl { margin-top: 18px; }
+.concert-staff section { margin-top: 36px; }
+.concert-staff__crew:first-of-type { margin-top: 32px; }
+.concert-staff strong { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.4; }
+.concert-staff dl { display: grid; gap: 8px 36px; margin-top: 12px; }
+.concert-staff dl > div { display: flex; align-items: baseline; gap: 14px; }
+.concert-staff dt {
+  flex: 0 0 4.5em;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #dedeee;
+}
+.concert-staff dd, .concert-staff__members li, .concert-staff__thanks li {
+  font-family: var(--concert-sans);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+}
+.concert-staff dd { font-weight: 600; }
+.concert-staff dd.is-pending { color: #ffffffb8; letter-spacing: 0.12em; }
+.concert-staff .concert-staff__roles { margin-top: 16px; }
+.concert-staff__roles dt { flex-basis: 7.5em; }
 .concert-staff__clubs { display: grid; gap: 32px; margin-top: 18px; }
 .concert-staff__clubs h4 { font-size: 16px; font-weight: 700; letter-spacing: 0.2em; color: var(--gold); }
-.concert-staff__clubs dl { display: grid; gap: 10px; margin: 12px 0 0; }
-.concert-staff__clubs dt { min-width: 4.5em; font-size: 14px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.72); }
-.concert-staff__clubs dd { margin: 0; }
-.concert-staff__members,
-.concert-staff__crew { margin-top: 36px; }
-.concert-staff__crew:first-of-type { margin-top: 32px; }
-.concert-staff__groups { margin-top: 36px; }
-.concert-staff__roles { display: grid; gap: 8px 36px; margin: 16px 0 0; }
-.concert-staff__roles > div { display: flex; align-items: baseline; gap: 14px; }
-.concert-staff__roles dt { flex: none; width: 8.2em; font-size: 14px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.72); }
-.concert-staff__roles dd { margin: 0; font-size: 16px; }
-.concert-staff__roles dd.is-pending { color: rgba(255, 255, 255, 0.5); letter-spacing: 0.12em; }
-.concert-staff__sponsors { margin-top: 36px; }
-.concert-staff__sponsors ul { display: grid; gap: 12px; margin-top: 16px; }
-.concert-staff__sponsors li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
-.concert-staff__sponsors a:hover strong { text-decoration: underline; text-underline-offset: 5px; }
-.concert-staff__sponsors li span { font-size: 14px; letter-spacing: 0.16em; color: var(--gold); }
-.concert-staff__thanks { margin-top: 36px; }
-.concert-staff__thanks ul.concert-staff__thanks-orgs { display: grid; gap: 10px; margin-top: 16px; }
-.concert-staff__thanks-orgs li { font-size: inherit; letter-spacing: 0; word-break: keep-all; }
-.concert-staff__thanks-orgs a { text-decoration: underline; text-underline-offset: 5px; }
+.concert-staff__sponsors ul { margin-top: 10px; }
+.concert-staff__sponsors li {
+  display: grid;
+  grid-template-columns: 16em 1fr;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 44px;
+}
+.concert-staff__sponsors a { justify-self: start; }
+.concert-staff__sponsors a, .concert-staff__thanks-orgs a { text-decoration: underline; text-underline-offset: 5px; }
+.concert-staff__sponsors a:hover, .concert-staff__thanks-orgs a:hover { color: var(--gold); }
+.concert-staff__sponsors li span { font-size: 15px; letter-spacing: 0.08em; color: var(--gold); }
+@media (max-width: 559px) {
+  .concert-staff__sponsors li { grid-template-columns: 1fr; grid-template-rows: minmax(44px, auto) auto; }
+  .concert-staff__sponsors li + li { margin-top: 10px; }
+}
+.concert-staff__thanks ul.concert-staff__thanks-orgs { display: grid; gap: 0; margin-top: 10px; }
+.concert-staff__thanks-orgs li { display: flex; align-items: center; min-height: 44px; word-break: keep-all; }
+.concert-staff__thanks-orgs li > strong { padding-block: 8px; }
 .concert-staff__thanks-orgs + p { margin-top: 22px; }
 .concert-staff__thanks p { margin-top: 12px; font-size: 14px; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.72); }
-.concert-staff__thanks ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
-.concert-staff__thanks li { font-size: 16px; letter-spacing: 0.08em; }
+.concert-staff__thanks ul, .concert-staff__members ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
 .concert-staff__member-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .concert-staff__member-heading a { color: rgba(255, 255, 255, 0.75); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .concert-staff__member-heading a:hover { color: #fff; }
-.concert-staff__members ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
-.concert-staff__members li { font-size: 16px; letter-spacing: 0.08em; }
 .concert-staff__shows { display: grid; gap: 28px; margin-top: 18px; }
 .concert-staff__shows h4 { display: flex; align-items: baseline; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: 0.12em; }
 .concert-staff__shows h4 span { letter-spacing: 0.04em; color: var(--gold); }
-.concert-staff__shows dl { display: grid; gap: 8px; margin: 12px 0 0; }
-.concert-staff__shows dl > div { display: flex; align-items: baseline; gap: 14px; }
-.concert-staff__shows dt { min-width: 5em; font-size: 14px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.72); }
-.concert-staff__shows dd { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.8; }
-
-.concert-staff__shows dd.is-pending { color: rgba(255, 255, 255, 0.5); letter-spacing: 0.12em; }
 
 @media (min-width: 760px) {
   .concert-staff { padding: 12px 0 var(--closing-gap); }
-  .concert-staff__groups,
   .concert-staff__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; }
-  .concert-staff__shows { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 36px; }
+  .concert-staff__shows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 44px; }
+  /* 一側人名換行時，兩場的下一列仍然對齊。 */
+  @supports (grid-template-rows: subgrid) {
+    .concert-staff__shows > div { display: grid; grid-row: span var(--crew-rows); grid-template-rows: subgrid; }
+    .concert-staff__shows dl { grid-row: 2 / -1; grid-template-rows: subgrid; margin-top: 4px; }
+  }
   .concert-staff__roles { grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); }
 }
 
@@ -1184,6 +1203,15 @@
 .concert-guestbook__note:empty { display: none; }
 .concert-guestbook__list > li { padding: 16px 0; border-top: 1px solid #fffaf11f; }
 .concert-guestbook__list > li:first-child { border-top: 0; padding-top: 0; }
+.concert-guestbook__list > li.is-sent {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-top: 0;
+  border-inline-start: 3px solid var(--gold);
+  background: #f8d9a30d;
+}
+.concert-guestbook__list .is-sent .concert-guestbook__meta span { color: var(--gold); font-size: 14px; font-weight: 600; }
+.concert-guestbook__hint { margin-top: 8px; color: #fffdf2c2; font-size: 14px; }
 .concert-guestbook__list > li.is-reply { margin-inline-start: 1.25rem; padding-inline-start: 14px; border-top: 0; border-inline-start: 2px solid #f8d9a366; padding-block: 2px; margin-bottom: 14px; }
 .concert-guestbook__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .concert-guestbook__meta b { font-size: 15px; overflow-wrap: anywhere; }

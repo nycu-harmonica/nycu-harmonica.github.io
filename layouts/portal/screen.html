@@ -3,6 +3,7 @@
 <div class="portal-screen-stage is-idle" data-screen-stage data-song-count="{{ len $portal.program }}">
   <div class="portal-screen-glow portal-screen-glow-one" aria-hidden="true"></div>
   <div class="portal-screen-glow portal-screen-glow-two" aria-hidden="true"></div>
+  <img class="portal-screen-mark" src="{{ "images/bamboo-hero-mark.webp" | relURL }}" alt="" aria-hidden="true">
   <header class="portal-screen-header">
     <div class="portal-screen-brand">
       <img src="{{ "images/bamboo-logo.webp" | relURL }}" width="64" height="64" alt="">
@@ -17,7 +18,7 @@
     {{ with index $portal.program 0 }}
     <div class="portal-screen-now" data-now-playing data-state="upcoming" aria-live="polite" aria-atomic="true">
       <span class="portal-screen-now-label" data-now-label>開場曲</span>
-      <strong data-now-title>01　{{ .title }}</strong>
+      <strong><span data-now-number>01</span> <span data-now-title>{{ .title }}</span></strong>
       <small data-now-credit>{{ .credit }}</small>
     </div>
     {{ end }}
@@ -44,7 +45,6 @@
     <strong>harmonica.nycu.club/p</strong>
   </aside>
 
-  <img class="portal-screen-mark" src="{{ "images/bamboo-hero-mark.webp" | relURL }}" alt="" aria-hidden="true">
   <div class="portal-screen-controls" hidden>
     <button class="portal-fullscreen-button" type="button" data-fullscreen-button aria-keyshortcuts="f">進入全螢幕</button>
     <p>Ｆ 全螢幕　1–{{ len $portal.program }} 選曲　0 取消</p>

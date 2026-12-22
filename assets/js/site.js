@@ -36,19 +36,28 @@
     desktopMedia.addEventListener('change', resetNavOnDesktop);
   }
 
-  // 首頁捲到行事曆時，導覽列跟著標示「行事曆」。
-  var calendar = document.getElementById('calendar');
-  var homeLink = nav && nav.querySelector('a[aria-current="page"]');
-  var calendarLink = nav && nav.querySelector('a[href$="/#calendar"]');
-  if (calendar && homeLink && calendarLink) {
-    var markCalendar = function () {
-      var bounds = calendar.getBoundingClientRect();
-      var inView = bounds.top <= 160 && bounds.bottom > 160;
-      (inView ? homeLink : calendarLink).removeAttribute('aria-current');
-      (inView ? calendarLink : homeLink).setAttribute('aria-current', inView ? 'location' : 'page');
+  // 選單裡指向本頁區塊的項目（行事曆、聯絡與邀演），捲到該區塊時改標示它。
+  var pageLink = nav && nav.querySelector('a[aria-current="page"]');
+  var sections = [];
+  if (nav && pageLink) nav.querySelectorAll('a[href*="#"]').forEach(function (link) {
+    var url = new URL(link.href);
+    var section = url.pathname === location.pathname && document.getElementById(url.hash.slice(1));
+    if (section) sections.push({ link: link, section: section });
+  });
+  if (sections.length) {
+    var markSection = function () {
+      var current = pageLink;
+      sections.forEach(function (item) {
+        var bounds = item.section.getBoundingClientRect();
+        if (bounds.top <= 160 && bounds.bottom > 160) current = item.link;
+      });
+      [pageLink].concat(sections.map(function (item) { return item.link; })).forEach(function (link) {
+        if (link !== current) link.removeAttribute('aria-current');
+        else link.setAttribute('aria-current', link === pageLink ? 'page' : 'location');
+      });
     };
-    window.addEventListener('scroll', markCalendar, { passive: true });
-    markCalendar();
+    window.addEventListener('scroll', markSection, { passive: true });
+    markSection();
   }
 
   document.querySelectorAll('[data-copy-email]').forEach(function (button) {
@@ -60,11 +69,16 @@
       try {
         await navigator.clipboard.writeText(button.dataset.copyEmail);
         button.classList.add('is-copied');
-        status.classList.add('is-ok');
+        button.querySelector('[data-copy-label]').textContent = '已複製';
+        status.classList.add('sr-only');
         status.textContent = '已複製信箱';
+        window.setTimeout(function () {
+          button.classList.remove('is-copied');
+          button.querySelector('[data-copy-label]').textContent = '複製信箱';
+        }, 4000);
       } catch {
         button.classList.remove('is-copied');
-        status.classList.remove('is-ok');
+        status.classList.remove('sr-only');
         status.textContent = '複製失敗，請手動選取上方的信箱。';
       }
     });

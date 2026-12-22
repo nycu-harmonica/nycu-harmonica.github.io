@@ -2,10 +2,9 @@
 title: 竹韻編年史
 seoTitle: 竹韻編年史｜交大口琴社歷史與復社紀錄
 description: 依時間查閱竹韻口琴社歷年演出、比賽、交流與復社紀錄。
+toc: false
 lede: 從交大口琴社的早期活動到 2026 年復社，每筆紀錄附有來源。
 ---
-
-## 時間軸
 
 {{< chronology-timeline >}}
 

@@ -15,7 +15,7 @@
 
   <div class="finance-breakdown">
     <section aria-labelledby="finance-expenses">
-      <h2 id="finance-expenses">支出用途</h2>
+      <h2 id="finance-expenses">支出用途<small>占總支出</small></h2>
       <dl class="finance-list">
         {{ range sort .Params.expenses "amount" "desc" }}
         <div style="--share: {{ printf "%.2f" (div (mul .amount 100.0) $totals.expenses) }}%">
@@ -26,7 +26,7 @@
       </dl>
     </section>
     <section aria-labelledby="finance-income">
-      <h2 id="finance-income">收入來源</h2>
+      <h2 id="finance-income">收入來源<small>占總收入</small></h2>
       <dl class="finance-list">
         {{ range sort .Params.income "amount" "desc" }}
         <div style="--share: {{ printf "%.2f" (div (mul .amount 100.0) $totals.income) }}%">

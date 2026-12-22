@@ -29,7 +29,8 @@
           const number = current ? selected : 1;
           nowPlaying.dataset.state = current ? "playing" : "upcoming";
           nowPlaying.querySelector("[data-now-label]").textContent = current ? "正在演奏" : "開場曲";
-          nowPlaying.querySelector("[data-now-title]").textContent = `${String(number).padStart(2, "0")}　${shown.dataset.programTitle}`;
+          nowPlaying.querySelector("[data-now-number]").textContent = String(number).padStart(2, "0");
+          nowPlaying.querySelector("[data-now-title]").textContent = shown.dataset.programTitle;
           nowPlaying.querySelector("[data-now-credit]").textContent = shown.dataset.programCredit;
         }
       }

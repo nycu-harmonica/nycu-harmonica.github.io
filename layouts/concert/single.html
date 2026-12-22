@@ -59,13 +59,13 @@
 
 <main id="main">
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
-    <a href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""></a>
+    <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻官網首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt="">官網</a>
     <a href="#shows"><span>場次與</span>曲目</a>
     <a href="#album"><span>共享</span>相簿</a>
     {{ with $concert.credits }}<a href="#credits"><span>製作</span>名單</a>{{ end }}
     <a href="#support">支持<span>竹韻</span></a>
     {{ with $concert.guestbook }}<a href="#guestbook">留言<span>板</span></a>{{ end }}
-    <a href="#top" aria-label="回到頁首">↑<span> 頁首</span></a>
+    <a class="concert-nav__edge" href="#top" aria-label="回到頁首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg>頁首</a>
   </nav>
   <section class="concert-shows" id="shows" aria-labelledby="shows-title">
     <div class="concert-wrap">
@@ -277,7 +277,7 @@
         <h3>{{ .title }}</h3>
         <dl class="concert-staff__roles">
           {{- range .roles }}
-          <div><dt>{{ .role }}</dt><dd{{ if not .names }} class="is-pending"{{ end }}>{{ with .names }}{{ delimit . "、" }}{{ else }}待定{{ end }}</dd></div>
+          <div><dt>{{ .role }}</dt><dd{{ if not .names }} class="is-pending"{{ end }}>{{ with .names }}{{ range $i, $n := . }}{{ if $i }}、{{ end }}<span>{{ $n }}</span>{{ end }}{{ else }}待定{{ end }}</dd></div>
           {{- end }}
         </dl>
       </section>
@@ -287,7 +287,7 @@
         <div class="concert-staff__shows">
           {{- range where $concert.events "staff" "!=" nil }}
           {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
-          <div>
+          <div style="--crew-rows: {{ add (len .staff) 1 }}">
             <h4><span>{{ $start.Format "1.02" }}</span>{{ .title }}</h4>
             <dl>
               {{- range .staff }}
@@ -321,18 +321,21 @@
       </section>
       {{- end }}
       {{- with .officers }}
-      <div class="concert-staff__clubs concert-staff__officers">
-        {{- range .clubs }}
-        <section>
-          <h3>{{ .name }}</h3>
-          <dl>
-            {{- range .people }}
-            <div><dt>{{ .role }}</dt><dd>{{ .name }}</dd></div>
-            {{- end }}
-          </dl>
-        </section>
-        {{- end }}
-      </div>
+      <section class="concert-staff__officers">
+        <h3>指導老師與幹部</h3>
+        <div class="concert-staff__clubs">
+          {{- range .clubs }}
+          <div>
+            <h4>{{ .name }}</h4>
+            <dl>
+              {{- range .people }}
+              <div><dt>{{ .role }}</dt><dd>{{ .name }}</dd></div>
+              {{- end }}
+            </dl>
+          </div>
+          {{- end }}
+        </div>
+      </section>
       {{- end }}
       {{- with $concert.sponsors | append $concert.sponsor_acknowledgements }}
       <section class="concert-staff__sponsors">

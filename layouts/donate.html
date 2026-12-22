@@ -93,6 +93,7 @@
               <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
               <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
             </div>
+            {{ with $email }}<p>已經匯款但填不了表單？請來信 <a href="mailto:{{ . }}">{{ . }}</a>。</p>{{ end }}
           </div>
         </div>
         <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>

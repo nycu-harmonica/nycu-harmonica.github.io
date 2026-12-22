@@ -120,7 +120,7 @@ const flows = {
     const mode = await page.locator('[data-sheet-status]').getAttribute('data-sheet-mode');
     await page.locator('[data-chronology-decades] a', { hasText: '1990' }).click();
     await page.waitForTimeout(500);
-    const top = await page.locator('#decade-1990 h3').evaluate((n) => n.getBoundingClientRect().top);
+    const top = await page.locator('#decade-1990 h2').evaluate((n) => n.getBoundingClientRect().top);
     const current = await page.locator('[data-chronology-decades] a[aria-current]').innerText();
     const headerBottom = await page.locator('[data-chronology-decades]').evaluate((n) => n.getBoundingClientRect().bottom);
     check(mode === 'live' && current.startsWith('1990') && top >= headerBottom && top < 400, 'decade jump', `${mode} ${current} ${top} ${headerBottom}`);
@@ -177,7 +177,7 @@ const flows = {
     await donate.page.locator('[data-copy-email]').first().click();
     const status = donate.page.locator('.donate-contact__status').first();
     await donate.page.waitForTimeout(200);
-    check((await status.innerText()) === '已複製信箱', 'copy email', await status.innerText());
+    check((await status.textContent()) === '已複製信箱' && (await donate.page.locator('[data-copy-email]').first().innerText()).includes('已複製'), 'copy email');
     await donate.close();
     const discord = await open('/discord/');
     await discord.page.bringToFront();
