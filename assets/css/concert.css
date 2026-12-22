@@ -804,6 +804,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 @media (max-width: 639px), (min-width: 940px) {
   .concert-program__parts > div:first-child:nth-last-child(3) { flex-basis: 100%; }
 }
+.concert-program .is-finale .concert-program__parts, .concert-program .is-finale .concert-program__parts > div { display: block; }
+/* 壓軸是全員名單：用一般文字排版，超過封面高度後就用滿整欄。 */
+.concert-program .is-finale .concert-program__parts :is(dt, dd) { display: inline; }
+.concert-program .is-finale .concert-program__parts dt { margin-right: 8px; }
 .concert-program__parts dt { flex: none; font-weight: 600; font-size: 15px; color: var(--rose); }
 .concert-program__parts dd { margin: 0; color: var(--ink); }
 .concert-program__perf span,

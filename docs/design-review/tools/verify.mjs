@@ -160,6 +160,8 @@ const flows = {
     await good.page.click('#website-agent-clear');
     check(await good.page.locator('#website-agent-suggestions').isVisible(), 'chat clear restores suggestions');
     await good.page.keyboard.press('Escape');
+    // The dialog's close event, which moves focus, is dispatched asynchronously.
+    await good.page.waitForFunction(() => document.activeElement.id === 'nav-toggle', null, { timeout: 2000 }).catch(() => {});
     check(!(await good.page.locator('#website-agent-dialog').isVisible()) && await good.page.evaluate(() => document.activeElement.id) === 'nav-toggle', 'chat closes with Escape and returns focus');
     await good.close();
     const bad = await open('/', { agent: 'blocked' });
