@@ -44,7 +44,9 @@
     setCurrentSong(Number(new URL(window.location.href).searchParams.get("song")));
     const fullscreenButton = document.querySelector("[data-fullscreen-button]");
     stage.querySelector(".portal-screen-controls").hidden = false;
-    fullscreenButton?.addEventListener("click", () => {
+    fullscreenButton?.addEventListener("click", (event) => {
+      // 用滑鼠或觸控按的就放掉焦點，之後按數字鍵換曲才不會又叫出按鈕；鍵盤操作保留焦點。
+      if (event.detail) fullscreenButton.blur();
       if (document.fullscreenElement) document.exitFullscreen?.();
       else stage.closest("main").requestFullscreen?.();
     });

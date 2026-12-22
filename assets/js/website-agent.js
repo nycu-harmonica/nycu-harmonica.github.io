@@ -239,7 +239,7 @@
       '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }' +
       '.deep-chat-loading-message-bubble { box-sizing: border-box; width: max-content !important; padding-left: 3.6rem !important; position: relative; }' +
       '.deep-chat-loading-message-bubble > * { position: absolute; left: 1.6rem; top: 50%; margin: 0 !important; transform: translateY(-50%); }' +
-      '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); white-space: nowrap; }' +
+      '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); }' +
       '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
       '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
       '#website-agent-sources button { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +
