@@ -233,8 +233,8 @@
     };
     // 中文字型的標點位置跟著語言走；元件內部不會繼承頁面的 lang。
     chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }' +
-      // 訊息靠近輸入框排列，相關連結就在最新回答的下方。
-      '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; } #messages > :first-child { margin-top: auto; }' +
+      // 訊息從上方開始排，輸入框固定在底部。
+      '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }' +
       '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
       '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
       '#website-agent-sources button { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +

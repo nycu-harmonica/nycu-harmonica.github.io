@@ -50,7 +50,7 @@
       <a href="#show-{{ .id }}">
         <time datetime="{{ .date }}">{{ time.Format "1.02" .date }}</time>
         <span>{{ .title }}</span>
-        <span class="concert-play-mark" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
         <span class="sr-only">看錄影與曲目</span>
       </a>
       {{- end }}
@@ -124,7 +124,7 @@
           {{- with .recording }}
           <a class="concert-recording" href="https://www.youtube.com/watch?v={{ .video }}" target="_blank" rel="noopener" data-video="{{ .video }}" data-video-title="完整音樂會｜{{ $e.title }}">
             <span class="concert-recording__thumbnail">
-              <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" fetchpriority="low" decoding="async">
+              <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" loading="lazy" fetchpriority="low" decoding="async">
               <span class="concert-play-mark" aria-hidden="true"></span>
             </span>
             <strong>觀看整場錄影</strong>
@@ -138,7 +138,7 @@
           {{- range $album := . }}
           <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
             {{- with $album.cover }}
-            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" fetchpriority="low" decoding="async">
+            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" fetchpriority="low" decoding="async">
             {{- end }}
             <span class="concert-album__caption">
               {{- with $album.label }}
@@ -194,7 +194,7 @@
               <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $s.title }}，{{ $s.cover.credit }}">
               {{- end }}
                 {{- with $s.cover }}
-                <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" {{ if le $number 3 }}fetchpriority="low"{{ else }}loading="lazy"{{ end }} decoding="async">
+                <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
                 {{- else }}
                 <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 23V9l15-4v15M10 13l15-4"/><ellipse cx="7" cy="23" rx="3" ry="2.5"/><ellipse cx="22" cy="20" rx="3" ry="2.5"/></svg>
                 {{- end }}
@@ -208,7 +208,7 @@
                 {{- $title = replaceRE `\b(No\.|[A-Z]\.|Mr\.|[IVX]+,) ` "$1\u00a0" $title }}
                 <h4>
                   {{- with $s.youtube }}
-                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}{{ if not $unordered }}・第 {{ $number }} 首{{ end }}"><span class="concert-play-mark" aria-hidden="true"></span><span>{{ $title }}<span class="sr-only">，播放演出錄影</span></span></a>
+                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}"><span class="concert-play-mark" aria-hidden="true"></span><span>{{ $title }}<span class="sr-only">，播放演出錄影</span></span></a>
                   {{- else }}{{ $title }}{{ end }}
                 </h4>
                 {{- end }}
@@ -259,9 +259,9 @@
     </div>
     <div class="concert-video-dialog__player"></div>
     <div class="concert-video-dialog__foot">
-      <button type="button" class="concert-video-dialog__step" data-step="-1"><span aria-hidden="true">‹</span> 上一首</button>
+      <button type="button" class="concert-video-dialog__step" data-step="-1"><span><span aria-hidden="true">‹</span> 上一首</span><span>已是第一首</span></button>
       <a class="concert-video-dialog__external" target="_blank" rel="noopener">在 YouTube 開啟 <span aria-hidden="true">↗</span></a>
-      <button type="button" class="concert-video-dialog__step" data-step="1">下一首 <span aria-hidden="true">›</span></button>
+      <button type="button" class="concert-video-dialog__step" data-step="1"><span>下一首 <span aria-hidden="true">›</span></span><span>已是最後一首</span></button>
     </div>
   </dialog>
 

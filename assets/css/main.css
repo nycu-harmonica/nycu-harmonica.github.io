@@ -664,7 +664,7 @@ p, li { text-wrap: pretty; }
 .participate-steps p { max-width: 38rem; margin: 0.25rem 0 0; }
 .participate-steps a { text-decoration: underline; white-space: nowrap; }
 .participate-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
-.participate-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.participate-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .participate-card-body { display: grid; gap: 0.75rem; padding: 1.25rem; }
 .participate-card h2 { font-size: 1.2rem; }
 .participate-fees { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0 0 0.35rem; }
@@ -925,7 +925,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose h3 { color: var(--ink); margin: 1.75rem 0 0.5rem; font-size: 1.15rem; }
 .prose p, .prose li { color: var(--ink); }
 .prose strong { color: var(--heading); }
-.prose a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.prose a:not(.more-link) { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .prose blockquote {
   margin: 1rem 0;
   padding: 0.25rem 1rem;
@@ -1093,14 +1093,14 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   border-radius: 50%;
   background: var(--bg);
 }
-.chronology-event-time { padding-top: 0.55rem; text-align: right; color: var(--link); font-weight: 750; line-height: 1.6; }
+.chronology-event-time { padding-top: 0.55rem; text-align: right; color: var(--heading); font-weight: 750; line-height: 1.6; }
 .chronology-event-time time { display: flex; flex-direction: column; align-items: flex-end; }
 .chronology-date-main { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chronology-date-note { color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .chronology-event-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.55rem 0; }
 .prose .chronology-event-statement, .chronology-event-statement { display: block; margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.6; }
 .chronology-source { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
-.prose a.chronology-source { text-decoration: none; }
+.prose a.chronology-source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .chronology-source::after { content: "↗"; }
 .chronology-source:hover { color: var(--link); text-decoration: underline; }
 @media (min-width: 700px) {
@@ -1342,11 +1342,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 /* 只做短距離的淡入，讓人看得出東西從哪裡來；減少動態效果時一律關閉（見下方）。 */
 /* 面板從一開始就不透明，只移動位置，底下的文字不會和面板疊在一起。 */
 @keyframes rise-in { from { transform: translateY(1rem); } }
-@keyframes drop-in { from { opacity: 0; transform: translateY(-0.5rem); } }
 @keyframes fade-in { from { opacity: 0; } }
 dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 dialog[open]::backdrop { animation: fade-in 0.15s ease-out; }
-.site-nav.open ul { animation: drop-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* 選單底板和文字同時到位，只有遮罩淡入。 */
+@keyframes scrim-in { from { box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0); } }
+.site-nav.open { animation: scrim-in 0.16s ease-out; }
 .is-failed .embed-failed { animation: fade-in 0.25s ease-out; }
 .btn:active, .strip-controls button:active, .dialog-close:active { transform: scale(0.97); }
 

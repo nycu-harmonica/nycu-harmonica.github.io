@@ -60,7 +60,8 @@
         history.replaceState(null, "", tab.getAttribute("href"));
       }
     }
-    tabs[0].parentElement.setAttribute("role", "tablist");
+    var tablist = tabs[0].parentElement;
+    tablist.setAttribute("role", "tablist");
     tabs.forEach(function (tab, i) {
       tab.setAttribute("role", "tab");
       panelOf(tab).setAttribute("role", "tabpanel");
@@ -86,6 +87,27 @@
       return show && (show.classList.contains("is-next") || show.classList.contains("is-live"));
     })[0];
     select(tabFromHash() || upcoming || tabs[0]);
+
+    // 看見場次或準備切換時，先載入並解碼另一場的縮圖。
+    var observer;
+    function warmThumbnails() {
+      if (observer) observer.disconnect();
+      tablist.removeEventListener("pointerenter", warmThumbnails);
+      tablist.removeEventListener("focusin", warmThumbnails);
+      document.querySelectorAll(".concert-panel[data-inactive] img").forEach(function (img) {
+        img.loading = "eager";
+        if (img.decode) img.decode().catch(function () {});
+      });
+    }
+    tablist.addEventListener("pointerenter", warmThumbnails);
+    tablist.addEventListener("focusin", warmThumbnails);
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (entry) { return entry.isIntersecting; })) warmThumbnails();
+      });
+      observer.observe(document.getElementById("shows"));
+    }
+
     window.addEventListener("hashchange", function () {
       var tab = tabFromHash();
       if (tab && panelOf(tab).hasAttribute("data-inactive")) {
@@ -142,6 +164,9 @@
       var link = queue[i];
       external.href = link.href;
       position.textContent = link.getAttribute("data-video-position") || "";
+      if (position.textContent && !link.closest(".is-unordered")) {
+        position.textContent += "・第 " + (i + 1) + "／" + queue.length + " 首";
+      }
       position.hidden = !position.textContent;
       heading.textContent = link.getAttribute("data-video-title");
       var song = link.closest("li");
@@ -229,6 +254,7 @@
     var page = 1;
     var request;
     var sent = [];
+    var waiting = "留言已送出，正等待自動檢查。";
     var dateFormat = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 
     function item(message, reply) {
@@ -300,6 +326,7 @@
             var match = sent.findIndex(function (entry) {
               return sameText(entry.message.Name, message.Name) && sameText(entry.message.Text, message.Text);
             });
+            if (match === 0 && status.textContent === waiting) status.textContent = "留言已公開，謝謝你！";
             if (match !== -1) sent.splice(match, 1)[0].element.remove();
             list.appendChild(item(message, false));
             (message.Replies || []).forEach(function (r) { list.appendChild(item(r, true)); });
@@ -339,7 +366,7 @@
         .then(function (result) {
           if (!result || result.success !== true) throw new Error("rejected");
           if (form.elements.name.value === posted.get("name") && form.elements.text.value === posted.get("text")) form.reset();
-          status.textContent = "✓ 留言已送出，謝謝你！";
+          status.textContent = waiting;
           showSent(posted);
           load(true);
         })
