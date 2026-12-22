@@ -59,6 +59,7 @@
 
 <main id="main">
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
+    <a href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""></a>
     <a href="#shows"><span>場次與</span>曲目</a>
     <a href="#album"><span>共享</span>相簿</a>
     {{ with $concert.credits }}<a href="#credits"><span>製作</span>名單</a>{{ end }}
@@ -90,6 +91,9 @@
             {{- end }}
             <div class="concert-show__heading">
               <h3>{{ .title }}</h3>
+              {{- if .program }}
+              <a class="concert-show__jump" href="#program-{{ .id }}">看曲目 <span aria-hidden="true">↓</span></a>
+              {{- end }}
               {{- with .cancellation }}
               <span class="concert-show__stamp">{{ . }}</span>
               {{- end }}
@@ -131,8 +135,9 @@
             <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" decoding="async">
             {{- end }}
             <span class="concert-album__caption">
-              <strong>{{ with $album.label }}{{ . }}的演出相簿{{ else }}打開演出相簿{{ end }}</strong>
+              <strong>演出相簿</strong>
               <span class="concert-album__arrow" aria-hidden="true">↗</span>
+              {{- with $album.label }}<small>攝影：{{ . }}</small>{{ end }}
             </span>
           </a>
           {{- end }}
@@ -143,7 +148,7 @@
         {{- $intermissionMinutes := .intermission_minutes }}
         {{- $playlist := "" }}{{ with .recording }}{{ $playlist = .playlist }}{{ end }}
         {{- if or .program $playlist }}
-        <div class="concert-program__header">
+        <div class="concert-program__header" id="program-{{ .id }}" tabindex="-1">
           <h3 class="concert-program__title">曲目{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
           {{- with $playlist }}
           <a class="concert-program__playlist" href="https://www.youtube.com/playlist?list={{ . }}" target="_blank" rel="noopener">單曲播放清單 <span aria-hidden="true">↗</span></a>
@@ -187,7 +192,7 @@
                 {{- with $s.title }}
                 <h4>
                   {{- with $s.youtube }}
-                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}">{{ $s.title }}<span class="sr-only">，播放演出錄影</span></a>
+                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}"><span class="concert-play-mark" aria-hidden="true"></span><span>{{ $s.title }}<span class="sr-only">，播放演出錄影</span></span></a>
                   {{- else }}{{ . }}{{ end }}
                 </h4>
                 {{- end }}
@@ -369,7 +374,7 @@
   <section class="concert-support" id="support" aria-labelledby="support-title">
     <div class="concert-wrap concert-support__inner">
       <h2 id="support-title">支持竹韻的下一場演出</h2>
-      <p>如果你喜歡這場演出，歡迎支持陽明交大竹韻口琴社。你的捐款能幫我們添購社課與演出所需的口琴和設備，讓更多同學有琴可練、有機會上台。</p>
+      <p>喜歡這場演出嗎？歡迎支持<span class="nowrap">陽明交大竹韻口琴社。</span>捐款能幫我們添購社課與演出用的口琴和設備，<span class="nowrap">讓更多同學</span>有琴可練、有機會上台。</p>
       <div class="concert-support__actions">
         <a class="concert-button" href="{{ "/donate/" | relURL }}">捐款支持竹韻</a>
         <a class="concert-support__accounts" href="{{ "/finance/" | relURL }}">查看公開帳務</a>

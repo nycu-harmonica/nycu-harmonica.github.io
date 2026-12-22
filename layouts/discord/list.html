@@ -20,12 +20,13 @@
         <h1 data-seo-heading><span data-discord-name>陽明交大竹韻口琴社</span> Discord</h1>
       </div>
 
-      <div class="discord-counts" aria-label="Discord 伺服器人數">
-        <span><i class="discord-status-online" aria-hidden="true"></i><strong data-discord-online></strong> 位上線</span>
-        <span><i class="discord-status-member" aria-hidden="true"></i><strong data-discord-members></strong> 位成員</span>
+      <div class="discord-presence">
+        <div class="discord-counts" aria-label="Discord 伺服器人數">
+          <span><i class="discord-status-online" aria-hidden="true"></i><strong data-discord-online></strong> 位上線</span>
+          <span><i class="discord-status-member" aria-hidden="true"></i><strong data-discord-members></strong> 位成員</span>
+        </div>
+        <p class="discord-live-status" role="status" aria-live="polite" data-discord-status></p>
       </div>
-
-      <p class="discord-live-status" role="status" aria-live="polite" data-discord-status></p>
 
       <ul class="discord-topics" aria-label="加入後可以做什麼">
         <li>
@@ -41,7 +42,10 @@
           和社員交流
         </li>
       </ul>
-      <p class="discord-description" data-discord-description></p>
+      <p class="discord-description">
+        <span data-discord-description>社課時間與地點</span>
+        <small data-discord-notice>請查看 Discord 公告。</small>
+      </p>
 
       <div class="discord-actions">
         <a class="btn btn-primary btn-large discord-join-button" href="{{ $inviteURL }}" data-discord-join>

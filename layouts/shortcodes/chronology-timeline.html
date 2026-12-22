@@ -19,7 +19,7 @@
 <nav class="chronology-decades" aria-label="跳到年代" data-chronology-decades>
   {{- range $decade := $decades }}
   {{- $count := 0 }}{{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}{{ $count = add $count 1 }}{{ end }}{{ end }}
-  <a href="#decade-{{ $decade }}0">{{ $decade }}0 年代<span>{{ $count }}<span class="sr-only"> 筆</span></span></a>
+  <a href="#decade-{{ $decade }}0">{{ $decade }}0<span class="chronology-decade-unit"> 年代</span><span class="chronology-decade-count">{{ $count }}<span class="sr-only"> 筆</span></span></a>
   {{- end }}
 </nav>
 <div class="chronology-timeline" aria-label="竹韻口琴社編年史時間線" data-sheet-chronology>

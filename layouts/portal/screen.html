@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $portal := site.Data.portal }}
-<div class="portal-screen-stage" data-screen-stage data-song-count="{{ len $portal.program }}">
+<div class="portal-screen-stage is-idle" data-screen-stage data-song-count="{{ len $portal.program }}">
   <div class="portal-screen-glow portal-screen-glow-one" aria-hidden="true"></div>
   <div class="portal-screen-glow portal-screen-glow-two" aria-hidden="true"></div>
   <header class="portal-screen-header">

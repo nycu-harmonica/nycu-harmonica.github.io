@@ -32,13 +32,17 @@ if (card) {
       const invite = await response.json();
       setText(name, invite.guild?.name);
       // 伺服器描述常帶官網網址；這頁本來就在官網上，只留說明文字。
-      setText(description, String(invite.guild?.description || '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s*@\s*/g, '，'));
+      const details = String(invite.guild?.description || '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s*@\s*/g, '，').trim();
+      if (details) {
+        setText(description, details);
+        setText(card.querySelector('[data-discord-notice]'), '異動以 Discord 公告為準。');
+      }
       const onlineCount = Number(invite.approximate_presence_count);
       const memberCount = Number(invite.approximate_member_count);
       if (!(memberCount > 0)) {
         // 拿到 0 或缺值時不顯示人數，避免看起來像沒有人。
         card.dataset.live = 'empty';
-        setText(status, 'Discord 未提供人數，仍可接受邀請。');
+        setText(status, '未提供人數，仍可接受邀請。');
         return;
       }
       setText(online, String(Number.isFinite(onlineCount) ? onlineCount : 0));

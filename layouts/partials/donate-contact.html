@@ -1,10 +1,9 @@
 <div class="donate-contact">
-  <div class="donate-contact__actions">
-    <span>{{ . }}</span>
-    <button type="button" class="donate-contact__copy" data-copy-email="{{ . }}" aria-label="複製信箱" hidden>
-      <span class="donate-contact__copy-icon">{{ partial "icon.html" (dict "name" "copy") }}</span>
-      <span class="donate-contact__check-icon">{{ partial "icon.html" (dict "name" "check") }}</span>
-    </button>
-  </div>
+  <a href="mailto:{{ . }}">{{ partial "icon.html" (dict "name" "email") }}<span>{{ . }}</span></a>
+  <button type="button" class="btn btn-small donate-contact__copy" data-copy-email="{{ . }}" hidden>
+    <span class="donate-contact__copy-icon">{{ partial "icon.html" (dict "name" "copy") }}</span>
+    <span class="donate-contact__check-icon">{{ partial "icon.html" (dict "name" "check") }}</span>
+    複製信箱
+  </button>
   <span class="donate-contact__status" role="status"></span>
 </div>

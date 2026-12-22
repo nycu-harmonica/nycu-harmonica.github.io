@@ -22,6 +22,13 @@
       }
     });
 
+    // 點選單外的遮罩，或點到同頁錨點，都收起選單。
+    document.addEventListener('click', function (event) {
+      if (!nav.classList.contains('open') || toggle.contains(event.target)) return;
+      if (!nav.contains(event.target)) { event.preventDefault(); setNavOpen(false, false); }
+      else if (event.target.closest('a, button')) setNavOpen(false, false);
+    });
+
     function resetNavOnDesktop(event) {
       if (event.matches) setNavOpen(false, false);
     }
@@ -33,12 +40,15 @@
   var calendar = document.getElementById('calendar');
   var homeLink = nav && nav.querySelector('a[aria-current="page"]');
   var calendarLink = nav && nav.querySelector('a[href$="/#calendar"]');
-  if (calendar && homeLink && calendarLink && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      var inView = entries[entries.length - 1].isIntersecting;
+  if (calendar && homeLink && calendarLink) {
+    var markCalendar = function () {
+      var bounds = calendar.getBoundingClientRect();
+      var inView = bounds.top <= 160 && bounds.bottom > 160;
       (inView ? homeLink : calendarLink).removeAttribute('aria-current');
       (inView ? calendarLink : homeLink).setAttribute('aria-current', inView ? 'location' : 'page');
-    }, { rootMargin: '-35% 0px -60% 0px' }).observe(calendar);
+    };
+    window.addEventListener('scroll', markCalendar, { passive: true });
+    markCalendar();
   }
 
   document.querySelectorAll('[data-copy-email]').forEach(function (button) {
@@ -130,18 +140,6 @@
       launch.classList.toggle('is-docked', entries[0].isIntersecting);
     }, { rootMargin: '0px 0px -40px 0px' }).observe(footer);
   }
-  // 手機往下讀的時候先收起來，往回捲才出現，避免蓋住標題與內文。
-  if (launch) {
-    var lastY = window.scrollY;
-    var narrow = window.matchMedia('(max-width: 639px)');
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY;
-      if (narrow.matches) launch.classList.toggle('is-tucked', y > lastY && y > 240);
-      else launch.classList.remove('is-tucked');
-      lastY = y;
-    }, { passive: true });
-  }
-
   // 限時區塊:過期(data-expires)就隱藏,不必等網站重新建置
   document.querySelectorAll('[data-expires]').forEach(function (el) {
     var expires = Date.parse(el.dataset.expires || '');

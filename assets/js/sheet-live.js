@@ -583,13 +583,17 @@
     if (nav) nav.replaceChildren.apply(nav, decades.map(function (decade) {
       var link = doc.createElement('a');
       link.setAttribute('href', '#decade-' + decade.name);
+      var suffix = doc.createElement('span');
+      suffix.className = 'chronology-decade-unit';
+      suffix.textContent = ' 年代';
       var count = doc.createElement('span');
+      count.className = 'chronology-decade-count';
       count.textContent = String(decade.rows.length);
       var unit = doc.createElement('span');
       unit.className = 'sr-only';
       unit.textContent = ' 筆';
       count.append(unit);
-      link.append(decade.name + ' 年代', count);
+      link.append(decade.name, suffix, count);
       return link;
     }));
   }
@@ -684,7 +688,7 @@
     renderAlbumPage(doc, data.gallery_albums);
     renderChronology(doc, data.chronology_events);
     setSheetStatus(doc, 'live', function () {
-      return '社團公開資料已是最新（' + formatTaipei(fetchedAt).slice(11, 16) + ' 讀取）';
+      return '已讀取最新的公開資料（' + formatTaipei(fetchedAt).slice(11, 16) + '）';
     });
   }
 

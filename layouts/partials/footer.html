@@ -6,6 +6,10 @@
         <span>國立陽明交通大學竹韻口琴社</span>
       </a>
       {{ with site.Params.contactEmail }}<p><a href="mailto:{{ . }}">{{ partial "icon.html" (dict "name" "email") }}<span>{{ . }}</span></a></p>{{ end }}
+      <div class="footer-agent" data-agent-entry hidden>
+        <button type="button" data-agent-open aria-haspopup="dialog">詢問竹韻</button>
+        <span>問入社、社課與活動，自動回答</span>
+      </div>
     </div>
     <nav class="footer-col" aria-label="網站頁面">
       <h2>網站</h2>

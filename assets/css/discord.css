@@ -59,6 +59,7 @@
 .discord-banner-note-three { top: 13%; right: 12%; font-size: 3.4rem; transform: rotate(15deg); }
 
 .discord-card-body {
+  container-type: inline-size;
   position: relative;
   padding: 3.5rem var(--inset) 2rem;
 }
@@ -82,11 +83,19 @@
   line-height: 1.3;
 }
 
+.discord-presence,
+.discord-description {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  min-height: 3.25rem;
+  line-height: 1.5rem;
+}
+.discord-presence { margin-top: 0.65rem; }
 .discord-counts {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.2rem;
-  margin-top: 0.65rem;
   color: var(--ink-soft);
 }
 
@@ -113,11 +122,13 @@
   .discord-invite[data-live="loading"] .discord-counts strong { animation: discord-shimmer 1.2s linear infinite; }
 }
 
+.discord-invite[data-live="offline"] .discord-presence,
 .discord-invite:not([data-live="true"], [data-live="loading"]) .discord-counts,
 .discord-invite [hidden] { display: none; }
 
-.discord-live-status {
-  margin: 0.3rem 0 0;
+.discord-live-status,
+.discord-description small {
+  margin: 0;
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
@@ -145,8 +156,11 @@
   stroke-linejoin: round;
 }
 
-.discord-description { margin: 0; }
-.discord-description:not(:empty) { margin-bottom: 1.25rem; }
+.discord-description { margin: 0 0 1.25rem; text-wrap: balance; }
+/* 窄版的社課時間與地點會分成兩行，載入前也保留這一行。 */
+@container (width < 20rem) {
+  .discord-description { min-height: 4.75rem; }
+}
 
 .discord-actions { display: grid; gap: 0.7rem; }
 .discord-actions .btn { min-height: 3.1rem; font-weight: 800; }

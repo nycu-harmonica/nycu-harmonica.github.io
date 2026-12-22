@@ -16,5 +16,11 @@
       <a class="btn" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
     </div>
   </aside>
+  <section class="participate-faq" aria-labelledby="participate-faq">
+    <h2 id="participate-faq">常見問題</h2>
+    <dl>
+      {{ range .Params.faq }}<div><dt>{{ .q }}</dt><dd>{{ .a }}</dd></div>{{ end }}
+    </dl>
+  </section>
 </div>
 {{ end }}

@@ -15,7 +15,8 @@ export const SIZES = {
 };
 
 const D = ['desktop'], M = ['mobile'], ALL = ['desktop', 'mobile', 'tablet'];
-const openAgent = [['click', '#website-agent-launch'], ['wait', 'deep-chat:not([hidden]):visible, #website-agent-loading:visible'], ['pause', '', 700]];
+// Wide screens have a floating button, narrow ones a menu entry; use whichever shows.
+const openAgent = [['click', '#nav-toggle:visible, #website-agent-launch:visible'], ['clickIfVisible', '#site-nav [data-agent-open]:visible'], ['wait', 'deep-chat:not([hidden]):visible, #website-agent-loading:visible'], ['pause', '', 700]];
 const askAgent = [...openAgent, ['click', '[data-agent-question]'], ['pause', '', 900]];
 const leaveMessage = [['fill', '[name=name]', '測試訪客'], ['fill', '[name=text]', '謝謝大家的演出！'], ['click', '.concert-guestbook__form button[type=submit]'], ['pause', '', 500]];
 

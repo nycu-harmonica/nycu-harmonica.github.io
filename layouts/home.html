@@ -10,7 +10,7 @@
       </div>
       <dl class="hero-facts">
         <div><dt>社課安排</dt><dd>時間與地點以 <a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準</dd></div>
-        <div><dt>參加資格</dt><dd>不限校內同學</dd></div>
+        <div><dt>參加資格</dt><dd>不限本校學生</dd></div>
       </dl>
     </div>
     <div class="hero-visual" aria-hidden="true">
@@ -57,14 +57,14 @@
       {{ if hasPrefix .url "https://chumei.observe.tw/assets/" }}{{ $previews = $previews | append $preview }}{{ end }}
     {{ end }}{{ end }}
   {{ end }}{{ end }}
+  <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
+    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
+  </p>
   <div id="observe-updates-grid" data-observe-mode="fallback">
     <ul class="thumbnail-strip observe-update-strip" id="observe-update-track" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>
       {{ range $previews }}{{ partial "observe-update-preview.html" . }}{{ end }}
     </ul>
   </div>
-  <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
-    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
-  </p>
 </section>
 
 {{ end }}

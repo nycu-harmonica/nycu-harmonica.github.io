@@ -93,7 +93,7 @@
     return current;
   }
 
-  function setSources(items) {
+  function setSources(items, retryQuestion) {
     sources.replaceChildren();
     if (!Array.isArray(items) || !items.length) {
       sources.hidden = true;
@@ -101,6 +101,17 @@
     }
     var label = document.createElement('span');
     label.textContent = '相關公開資訊';
+    if (retryQuestion) {
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'btn btn-primary btn-small';
+      again.textContent = '重試這個問題';
+      again.addEventListener('click', function () {
+        setSources([]);
+        chat.submitUserMessage({ text: retryQuestion });
+      });
+      sources.appendChild(again);
+    }
     sources.appendChild(label);
     items.forEach(function (source) {
       if (!source || !/^https:\/\//.test(source.url || '')) return;
@@ -166,7 +177,7 @@
         { label: '加入社團', url: 'https://harmonica.nycu.club/participate/' },
         { label: '社團行事曆', url: 'https://harmonica.nycu.club/#calendar' },
         { label: 'Discord', url: 'https://harmonica.nycu.club/discord/' }
-      ]);
+      ], latest.text);
       await signals.onResponse({ error: message });
     } finally {
       window.clearTimeout(timeout);
@@ -207,7 +218,9 @@
       error: { bubble: { backgroundColor: 'var(--agent-error)', color: 'var(--ink)', border: '1px solid var(--warning)', borderRadius: '10px', padding: '0.65rem 0.8rem', fontSize: '1rem', lineHeight: '1.6', textAlign: 'left' } }
     };
     // 中文字型的標點位置跟著語言走；元件內部不會繼承頁面的 lang。
-    chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }';
+    chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }' +
+      // 訊息靠近輸入框排列，相關連結就在最新回答的下方。
+      '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; } #messages > :first-child { margin-top: auto; }';
     chat.remarkable = { html: false, breaks: true, linkTarget: '_blank' };
     chat.introMessage = { text: '想知道怎麼加入、社課或最近活動嗎？我會根據網站上的公開資料回答。' };
     chat.errorMessages = { displayServiceErrorMessages: true, overrides: { default: '竹韻問答目前暫時無法使用。' } };
@@ -242,11 +255,18 @@
     return componentPromise;
   }
 
-  launch.addEventListener('click', function () {
+  // 頁首選單與頁尾也有入口；窄螢幕不放浮動鈕，避免蓋住內文。
+  document.querySelectorAll('[data-agent-entry]').forEach(function (entry) { entry.hidden = false; });
+  document.querySelectorAll('[data-agent-open]').forEach(function (button) {
+    button.addEventListener('click', openDialog);
+  });
+  launch.addEventListener('click', openDialog);
+
+  function openDialog() {
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     ensureComponent().then(function () { chat.focusInput(); }).catch(function () {});
-  });
+  }
 
   if (retry) retry.addEventListener('click', function () {
     loadingText.textContent = '正在載入問答介面…';

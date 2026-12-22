@@ -42,7 +42,7 @@
     });
   }
 
-  // 場次分頁：一次顯示一場，預設打開下一場（或演出中的那場）。網址帶 #show-xxx 時打開那一場。
+  // 場次和曲目連結都要打開對應的分頁。
   function setupTabs() {
     var tabs = Array.prototype.slice.call(document.querySelectorAll(".concert-tab"));
     if (!tabs.length) return;
@@ -74,15 +74,21 @@
       });
     });
     document.documentElement.classList.add("concert-tabs-ready");
-    var fromHash = tabs.filter(function (t) { return t.getAttribute("href") === location.hash; })[0];
+    function tabFromHash() {
+      var target = document.getElementById(location.hash.slice(1));
+      return tabs.find(function (tab) { return panelOf(tab).contains(target); });
+    }
     var upcoming = tabs.filter(function (t) {
       var show = panelOf(t).querySelector(".concert-show");
       return show && (show.classList.contains("is-next") || show.classList.contains("is-live"));
     })[0];
-    select(fromHash || upcoming || tabs[0]);
+    select(tabFromHash() || upcoming || tabs[0]);
     window.addEventListener("hashchange", function () {
-      var target = tabs.find(function (tab) { return tab.hash === location.hash; });
-      if (target) select(target);
+      var tab = tabFromHash();
+      if (tab && panelOf(tab).hasAttribute("data-inactive")) {
+        select(tab);
+        document.getElementById(location.hash.slice(1)).scrollIntoView();
+      }
     });
   }
 
@@ -319,7 +325,7 @@
   }
 
   function setupNavigation() {
-    var links = Array.from(document.querySelectorAll('.concert-nav a:not([href="#top"])'));
+    var links = Array.from(document.querySelectorAll('.concert-nav a[href^="#"]:not([href="#top"])'));
     var sections = links.map(function (link) { return document.querySelector(link.hash); });
     var active;
     function update() {

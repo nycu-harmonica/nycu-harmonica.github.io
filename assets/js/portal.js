@@ -58,7 +58,7 @@
       idleTimer = window.setTimeout(() => stage.classList.add("is-idle"), 3000);
     };
     ["pointermove", "pointerdown", "keydown"].forEach((type) => document.addEventListener(type, wake, { passive: true }));
-    wake();
+    fullscreenButton?.addEventListener("focus", wake);
     document.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
       if (event.key.toLowerCase() === "f") {

@@ -56,6 +56,9 @@ const flows = {
     const open1 = await page.locator('#site-nav').isVisible();
     await page.keyboard.press('Escape');
     const focused = await page.evaluate(() => document.activeElement.id);
+    await page.click('#nav-toggle');
+    await page.mouse.click(200, 800);
+    check(!(await page.locator('#site-nav').isVisible()) && new URL(page.url()).pathname === '/', 'menu closes on outside tap');
     check(open1 && !(await page.locator('#site-nav').isVisible()) && focused === 'nav-toggle', 'phone menu', focused);
     await close();
   },
@@ -135,7 +138,7 @@ const flows = {
   },
   async 'chat answers, reports errors and recovers when the component is blocked'() {
     const good = await open('/');
-    await good.page.click('#website-agent-launch');
+    await good.page.click('#nav-toggle').then(() => good.page.click('#site-nav [data-agent-open]'));
     await good.page.locator('deep-chat:not([hidden])').waitFor();
     await good.page.locator('[data-agent-question]').first().click();
     await good.page.locator('#website-agent-sources a').first().waitFor({ timeout: 5000 });
@@ -146,7 +149,7 @@ const flows = {
     check(!(await good.page.locator('#website-agent-dialog').isVisible()), 'chat closes with Escape');
     await good.close();
     const bad = await open('/', { agent: 'blocked' });
-    await bad.page.click('#website-agent-launch');
+    await bad.page.click('#nav-toggle').then(() => bad.page.click('#site-nav [data-agent-open]'));
     await bad.page.locator('#website-agent-retry').waitFor();
     await bad.page.unroute(/deepChat/).catch(() => {});
     await bad.page.context().unroute(/deepChat\.bundle/);
@@ -154,6 +157,19 @@ const flows = {
     await bad.page.locator('deep-chat:not([hidden])').waitFor({ timeout: 5000 }).catch(() => {});
     check(await bad.page.locator('deep-chat').isVisible(), 'chat retry after blocked load');
     await bad.close();
+  },
+  async 'failed question can be retried in place'() {
+    const { page, close } = await open('/', { agent: 'error', width: 1440, height: 900 });
+    await page.click('#website-agent-launch');
+    await page.locator('deep-chat:not([hidden])').waitFor();
+    await page.locator('[data-agent-question]').first().click();
+    const again = page.locator('#website-agent-sources button');
+    await again.waitFor({ timeout: 5000 });
+    await again.click();
+    await page.waitForTimeout(600);
+    const asked = await page.evaluate(() => document.querySelector('deep-chat').shadowRoot.querySelectorAll('.user-message-text').length);
+    check(asked === 2, 'chat retry question', String(asked));
+    await close();
   },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
