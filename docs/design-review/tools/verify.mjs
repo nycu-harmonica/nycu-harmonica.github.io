@@ -132,7 +132,7 @@ const flows = {
   async 'updates explain a failed refresh and keep the last posts'() {
     const { page, close } = await open('/', { data: 'error' });
     const status = page.locator('#observe-updates-status');
-    check((await status.boundingBox()).width > 100 && (await status.innerText()).includes('暫時連不上'), 'updates fallback notice');
+    check((await status.boundingBox()).width > 100 && (await status.innerText()).includes('暫時抓不到'), 'updates fallback notice');
     check(await page.locator('#observe-update-track > li:not([data-strip-copy])').count() > 5, 'updates fallback posts');
     await close();
   },

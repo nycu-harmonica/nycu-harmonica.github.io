@@ -53,7 +53,7 @@ def main():
                 x = 8 + c * (width + 8)
                 draw.text((x, y + 20), f'{t} ms', fill='#111111', font=font)
                 canvas.paste(shot.resize((width, height), Image.LANCZOS), (x, y + 46))
-        canvas.save(out / f'{name}.png')
+        canvas.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(out / f'{name}.png', optimize=True)
         for mode, folder in folders.items():
             stamps = metas[mode]['frames']
             # Resample the variable-rate screencast to 25 fps.

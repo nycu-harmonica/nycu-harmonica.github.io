@@ -4,7 +4,7 @@
   <a class="observe-update-media" href="{{ $.link }}" aria-label="{{ $.title }}" target="_blank" rel="noopener noreferrer">
     <img src="{{ .url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"
       {{- with .width }} width="{{ . }}"{{ end }}{{ with .height }} height="{{ . }}"{{ end }}>
-    <span class="observe-update-caption"><span class="observe-update-title">{{ $.title }}</span><span class="observe-update-date">{{ substr $.posted_at_local 0 10 }}</span></span>
+    <span class="observe-update-caption"><span class="observe-update-date">{{ substr $.posted_at_local 0 10 }}</span><span class="observe-update-title">{{ $.title }}</span></span>
   </a>
 </li>
 {{ end }}

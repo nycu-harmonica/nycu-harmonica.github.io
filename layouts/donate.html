@@ -68,7 +68,7 @@
           <p>表單內有匯款方式，匯款後可在同一份表單填寫資料供社團確認。</p>
           <a class="more-link" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟捐款表單<span aria-hidden="true">↗</span></a>
         </div>
-        {{ if $email }}<a class="more-link donate-skip" href="#donate-instruments">捐琴或洽談合作<span aria-hidden="true">↓</span></a>{{ end }}
+        {{ if $email }}<p class="donate-skip"><a class="more-link" href="#donate-instruments">捐贈口琴<span aria-hidden="true">↓</span></a><a class="more-link" href="#donate-partners">合作機會<span aria-hidden="true">↓</span></a></p>{{ end }}
         {{ with $email }}
         <div class="donate-ways">
           <div id="donate-instruments">
@@ -76,7 +76,7 @@
             <p>歡迎捐贈閒置的和弦、低音、半音階或複音口琴。來信可附琴種與照片，方便確認琴況和交接。</p>
             {{ partial "donate-contact.html" . }}
           </div>
-          <div>
+          <div id="donate-partners">
             <h3>合作機會</h3>
             <p>歡迎來信洽談演出邀約、交流活動或贊助合作。</p>
             {{ partial "donate-contact.html" . }}
@@ -89,12 +89,12 @@
           <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入捐款表單…</span></p>
           <div class="embed-failed" role="status">
             <p class="embed-failed-title">捐款表單暫時載不出來</p>
-            <p>可能是網路不穩，或這個網路連不上 Google。請重新載入，或直接開啟表單。</p>
+            <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">請重新載入，或直接開啟表單。</span></p>
             <div class="embed-failed-actions">
               <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
               <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
             </div>
-            {{ with $email }}<p>已經匯款但填不了表單？請來信 <a href="mailto:{{ . }}">{{ . }}</a>。</p>{{ end }}
+            {{ with $email }}<p><span class="phrase">還是打不開？匯款方式或已匯款的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
           </div>
         </div>
         <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>

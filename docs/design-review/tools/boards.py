@@ -48,7 +48,7 @@ def board(name, ids, shots, out):
             draw.text((x, GAP - 8), label, fill='#111111', font=font)
             canvas.paste(image, (x, GAP + LABEL))
             x += image.width + GAP
-        canvas.save(out / f'{name}-{page}.png')
+        canvas.save(out / f'{name}-{page}.jpg', quality=86, subsampling=0)  # all boards must fit one model request
     return f'{name} {len(rows)}'
 
 

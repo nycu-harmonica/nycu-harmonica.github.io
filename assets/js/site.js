@@ -96,7 +96,8 @@
     function hold() { embed.classList.add('is-waiting'); }
     function reveal() { embed.classList.remove('is-waiting'); }
     hold();
-    frame.addEventListener('load', reveal);
+    // Google 的外框載入後，內容還要再一下子才畫出來。
+    frame.addEventListener('load', function () { window.setTimeout(reveal, 900); });
 
     function watch() {
       slowTimer = window.setTimeout(function () {
@@ -127,6 +128,14 @@
       }, { rootMargin: '200px' });
       observer.observe(embed);
     } else watch();
+  });
+
+  // 編年史跳年代：直接到位，不一路捲過幾十筆紀錄。
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('[data-chronology-decades] a')) return;
+    var root = document.documentElement;
+    root.style.scrollBehavior = 'auto';
+    window.setTimeout(function () { root.style.scrollBehavior = ''; }, 200);
   });
 
   // 編年史：捲動時標示目前所在的年代。年代列會隨即時資料重畫，所以每次都重新查詢。

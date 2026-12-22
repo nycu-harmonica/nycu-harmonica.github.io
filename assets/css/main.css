@@ -241,7 +241,7 @@ p, li { text-wrap: pretty; }
   font-weight: 800;
 }
 .site-nav a.nav-cta:hover { background: #f6c773; color: #1c2a2f; }
-.site-nav a.nav-cta[aria-current], .header-donate[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.site-nav a.nav-cta[aria-current], .header-donate[aria-current] { border: 2px solid var(--amber-400); background: rgba(255, 255, 255, 0.12); color: #fff; }
 .site-nav :focus-visible { outline-color: #fff; }
 
 @media (min-width: 860px) {
@@ -432,18 +432,12 @@ p, li { text-wrap: pretty; }
 .home-about { display: grid; gap: 1.25rem 3rem; align-items: start; }
 .home-about .prose { max-width: var(--content); }
 .home-about .prose p { margin: 0.65rem 0 0.25rem; }
-.home-visit img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.home-visit > div { padding: 1.1rem 1.3rem; }
-.home-visit {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
+.home-about > img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-lg); }
+.home-visit { margin-top: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .home-visit h3 { margin: 0; color: var(--heading); font-size: 1.12rem; }
 .home-visit p { margin: 0.4rem 0 0.8rem; color: var(--ink-soft); }
 @media (min-width: 760px) {
-  .home-about { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .home-about { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
 }
 
 /* ---------- Cards ---------- */
@@ -572,7 +566,7 @@ p, li { text-wrap: pretty; }
 }
 @media (max-width: 639px) {
   /* Google 會把長活動名稱切在右緣：以較寬的版面載入再等比縮小，一列多放幾個字。 */
-  .calendar-embed { height: 496px; }
+  .calendar-embed { height: 520px; }
   .calendar-embed.is-failed { height: auto; }
   .calendar-embed iframe { width: 100%; height: 100%; zoom: 0.82; }
 }
@@ -820,8 +814,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-ways { order: 3; }
 .donate-intro p { margin-bottom: 0.25rem; }
 /* 手機的捐琴與合作排在長表單後面，先給一個直達連結。 */
-.donate-skip { order: 1; margin-top: -1rem; }
-@media (min-width: 960px) { .donate-skip { display: none; } }
+.donate-details .donate-skip { order: 1; display: flex; gap: 0 1.5rem; margin: -1rem 0 0; }
+@media (min-width: 960px) { .donate-details .donate-skip { display: none; } }
 .donate-frame {
   position: relative;
   display: block;
@@ -1052,7 +1046,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   text-decoration: none;
 }
 .chronology-decades a:hover { border-color: var(--link); }
-.chronology-decades a[aria-current] { border-color: var(--link); background: var(--brand-100); color: var(--heading); }
+.chronology-decades a[aria-current] { border-color: var(--link); background: var(--brand-100); color: var(--heading); box-shadow: inset 0 0 0 1.5px var(--link); }
 .chronology-decades a:focus-visible { outline-offset: -3px; border-radius: 999px; }
 .chronology-decade-unit { margin-left: -0.35rem; white-space: pre; }
 .chronology-decade-count { color: var(--ink-soft); font-size: 0.85rem; font-weight: 500; }
@@ -1105,7 +1099,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-date-note { color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .chronology-event-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.55rem 0; }
 .prose .chronology-event-statement, .chronology-event-statement { display: block; margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.6; }
-.chronology-source { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; color: var(--ink-soft); font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
+.chronology-source { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
 .prose a.chronology-source { text-decoration: none; }
 .chronology-source::after { content: "↗"; }
 .chronology-source:hover { color: var(--link); text-decoration: underline; }
@@ -1129,10 +1123,13 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 手機改成日期在上、敘述在下，線條靠左，不再擠出兩欄。 */
   .chronology-decades { margin-inline: -1.25rem; padding-inline: 1.25rem; }
   .chronology-timeline { --time: 0rem; --gap: 1.4rem; }
-  .chronology-item { grid-template-columns: minmax(0, 1fr); padding-left: 1.75rem; }
+  /* 日期和來源同一列、敘述在下一列，每筆省一行。 */
+  .chronology-item { grid-template-columns: auto minmax(0, 1fr); padding-left: 1.75rem; }
+  .chronology-event-body { display: contents; }
+  .chronology-event-statement { grid-column: 1 / -1; grid-row: 2; padding-bottom: 0.7rem; }
+  .chronology-source { grid-row: 1; grid-column: 2; justify-self: end; padding-top: 0.3rem; font-size: 0.88rem; }
   .chronology-event-time { padding-top: 0.55rem; text-align: left; }
   .chronology-event-time time { flex-flow: row wrap; align-items: baseline; gap: 0 0.5rem; }
-  .chronology-event-body { padding: 0 0 0.4rem; }
   .chronology-source { min-height: 40px; }
 }
 
@@ -1199,7 +1196,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 }
 .website-agent-suggestions button:hover { border-color: var(--link); }
 .website-agent-chat-stage { position: relative; flex: 1; width: 100%; min-height: 160px; overflow: hidden; background: var(--surface-2); }
-.website-agent-chat-stage deep-chat { display: block; width: 100%; height: 100%; }
+/* 元件自帶白底與外框，在它套用樣式前就先蓋掉，避免閃一下白色。 */
+.website-agent-chat-stage deep-chat { display: block; width: 100%; height: 100%; border: 0 !important; background: var(--surface-2) !important; }
 .website-agent-chat-stage deep-chat[hidden] { display: none; }
 .website-agent-loading {
   position: absolute;
@@ -1218,22 +1216,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .website-agent-help { display: grid; justify-items: center; gap: 1rem; }
 .website-agent-help ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; margin: -0.75rem 0 0; padding: 0; list-style: none; }
 .website-agent-help a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; }
-.website-agent-sources {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.7rem;
-  min-height: 38px;
-  padding: 0.45rem 0.85rem;
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
-  background: var(--surface);
-  font-size: 0.92rem;
-}
-.website-agent-sources[hidden] { display: none; }
-.website-agent-sources > span { flex: 1 0 100%; }
-.website-agent-sources a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.95rem; font-weight: 650; }
-.website-agent-sources .btn { flex: 1 0 100%; }
+.website-agent-progress { margin: 0; padding: 0 0.95rem 0.6rem; background: var(--surface-2); color: var(--ink-soft); font-size: 0.92rem; }
 .website-agent-footer {
   display: flex;
   align-items: center;
@@ -1357,11 +1340,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 
 /* ---------- 進出場 ---------- */
 /* 只做短距離的淡入，讓人看得出東西從哪裡來；減少動態效果時一律關閉（見下方）。 */
-@keyframes rise-in { from { opacity: 0; transform: translateY(0.75rem); } }
+/* 面板從一開始就不透明，只移動位置，底下的文字不會和面板疊在一起。 */
+@keyframes rise-in { from { transform: translateY(1rem); } }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-0.5rem); } }
 @keyframes fade-in { from { opacity: 0; } }
 dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
-dialog[open]::backdrop { animation: fade-in 0.22s ease-out; }
+dialog[open]::backdrop { animation: fade-in 0.15s ease-out; }
 .site-nav.open ul { animation: drop-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-failed .embed-failed { animation: fade-in 0.25s ease-out; }
 .btn:active, .strip-controls button:active, .dialog-close:active { transform: scale(0.97); }

@@ -172,7 +172,7 @@
     var date = doc.createElement('span');
     date.className = 'observe-update-date';
     date.textContent = item.postedAtLocal.slice(0, 10);
-    caption.append(title, date);
+    caption.append(date, title);
     link.append(picture, caption);
     preview.append(link);
     return preview;
@@ -203,8 +203,8 @@
   function fallbackText(status, reason) {
     var time = status.dataset && status.dataset.fallbackTime;
     var shown = time ? '先顯示 ' + time + ' 同步的動態' : '先顯示網站內建的動態';
-    if (reason === 'empty') return '竹梅活動觀測站目前沒有收錄到貼文，' + shown;
-    return '暫時連不上竹梅活動觀測站，' + shown;
+    if (reason === 'empty') return '目前沒有新貼文，' + shown;
+    return '暫時抓不到最新貼文，' + shown;
   }
 
   async function refreshObserveUpdates(options) {

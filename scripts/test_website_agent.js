@@ -7,7 +7,11 @@ function read(path) {
 }
 
 const config = read('hugo.toml');
-const base = read('layouts/baseof.html');
+const layouts = ['layouts/baseof.html', 'layouts/discord/baseof.html', 'layouts/concert/baseof.html'];
+if (!layouts.every((path) => read(path).includes('partial "website-agent-mount.html"'))) {
+  throw new Error('a page layout does not mount the website agent');
+}
+const base = read('layouts/partials/website-agent-mount.html');
 const partial = read('layouts/partials/website-agent.html');
 const client = read('assets/js/website-agent.js');
 

@@ -6,13 +6,14 @@
   var chat = document.getElementById('website-agent-chat');
   var loading = document.getElementById('website-agent-loading');
   var suggestions = document.getElementById('website-agent-suggestions');
-  var sources = document.getElementById('website-agent-sources');
+  var progress = document.getElementById('website-agent-progress');
+  var sources = null;
   var clear = document.getElementById('website-agent-clear');
   var loadingText = document.querySelector('[data-agent-loading-text]');
   var help = document.getElementById('website-agent-help');
   var footerBar = document.getElementById('website-agent-footer');
   var retry = document.getElementById('website-agent-retry');
-  if (!configElement || !dialog || !chat || !loading || !sources) return;
+  if (!configElement || !dialog || !chat || !loading) return;
 
   var config;
   try {
@@ -91,18 +92,20 @@
     return current;
   }
 
+  // 相關連結接在最新回答下方，和對話一起捲動。連結文字一律用 textContent，不解析 HTML。
   function setSources(items, retryQuestion) {
-    sources.replaceChildren();
-    if (!Array.isArray(items) || !items.length) {
-      sources.hidden = true;
-      return;
-    }
-    var label = document.createElement('span');
-    label.textContent = '相關公開資訊';
+    if (sources) sources.remove();
+    sources = null;
+    var links = (Array.isArray(items) ? items : []).filter(function (source) {
+      return source && /^https:\/\//.test(source.url || '');
+    });
+    var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
+    if (!links.length || !thread) return;
+    sources = document.createElement('div');
+    sources.id = 'website-agent-sources';
     if (retryQuestion) {
       var again = document.createElement('button');
       again.type = 'button';
-      again.className = 'btn btn-primary btn-small';
       again.textContent = '重試這個問題';
       again.addEventListener('click', function () {
         setSources([]);
@@ -110,9 +113,7 @@
       });
       sources.appendChild(again);
     }
-    sources.appendChild(label);
-    items.forEach(function (source) {
-      if (!source || !/^https:\/\//.test(source.url || '')) return;
+    links.forEach(function (source) {
       var link = document.createElement('a');
       link.href = source.url;
       link.textContent = source.label || '查看來源';
@@ -120,7 +121,12 @@
       link.rel = 'noopener noreferrer';
       sources.appendChild(link);
     });
-    sources.hidden = sources.childElementCount < 2;
+    thread.appendChild(sources);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function setWaiting(waiting) {
+    if (progress) progress.hidden = !waiting;
   }
 
   function normaliseMessages(body) {
@@ -142,6 +148,8 @@
       await signals.onResponse({ error: '請輸入 1 到 500 個字的問題。' });
       return;
     }
+    setSources([]);
+    setWaiting(true);
     var controller = new AbortController();
     signals.stopClicked.listener = function () { controller.abort(); };
     var timeout = window.setTimeout(function () { controller.abort(); }, 60000);
@@ -156,6 +164,8 @@
         signal: controller.signal
       });
     }
+    var showSources = [];
+    var retryText = '';
     try {
       var response = await send(await takeProof());
       var payload = await response.json().catch(function () { return {}; });
@@ -165,24 +175,28 @@
         payload = await response.json().catch(function () { return {}; });
       }
       if (!response.ok) {
-        throw new Error(payload.message || '問答暫時無法使用。可以稍後再試，或先看下方的公開資訊。');
+        throw new Error(payload.message || '問答暫時無法使用。可以稍後再試，或先看下方的頁面。');
       }
-      setSources(payload.sources);
       await signals.onResponse({ text: payload.answer || '目前沒有經確認的公開資訊。' });
+      showSources = payload.sources;
     } catch (error) {
       var message = error && error.name === 'AbortError'
         ? '查詢時間較久，請稍後再試，或直接查看社團行事曆。'
         : (error.message || '竹韻問答目前暫時無法使用。');
-      setSources([
+      showSources = [
         { label: '加入社團', url: 'https://harmonica.nycu.club/participate/' },
         { label: '社團行事曆', url: 'https://harmonica.nycu.club/#calendar' },
         { label: 'Discord', url: 'https://harmonica.nycu.club/discord/' }
-      ], latest.text);
+      ];
+      retryText = latest.text;
       await signals.onResponse({ error: message });
     } finally {
+      setWaiting(false);
       window.clearTimeout(timeout);
       prepareProof();
     }
+    // 等回答畫出來再接上連結，順序才會在回答之後。
+    window.setTimeout(function () { setSources(showSources, retryText); }, 0);
   }
 
   function configureChat() {
@@ -220,7 +234,11 @@
     // 中文字型的標點位置跟著語言走；元件內部不會繼承頁面的 lang。
     chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }' +
       // 訊息靠近輸入框排列，相關連結就在最新回答的下方。
-      '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; } #messages > :first-child { margin-top: auto; }';
+      '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; } #messages > :first-child { margin-top: auto; }' +
+      '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
+      '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
+      '#website-agent-sources button { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +
+      '#website-agent-sources :is(a, button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }';
     chat.remarkable = { html: false, breaks: true, linkTarget: '_blank' };
     chat.errorMessages = { displayServiceErrorMessages: true, overrides: { default: '竹韻問答目前暫時無法使用。' } };
     chat.images = false;

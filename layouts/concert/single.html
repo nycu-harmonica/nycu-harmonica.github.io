@@ -44,13 +44,14 @@
   <div class="concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
+    <p class="concert-lead"><strong>{{ time.Format "2006" (index $concert.events 0).date }} 演出回顧</strong>｜選場次看錄影與曲目</p>
     <nav class="concert-hero__cta" aria-label="演出回顧">
       {{- range $concert.events }}
       <a href="#show-{{ .id }}">
         <time datetime="{{ .date }}">{{ time.Format "1.02" .date }}</time>
         <span>{{ .title }}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
-        <span class="sr-only">場次與曲目</span>
+        <span class="concert-play-mark" aria-hidden="true"></span>
+        <span class="sr-only">看錄影與曲目</span>
       </a>
       {{- end }}
     </nav>
@@ -66,7 +67,7 @@
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
     <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""><b>竹韻<span>首頁</span></b></a>
     <a href="#shows"><span>場次與</span>曲目</a>
-    <a href="#album"><span>共享</span>相簿</a>
+    <a href="#album" aria-label="學期回顧"><span>學期</span>回顧</a>
     {{ with $concert.credits }}<a href="#credits"><span>製作</span>名單</a>{{ end }}
     <a href="#support">支持<span>竹韻</span></a>
     {{ with $concert.guestbook }}<a href="#guestbook">留言<span>板</span></a>{{ end }}
@@ -78,7 +79,7 @@
       <div class="concert-tabs" role="navigation" aria-label="選擇場次">
         {{- range $i, $e := $concert.events }}
         {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
-        <a class="concert-tab" id="tab-{{ .id }}" href="#show-{{ .id }}" aria-controls="panel-{{ .id }}"><b>{{ $start.Format "1.02" }}</b><span>{{ .title }}</span>{{ with .cancellation }}<span class="concert-tab__cancellation">{{ . }}</span>{{ end }}</a>
+        <a class="concert-tab" id="tab-{{ .id }}" href="#show-{{ .id }}" aria-controls="panel-{{ .id }}"><b>{{ $start.Format "1.02" }}<span class="concert-tab__weekday">（{{ .weekday }}）</span></b><span>{{ .title }}</span>{{ with .cancellation }}<span class="concert-tab__cancellation">{{ . }}</span>{{ end }}</a>
         {{- end }}
       </div>
       {{- range $i, $e := $concert.events }}
@@ -111,7 +112,7 @@
               {{- with .doors }}
               <div>
                 <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V20M4 20h16M14.5 12h.01"/></svg><span class="sr-only">入場</span></dt>
-                <dd>{{ . }} 開放入場</dd>
+                <dd>{{ . }} 入場</dd>
               </div>
               {{- end }}
               <div>
@@ -123,7 +124,7 @@
           {{- with .recording }}
           <a class="concert-recording" href="https://www.youtube.com/watch?v={{ .video }}" target="_blank" rel="noopener" data-video="{{ .video }}" data-video-title="完整音樂會｜{{ $e.title }}">
             <span class="concert-recording__thumbnail">
-              <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" loading="lazy" decoding="async">
+              <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" fetchpriority="low" decoding="async">
               <span class="concert-play-mark" aria-hidden="true"></span>
             </span>
             <strong>觀看整場錄影</strong>
@@ -137,12 +138,16 @@
           {{- range $album := . }}
           <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
             {{- with $album.cover }}
-            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" decoding="async">
+            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" fetchpriority="low" decoding="async">
             {{- end }}
             <span class="concert-album__caption">
+              {{- with $album.label }}
+              <strong>{{ . }}</strong>
+              <small>攝影相簿</small>
+              {{- else }}
               <strong>演出相簿</strong>
+              {{- end }}
               <span class="concert-album__arrow" aria-hidden="true">↗</span>
-              {{- with $album.label }}<small>攝影：{{ . }}</small>{{ end }}
             </span>
           </a>
           {{- end }}
@@ -189,7 +194,7 @@
               <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $s.title }}，{{ $s.cover.credit }}">
               {{- end }}
                 {{- with $s.cover }}
-                <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" decoding="async">
+                <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" {{ if le $number 3 }}fetchpriority="low"{{ else }}loading="lazy"{{ end }} decoding="async">
                 {{- else }}
                 <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 23V9l15-4v15M10 13l15-4"/><ellipse cx="7" cy="23" rx="3" ry="2.5"/><ellipse cx="22" cy="20" rx="3" ry="2.5"/></svg>
                 {{- end }}
@@ -199,6 +204,7 @@
                 {{- with $s.title }}
                 {{/* 調名、編號、稱謂與樂章之間保留不換行空格。 */}}
                 {{- $title := replaceRE `\b([A-G]) (Major|Minor)\b` "$1\u00a0$2" . }}
+                {{- $title = replaceRE `\bin ([A-G])\b` "in\u00a0$1" $title }}
                 {{- $title = replaceRE `\b(No\.|[A-Z]\.|Mr\.|[IVX]+,) ` "$1\u00a0" $title }}
                 <h4>
                   {{- with $s.youtube }}

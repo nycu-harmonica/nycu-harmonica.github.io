@@ -377,7 +377,7 @@
 
   // 捲動到區塊時淡入。
   function revealOnScroll() {
-    var targets = document.querySelectorAll(".concert-heading, .concert-tabs, .concert-panel");
+    var targets = document.querySelectorAll(".concert-heading");
     var query = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     if ((query && query.matches) || !("IntersectionObserver" in window)) return;
     document.documentElement.classList.add("concert-motion");
