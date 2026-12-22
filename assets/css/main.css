@@ -21,7 +21,7 @@
   --surface-sunk: #e6f0f3;
   --ink: #132f38;
   --ink-soft: #4b646d;
-  --ink-faint: #6b8189;
+  --ink-faint: #64797f;
   --line: #d2e2e7;
   --line-strong: #a9c7d0;
   --heading: var(--brand-900);
@@ -863,7 +863,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: auto; overflow-wrap: anywhere; }
 .donate-contact a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-weight: 650; }
 .donate-contact a span { text-decoration: underline; }
-.donate-contact__copy { min-width: 7.6rem; }
+.donate-contact__copy { min-width: 9rem; }
+.donate-contact__copy.is-copied { border-color: var(--success); color: var(--success); background: var(--surface-2); }
 .donate-contact__copy > span:not(.donate-contact__label) { display: contents; }
 .donate-contact__copy:not(.is-copied) .donate-contact__check-icon,
 .donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
@@ -1125,7 +1126,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-item { grid-template-columns: auto minmax(0, 1fr); padding-left: 1.75rem; }
   .chronology-event-body { display: contents; }
   .chronology-event-statement { grid-column: 1 / -1; grid-row: 2; padding-bottom: 0.7rem; }
-  .chronology-source { grid-row: 1; grid-column: 2; justify-self: end; padding-top: 0.3rem; font-size: 0.88rem; }
+  .chronology-source { display: block; text-align: right; grid-row: 1; grid-column: 2; justify-self: end; padding-top: 0.3rem; font-size: 0.88rem; }
   .chronology-event-time { padding-top: 0.55rem; text-align: left; }
   .chronology-event-time time { flex-flow: row wrap; align-items: baseline; gap: 0 0.5rem; }
   .chronology-source { min-height: 40px; }
@@ -1214,7 +1215,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .website-agent-help { display: grid; justify-items: center; gap: 1rem; }
 .website-agent-help ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; margin: -0.75rem 0 0; padding: 0; list-style: none; }
 .website-agent-help a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; }
-.website-agent-progress { margin: 0; padding: 0 0.95rem 0.6rem; background: var(--surface-2); color: var(--ink-soft); font-size: 0.92rem; }
 .website-agent-footer {
   display: flex;
   align-items: center;

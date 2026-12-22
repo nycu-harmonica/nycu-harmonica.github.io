@@ -58,7 +58,9 @@
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => stage.classList.add("is-idle"), 3000);
     };
-    ["pointermove", "pointerdown", "keydown"].forEach((type) => document.addEventListener(type, wake, { passive: true }));
+    ["pointermove", "pointerdown"].forEach((type) => document.addEventListener(type, wake, { passive: true }));
+    // 換曲按鍵不叫出操作提示，觀眾只看到曲目更新。
+    document.addEventListener("keydown", (event) => { if (!/^([0-9]|ArrowLeft|ArrowRight)$/.test(event.key)) wake(); });
     fullscreenButton?.addEventListener("focus", wake);
     document.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;

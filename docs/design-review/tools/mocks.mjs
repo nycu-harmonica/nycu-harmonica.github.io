@@ -65,7 +65,7 @@ export async function installRoutes(context, base, state) {
   // The chronology tab is read through the CSV export instead of gviz.
   await context.route(/docs\.google\.com\/spreadsheets\/d\/[^/]+\/export\?/, live((route) => {
     const tab = tabByGid[new URL(route.request().url()).searchParams.get('gid')];
-    const csv = readFileSync(join(HERE, '../../../static/data', `${tab}.csv`), 'utf8');
+    const csv = readFileSync(join(dir, `gviz/${tab}.csv`), 'utf8');
     return route.fulfill({ status: 200, headers: CORS, contentType: 'text/csv; charset=utf-8', body: mode === 'empty' ? csv.split(/\r?\n/)[0] : csv });
   }));
   await context.route('https://chumei.observe.tw/api/org/465.json', live((route) => route.fulfill(json(mode === 'empty' ? { ...observe, items: [] } : observe)), failJson));

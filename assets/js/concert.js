@@ -311,7 +311,7 @@
       more.disabled = true;
       more.hidden = true;
       note.classList.remove("is-error");
-      note.textContent = "正在載入留言……";
+      note.textContent = "正在載入留言…";
       fetch(host + "/api/v2/get-guestbook-messages/" + id + "?page=" + page + "&limit=20", { signal: controller.signal })
         .then(function (response) {
           if (!response.ok) throw new Error("HTTP " + response.status);
@@ -360,7 +360,7 @@
       if (button.disabled) return;
       button.disabled = true;
       status.classList.remove("is-error");
-      status.textContent = "正在送出……";
+      status.textContent = "正在送出…";
       var posted = new FormData(form);
       fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: posted })
         .then(function (response) {

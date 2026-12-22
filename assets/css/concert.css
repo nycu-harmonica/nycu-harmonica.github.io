@@ -578,7 +578,6 @@
   border-radius: 14px;
   color: var(--ink);
   text-align: center;
-  transition: background-color 0.14s ease-out;
 }
 .concert-tab:hover { background: rgba(255, 250, 241, 0.5); text-decoration: none; }
 .concert-tab b { font-family: var(--serif); font-size: 22px; line-height: 1.15; font-variant-numeric: lining-nums; }
@@ -803,6 +802,13 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 /* 窄欄讓低音、和弦並排在半音階名單下方。 */
 @media (max-width: 639px), (min-width: 940px) {
   .concert-program__parts > div:first-child:nth-last-child(3) { flex-basis: 100%; }
+}
+@media (max-width: 639px) {
+  /* 手機用一般文字排版，名單超過封面高度後就用滿整欄。 */
+  .concert-program__parts, .concert-program__parts > div { display: block; }
+  .concert-program__parts :is(dt, dd) { display: inline; text-wrap: wrap; }
+  .concert-program__parts dt { margin-right: 6px; }
+  .concert-program li:not(.is-finale) .concert-program__parts > div:not(:first-child) { display: inline-block; margin-right: 18px; }
 }
 .concert-program .is-finale .concert-program__parts, .concert-program .is-finale .concert-program__parts > div { display: block; }
 /* 壓軸是全員名單：用一般文字排版，超過封面高度後就用滿整欄。 */

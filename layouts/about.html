@@ -49,7 +49,7 @@
       <h2 id="about-contact">聯絡與邀演</h2>
       {{ with site.Params.contactEmail }}
       <p>演出邀約、跨校交流或採訪，請來信附上活動日期、地點與內容。</p>
-      <a class="about-mail" href="mailto:{{ . }}">{{ partial "icon.html" (dict "name" "email") }}<span>{{ . }}</span></a>
+      {{ partial "donate-contact.html" . }}
       {{ end }}
     </section>
     <section id="support" aria-labelledby="about-support">

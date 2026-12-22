@@ -15,7 +15,7 @@
 // Run deidentify.py data DATA_DIR afterwards.
 // Nothing is written to any production source; every request here is a GET.
 import { chromium } from 'playwright';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const [repo, out] = process.argv.slice(2);
@@ -44,6 +44,7 @@ function parseCsv(text) {
 }
 
 for (const tab of ['chronology_events', 'gallery_albums', 'links']) {
+  copyFileSync(join(repo, 'static/data', `${tab}.csv`), join(out, 'gviz', `${tab}.csv`));
   const [header, ...rows] = parseCsv(readFileSync(join(repo, 'static/data', `${tab}.csv`), 'utf8').replace(/^﻿/, ''));
   const table = {
     cols: header.map((label, index) => ({ id: String.fromCharCode(65 + index), label, type: 'string' })),

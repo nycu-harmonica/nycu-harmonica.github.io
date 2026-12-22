@@ -24,6 +24,8 @@ from PIL import Image
 REPO = Path(__file__).resolve().parents[3]
 MODEL = Path('/tmp/bmhc-review/yunet.onnx')
 EXTRA = {'毛哥EM': '攝影社員 A', '陳Q老師': '指導老師 A', '小E老師': '小 A 老師', '雙木林': '校友 A'}
+# A person named in the public chronology; read from the data so the name is not repeated here.
+CHRONOLOGY = re.compile(r'社課由(\w{3})指導')
 SUFFIX = re.compile(r'(老師|教授)$')
 PHOTO_DIRS = ('images/1151/collage', 'images/portal-history')
 
@@ -56,7 +58,8 @@ def mapping():
         fakes = [''.join(chars) for chars in zip(*pools)]
         if len(set(fakes)) == len(names) and not set(fakes) & set(names):
             break
-    return {**EXTRA, **dict(zip(names, fakes))}
+    coaches = CHRONOLOGY.findall((REPO / 'static/data/chronology_events.csv').read_text(encoding='utf-8'))
+    return {**EXTRA, **dict(zip(names, fakes)), **{name: '指導老師 B' for name in coaches}}
 
 
 def rename(path, names):
@@ -102,7 +105,7 @@ def main():
         texts = [*root.glob('data/**/*.yaml'), *root.glob('data/**/*.json'), *root.glob('static/data/*.csv'), *root.glob('content/**/*.md')]
         photos = [p for d in PHOTO_DIRS for p in (root / 'static' / d).glob('*.*')]
     else:
-        texts = [*root.glob('*.json'), *root.glob('*.har'), *root.glob('gviz/*.json')]
+        texts = [*root.glob('*.json'), *root.glob('*.har'), *root.glob('gviz/*')]
         photos = [p for d in ('assets', 'remote') for p in (root / d).rglob('*') if p.is_file()]
     for path in texts:
         rename(path, names)

@@ -69,7 +69,7 @@
       try {
         await navigator.clipboard.writeText(button.dataset.copyEmail);
         button.classList.add('is-copied');
-        button.querySelector('[data-copy-label]').textContent = '已複製';
+        button.querySelector('[data-copy-label]').textContent = '已複製信箱';
         status.classList.add('sr-only');
         status.textContent = '已複製信箱';
         window.setTimeout(function () {

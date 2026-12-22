@@ -3,6 +3,9 @@ title: 加入社團
 heading: 加入竹韻口琴社
 description: 陽明交大竹韻口琴社入社方式、社課時間與社費。
 lede: 零基礎也歡迎。可以先旁聽一堂社課，也可以直接填表加入。
+action:
+  label: 直接填寫入社表單
+  url: /join/
 layout: participate
 fees:
   - label: 一學期

@@ -5,5 +5,6 @@
     {{- /* 社名不在中間斷行。 */}}
     <h1 data-seo-heading>{{ replace (.Params.heading | default .Title | htmlEscape) "竹韻口琴社" "<span class=\"nowrap\">竹韻口琴社</span>" | safeHTML }}</h1>
     {{ with .Params.lede | default .Description }}<p class="page-lede">{{ . }}</p>{{ end }}
+    {{ with .Params.action }}<div class="page-actions"><a class="btn btn-primary" href="{{ .url | relURL }}">{{ .label }}</a></div>{{ end }}
   </div>
 </header>

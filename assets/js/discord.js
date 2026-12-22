@@ -17,7 +17,7 @@ if (card) {
 
   const loadDiscord = async () => {
     card.dataset.live = 'loading';
-    setText(status, '正在取得 Discord 人數……');
+    setText(status, '正在取得 Discord 人數…');
     let timeout;
     try {
       const controller = new AbortController();
