@@ -1,13 +1,18 @@
 {{ $home := .IsHome }}
 {{ with site.Data.donate_videos }}
 <section class="recent-videos{{ if $home }} section container{{ end }}"{{ if $home }} id="recent-videos"{{ end }} aria-labelledby="donate-videos-title">
-  <h2 id="donate-videos-title">近期影片</h2>
+  <div class="section-head">
+    <h2 id="donate-videos-title">近期影片</h2>
+    <div class="section-tools">{{ partial "strip-controls.html" (dict "track" "donate-video-track" "label" "近期影片捲動控制") }}</div>
+  </div>
   <ul class="thumbnail-strip" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-thumbnail-strip data-video-track>
     {{ range . }}
     <li class="donate-video-media">
       <button class="donate-video-preview" type="button" data-video-id="{{ .youtube }}" data-video-title="{{ .title }}" aria-label="播放〈{{ .title }}〉">
         <img src="https://i.ytimg.com/vi/{{ .youtube }}/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" draggable="false">
+        <span class="donate-video-play" aria-hidden="true">{{ partial "icon.html" (dict "name" "play") }}</span>
       </button>
+      <p class="donate-video-title" aria-hidden="true">{{ .title }}</p>
     </li>
     {{ end }}
   </ul>

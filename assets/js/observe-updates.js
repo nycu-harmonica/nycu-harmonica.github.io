@@ -164,7 +164,16 @@
       picture.setAttribute('width', String(item.image.width));
       picture.setAttribute('height', String(item.image.height));
     }
-    link.append(picture);
+    var caption = doc.createElement('span');
+    caption.className = 'observe-update-caption';
+    var title = doc.createElement('span');
+    title.className = 'observe-update-title';
+    title.textContent = item.title;
+    var date = doc.createElement('span');
+    date.className = 'observe-update-date';
+    date.textContent = item.postedAtLocal.slice(0, 10);
+    caption.append(title, date);
+    link.append(picture, caption);
     preview.append(link);
     return preview;
   }

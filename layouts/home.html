@@ -25,7 +25,7 @@
   <div>
     <h2 id="home-about">認識竹韻</h2>
     <div class="prose">{{ .Content }}</div>
-    <a class="more-link" href="{{ "/about/" | relURL }}">社團介紹<span aria-hidden="true"> →</span></a>
+    <a class="more-link" href="{{ "/about/" | relURL }}">社團介紹<span aria-hidden="true">→</span></a>
   </div>
   <div class="home-visit">
     <h3>第一次來社課？</h3>
@@ -35,9 +35,6 @@
 </section>
 
 <section class="section container" id="calendar" aria-labelledby="home-activities">
-  <div class="section-head">
-    <h2 id="home-activities">社團行事曆</h2>
-  </div>
   {{ partial "calendar-embed.html" . }}
 </section>
 
@@ -45,10 +42,11 @@
 
 <section class="section container" id="updates" aria-labelledby="updates-title">
   <div class="section-head">
-    <div>
-      <h2 id="updates-title">近期動態</h2>
+    <h2 id="updates-title">近期動態</h2>
+    <div class="section-tools">
+      <a class="more-link" href="https://chumei.observe.tw/org/465/" target="_blank" rel="noopener noreferrer">看全部動態<span aria-hidden="true">↗</span></a>
+      {{ partial "strip-controls.html" (dict "track" "observe-update-track" "label" "近期動態捲動控制") }}
     </div>
-    <a class="more-link" href="https://chumei.observe.tw/org/465/" target="_blank" rel="noopener noreferrer">看全部動態<span aria-hidden="true"> ↗</span></a>
   </div>
   {{ $observe := site.Data.generated.observe_updates }}
   {{ $fallbackTime := "" }}{{ with $observe }}{{ $fallbackTime = time.Format "2006/01/02" (time.In "Asia/Taipei" (time.AsTime .source_generated_at)) }}{{ end }}
@@ -60,11 +58,11 @@
     {{ end }}{{ end }}
   {{ end }}{{ end }}
   <div id="observe-updates-grid" data-observe-mode="fallback">
-    <ul class="thumbnail-strip observe-update-strip" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>
+    <ul class="thumbnail-strip observe-update-strip" id="observe-update-track" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>
       {{ range $previews }}{{ partial "observe-update-preview.html" . }}{{ end }}
     </ul>
   </div>
-  <p class="sr-only" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
+  <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
     <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
   </p>
 </section>

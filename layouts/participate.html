@@ -1,12 +1,20 @@
 {{ define "main" }}
 {{ partial "page-head.html" . }}
-<div class="container section">
-  <article class="prose page-body">
+<div class="container section participate">
+  <section class="participate-steps" aria-labelledby="participate-steps">
+    <h2 id="participate-steps">入社三步驟</h2>
     {{ .Content }}
-  </article>
-  <div class="page-actions">
-    <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單</a>
-    <a class="btn" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
-  </div>
+  </section>
+  <aside class="participate-card" aria-labelledby="participate-fees">
+    <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" decoding="async">
+    <div class="participate-card-body">
+      <h2 id="participate-fees">社費</h2>
+      <dl class="participate-fees">
+        {{ range .Params.fees }}<div><dt>{{ .label }}</dt><dd>{{ .amount }}</dd></div>{{ end }}
+      </dl>
+      <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單</a>
+      <a class="btn" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
+    </div>
+  </aside>
 </div>
 {{ end }}

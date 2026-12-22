@@ -1,4 +1,4 @@
-// 竹夢初聲活動頁：標示下一場／已結束、場次分頁、複製 hashtag，並讓區塊在捲動時淡入。
+// 竹夢初聲活動頁：標示下一場／已結束、場次分頁、播放錄影、留言板，並讓區塊在捲動時淡入。
 // 沒有 JavaScript 時頁面內容完整可讀，這裡只做加強。
 (function () {
   "use strict";
@@ -55,7 +55,10 @@
         if (on) panelOf(t).removeAttribute("data-inactive");
         else panelOf(t).setAttribute("data-inactive", "");
       });
-      if (focus) tab.focus();
+      if (focus) {
+        tab.focus();
+        history.replaceState(null, "", tab.getAttribute("href"));
+      }
     }
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function (event) {
@@ -77,6 +80,10 @@
       return show && (show.classList.contains("is-next") || show.classList.contains("is-live"));
     })[0];
     select(fromHash || upcoming || tabs[0]);
+    window.addEventListener("hashchange", function () {
+      var target = tabs.find(function (tab) { return tab.hash === location.hash; });
+      if (target) select(target);
+    });
   }
 
   function setupCoverDialog() {
@@ -112,6 +119,7 @@
     var heading = dialog.querySelector("h2");
     var cover = dialog.querySelector(".concert-video-dialog__cover");
     var by = dialog.querySelector(".concert-video-dialog__by");
+    var external = dialog.querySelector(".concert-video-dialog__external");
     var player = dialog.querySelector(".concert-video-dialog__player");
     var steps = Array.prototype.slice.call(dialog.querySelectorAll(".concert-video-dialog__step"));
     var validId = /^[A-Za-z0-9_-]{11}$/;
@@ -122,6 +130,7 @@
     function play(i) {
       index = i;
       var link = queue[i];
+      external.href = link.href;
       heading.textContent = link.getAttribute("data-video-title");
       var song = link.closest("li");
       var art = song && song.querySelector(".concert-program__cover img");
@@ -151,8 +160,8 @@
         ? Array.prototype.slice.call(panel.querySelectorAll(".concert-program__listen[data-video]"))
         : [link];
       opener = from;
-      dialog.showModal();
       play(Math.max(0, queue.indexOf(link)));
+      dialog.showModal();
     }
 
     function bind(trigger, link) {
@@ -176,7 +185,7 @@
     steps.forEach(function (button) {
       button.addEventListener("click", function () {
         play(index + Number(button.getAttribute("data-step")));
-        opener = queue[index];
+        if (button.disabled) steps.find(function (step) { return !step.disabled; }).focus();
       });
     });
     dialog.addEventListener("close", function () {
@@ -206,7 +215,7 @@
     var list = root.querySelector(".concert-guestbook__list");
     var more = root.querySelector(".concert-guestbook__more");
     var page = 1;
-    var loading = false;
+    var request;
     var dateFormat = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 
     function item(message, reply) {
@@ -232,34 +241,48 @@
     }
 
     function load(reset) {
-      if (loading) return;
-      loading = true;
+      // 留言送出後直接重新載入，避免較早的讀取結果蓋掉新留言。
+      if (request) request.abort();
+      var controller = new AbortController();
+      request = controller;
+      var timeout = setTimeout(function () { controller.abort(); }, 10000);
       if (reset) page = 1;
+      box.hidden = false;
       more.disabled = true;
-      fetch(host + "/api/v2/get-guestbook-messages/" + id + "?page=" + page + "&limit=20")
+      more.hidden = true;
+      note.classList.remove("is-error");
+      note.textContent = "正在載入留言……";
+      fetch(host + "/api/v2/get-guestbook-messages/" + id + "?page=" + page + "&limit=20", { signal: controller.signal })
         .then(function (response) {
           if (!response.ok) throw new Error("HTTP " + response.status);
           return response.json();
         })
         .then(function (data) {
-          var messages = (data && data.messages) || [];
+          if (controller !== request) return;
+          var messages = data.messages;
+          if (!Array.isArray(messages)) throw new Error("Invalid messages");
           if (reset) list.textContent = "";
           messages.forEach(function (message) {
             if (message.ParentMessageID != null) return;
             list.appendChild(item(message, false));
             (message.Replies || []).forEach(function (r) { list.appendChild(item(r, true)); });
           });
-          box.hidden = false;
-          note.textContent = list.children.length ? "" : "還沒有人留言，來當第一個吧。";
-          more.hidden = !(data && data.pagination && data.pagination.hasNext);
+          note.textContent = list.children.length ? "" : "還沒有人留言。想對演出者說些什麼呢？";
+          more.textContent = "看更多留言";
+          more.hidden = !(data.pagination && data.pagination.hasNext);
           page += 1;
         })
         .catch(function () {
-          box.hidden = false;
-          note.textContent = "留言暫時載入不了，請稍後再重新整理。";
+          if (controller !== request) return;
+          note.classList.add("is-error");
+          note.textContent = "暫時無法載入留言。";
+          more.textContent = "重新載入留言";
+          more.hidden = false;
         })
         .then(function () {
-          loading = false;
+          clearTimeout(timeout);
+          if (controller !== request) return;
+          request = null;
           more.disabled = false;
         });
     }
@@ -269,29 +292,52 @@
       if (button.disabled) return;
       button.disabled = true;
       status.classList.remove("is-error");
-      status.textContent = "送出中…";
-      fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(form) })
+      status.textContent = "正在送出……";
+      var posted = new FormData(form);
+      fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: posted })
         .then(function (response) {
           if (!response.ok) throw new Error("HTTP " + response.status);
           return response.json();
         })
         .then(function (result) {
           if (!result || result.success !== true) throw new Error("rejected");
-          form.reset();
-          status.textContent = "謝謝你的留言！";
+          if (form.elements.name.value === posted.get("name") && form.elements.text.value === posted.get("text")) form.reset();
+          status.textContent = "✓ 留言已送出，謝謝你！";
           load(true);
         })
         .catch(function () {
           status.classList.add("is-error");
-          status.textContent = "留言沒有送出，請稍後再試一次。";
+          status.textContent = "⚠ 留言未送出，請再試一次。";
         })
         .then(function () { button.disabled = false; });
     });
-    more.addEventListener("click", function () { load(false); });
+    form.addEventListener("input", function () {
+      if (!button.disabled) status.textContent = "";
+    });
+    more.addEventListener("click", function () { load(page === 1); });
     load(true);
   }
 
-  // 「我們現場見」的 hashtag：點一下複製。
+  function setupNavigation() {
+    var links = Array.from(document.querySelectorAll('.concert-nav a:not([href="#top"])'));
+    var sections = links.map(function (link) { return document.querySelector(link.hash); });
+    var active;
+    function update() {
+      var index = 0;
+      sections.forEach(function (section, i) {
+        if (section.getBoundingClientRect().top <= 80) index = i;
+      });
+      if (active === links[index]) return;
+      if (active) active.removeAttribute("aria-current");
+      active = links[index];
+      active.setAttribute("aria-current", "location");
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+  }
+
+  // 捲動到區塊時淡入。
   function revealOnScroll() {
     var targets = document.querySelectorAll(".concert-heading, .concert-tabs, .concert-panel");
     var query = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -309,7 +355,7 @@
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
     Array.prototype.forEach.call(targets, function (el) { observer.observe(el); });
   }
 
@@ -323,6 +369,7 @@
 
   updateStatus();
   setupTabs();
+  setupNavigation();
   setupCoverDialog();
   setupVideoDialog();
   setupGuestbook();

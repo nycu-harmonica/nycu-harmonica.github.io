@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Unblind one saved review and append its scores to results/scores.json.
+"""Archive one round of reviews and average the four raw overall scores.
 
-  python3 docs/design-review/tools/score.py ROUND REVIEWER RESULT_MD
+  python3 docs/design-review/tools/score.py ROUND
 
-Reads the reviewer's raw output (the last ```json block), maps A/B/C back to
-baseline/new/reference with /tmp/bmhc-review/private/rROUND.json, and prints
-overall scores, the 12-category means and new − baseline.
+Copies each reviewer's review.md to 2026-12/results/rROUND-MODEL.md, appends the
+scores to scores.json and prints them with every reviewer's issue list.
 """
 import json
 import re
@@ -13,37 +12,28 @@ import sys
 from pathlib import Path
 
 ROOT = Path('/tmp/bmhc-review')
-RESULTS = Path(__file__).resolve().parents[1] / 'results'
+RESULTS = Path(__file__).resolve().parents[1] / '2026-12/results'
 
 
 def main():
-    number, reviewer, path = sys.argv[1], sys.argv[2], Path(sys.argv[3])
-    text = path.read_text()
-    blocks = re.findall(r'```json\s*(\{.*?\})\s*```', text, re.S)
-    data = json.loads(blocks[-1])
-    mapping = json.loads((ROOT / 'private' / f'r{number}.json').read_text())['mapping']
-    row = {'round': number, 'reviewer': reviewer, 'file': path.name, 'mapping': mapping}
-    for label, name in mapping.items():
-        group = data[label]
-        scores = [float(v) for v in group.get('scores', {}).values()]
-        row[name] = {
-            'overall': float(group.get('overall', 0)),
-            'mean': round(sum(scores) / len(scores), 2) if scores else None,
-            'scores': group.get('scores', {}),
-            'issues': group.get('issues', []),
-        }
-    row['delta_overall'] = round(row['new']['overall'] - row['baseline']['overall'], 2)
-    row['delta_mean'] = round(row['new']['mean'] - row['baseline']['mean'], 2)
+    number = sys.argv[1]
+    record = json.loads((ROOT / 'private' / f'r{number}.json').read_text())
+    row = {'round': number, 'set': record['set'], 'briefSha256': record['briefSha256'], 'reviews': {}}
+    for reviewer in ('claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.3-astra', 'gpt-6.2-sol'):
+        archived = RESULTS / f'r{number}-{reviewer}.md'
+        if 'folders' in record:
+            archived.write_text((Path(record['folders'][reviewer]) / 'review.md').read_text())
+        data = json.loads(re.findall(r'```json\s*(\{.*?\})\s*```', archived.read_text(), re.S)[-1])
+        row['reviews'][reviewer] = data
+        print(f"{reviewer:20} {data['overall']}")
+        for issue in data['issues']:
+            print('   -', issue)
+    scores = [float(r['overall']) for r in row['reviews'].values()]
+    row['average'] = round(sum(scores) / len(scores), 3)
     store = RESULTS / 'scores.json'
-    rows = json.loads(store.read_text()) if store.exists() else []
-    rows = [r for r in rows if not (r['round'] == number and r['reviewer'] == reviewer)] + [row]
-    store.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n')
-    for name in ('baseline', 'new', 'reference'):
-        print(f"{name:9} overall {row[name]['overall']:>4}  mean {row[name]['mean']}")
-    print(f"new - baseline: overall {row['delta_overall']:+}, mean {row['delta_mean']:+}")
-    print('new issues:')
-    for issue in row['new']['issues']:
-        print(' -', issue)
+    rows = [r for r in (json.loads(store.read_text()) if store.exists() else []) if r['round'] != number]
+    store.write_text(json.dumps(rows + [row], ensure_ascii=False, indent=1) + '\n')
+    print('average', row['average'])
 
 
 if __name__ == '__main__':

@@ -1,0 +1,145 @@
+[
+ {
+  "round": "0",
+  "set": "baseline",
+  "briefSha256": "59bac449382986bf78ff115d6a50633df1467ca4a148fd3230d81cdb6773ebc2",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 7.0,
+    "scores": {
+     "資訊層級": 7.6,
+     "字體排印": 7.4,
+     "色彩": 8.2,
+     "間距與版面": 7.0,
+     "一致性": 6.9,
+     "資訊密度": 7.3,
+     "導覽": 7.0,
+     "狀態與回饋": 6.0,
+     "響應式": 7.6,
+     "文案": 7.0,
+     "無障礙": 6.9,
+     "動畫與轉場": 6.6
+    },
+    "issues": [
+     "not-found（desktop、mobile）：顯示 GitHub Pages 英文預設 404，沒有品牌、深色外觀與回首頁連結",
+     "donate-form-error（desktop、mobile）：表單讀不到時整塊空白，沒有錯誤說明與醒目的下一步",
+     "home、participate（desktop、mobile）：沒寫社課固定時間地點，資訊只出現在 discord 頁",
+     "agent-answer-dark（desktop、mobile）：深色外觀下對話區與輸入框仍是純白",
+     "chronology（全尺寸）：已辦完的 12/04、12/08 演出仍寫「預定舉辦」",
+     "chronology（desktop、mobile）：沒有年代分組、篩選或跳轉，每筆占用高度過大",
+     "home-calendar、donate、finance（desktop）：導覽列目前位置標示錯誤或缺少",
+     "home-calendar（mobile）：活動名稱在右緣被切掉，看不到完整名稱與地點",
+     "concert-guestbook-loading、agent-error、agent-blocked（mobile）：缺少載入提示、重試或替代聯絡方式",
+     "home、donate（mobile、tablet）：「詢問竹韻」浮動按鈕遮住內容",
+     "participate（desktop）：內容單薄且只占左半，右側全空",
+     "donate（desktop、mobile）：主標把「同學」拆成兩行",
+     "discord、home-video、concert-video：按鈕、圓角、深色底色與影片視窗樣式不一致",
+     "concert、concert-guestbook、concert-shows（desktop）：回首頁與來源說明過淡，社團圖示沒有圖例",
+     "screen、screen-song（screen）：歡迎標題大過正在演奏的曲名，標語重複，操作提示露給觀眾"
+    ]
+   },
+   "claude-sonnet-5-6": {
+    "overall": 7.1,
+    "scores": {
+     "資訊層級": 7.5,
+     "字體排印": 7.0,
+     "色彩": 8.2,
+     "間距與版面": 7.0,
+     "一致性": 7.0,
+     "資訊密度": 7.2,
+     "導覽": 6.5,
+     "狀態與回饋": 6.5,
+     "響應式": 7.5,
+     "文案": 7.2,
+     "無障礙": 6.8,
+     "動畫與轉場": 6.5
+    },
+    "issues": [
+     "not-found（含深色）顯示 GitHub Pages 預設英文 404，沒有回站連結",
+     "donate-form-error 表單區整片空白，沒有錯誤說明或下一步",
+     "home 與 participate 未寫社課常態時間地點，但 discord 頁與編年史寫明週二晚間於活動中心",
+     "donate 桌面與手機主標把「同學」拆成兩行",
+     "participate 內容過薄、桌面大片留白，招生轉換頁資訊不足",
+     "agent-answer-dark 對話區與輸入框仍為純白",
+     "chronology 已過期的演出仍寫「預定舉辦」",
+     "concert-shows 曲目的社團小圓標沒有圖例或文字",
+     "donate、finance、site-guide 導覽列無目前位置；concert 只有很淡的「回首頁」",
+     "chronology 長時間軸沒有年份分組或跳轉",
+     "screen 投影畫面外露操作快捷鍵說明與全螢幕按鈕",
+     "home 桌面影片與動態列出血裁切，動態圖片無日期標題",
+     "手機嵌入行事曆活動名稱被截斷",
+     "手機頁尾版權列「社」字單獨換行",
+     "concert-shows 相簿卡只列人名，沒標示「攝影」"
+    ]
+   },
+   "gpt-6.3-astra": {
+    "overall": 8.0,
+    "scores": {
+     "資訊層級": 8.6,
+     "字體排印": 8.5,
+     "色彩": 8.8,
+     "間距與版面": 8.0,
+     "一致性": 8.2,
+     "資訊密度": 8.0,
+     "導覽": 7.6,
+     "狀態與回饋": 7.1,
+     "響應式": 8.3,
+     "文案": 8.1,
+     "無障礙": 7.6,
+     "動畫與轉場": 6.8
+    },
+    "issues": [
+     "donate-form-error 手機與桌面保留大片空白，缺少表單失敗提示及醒目的替代操作。",
+     "not-found 與 not-found-dark 顯示英文 GitHub Pages 預設錯誤頁，沒有返回竹韻網站的入口。",
+     "chronology 標示資料最新，部分活動仍使用預定舉辦的說法，與演出錄影及快閃暫停公告不一致。",
+     "agent-blocked 與 agent-error 缺少合適的重試及入社替代入口。",
+     "home 與 donate 的浮動問答按鈕遮住日曆和帳務說明。",
+     "home-calendar 手機嵌入日曆截斷多筆活動資訊，完整日曆入口位置偏後。",
+     "home-menu-open 缺少直接前往聯絡與演出邀約的入口。",
+     "chronology 長時間軸缺少年代索引，桌面左欄與手機目錄空間利用不足。",
+     "agent-answer-dark 對話和輸入區仍為大片白底。",
+     "home-error 與 home-empty 日曆留白過多，替代操作距離提示太遠。",
+     "concert 長頁缺少章節捷徑，concert-video 缺少與首頁一致的 YouTube 外開入口。",
+     "concert-shows 的聲部標籤與 concert-guestbook 的欄位邊框對比偏弱。",
+     "concert-guestbook-loading 沒有載入提示，讀取失敗與送出成功的回饋亦可加強。",
+     "screen-song 演奏期間歡迎詞仍比當前曲名醒目，展示畫面可見操作提示。",
+     "donate 桌面與手機主標將「同學」拆成兩行，影響閱讀節奏。"
+    ]
+   },
+   "gpt-6.2-sol": {
+    "overall": 7.4,
+    "scores": {
+     "資訊層級": 8.1,
+     "字體排印": 7.8,
+     "色彩": 8.6,
+     "間距與版面": 7.5,
+     "一致性": 7.7,
+     "資訊密度": 7.2,
+     "導覽": 7.0,
+     "狀態與回饋": 6.7,
+     "響應式": 7.4,
+     "文案": 7.6,
+     "無障礙": 7.0,
+     "動畫與轉場": 6.3
+    },
+    "issues": [
+     "404 顯示 GitHub Pages 英文預設頁，缺少回官網的入口。",
+     "捐款表單載入失敗後保留大片空白，缺少明確提示及醒目的外開按鈕。",
+     "手機內嵌日曆截斷多筆活動文字，外開按鈕位於日曆下方。",
+     "問答元件或服務失敗時，缺少與提問對應的替代入口。",
+     "手機主選單缺少直接聯絡社團的入口。",
+     "日曆的失敗與空狀態佔用過多高度，失敗提示與外開按鈕相隔太遠。",
+     "留言板載入中缺少可見的等待提示。",
+     "手機的固定問答按鈕遮住帳務摘要及部分日曆文字。",
+     "演出留言板的輸入欄位邊界在深色背景上不易辨識。",
+     "深色問答視窗的對話區和輸入區仍是大片亮白底。",
+     "手機演出頁的兩張相簿大卡和整場錄影把曲目推到下方。",
+     "編年史頁內目錄缺少可跳轉的年代索引。",
+     "捐琴區的信箱複製成功僅以勾號回饋。",
+     "捐款頁主標把「同學」拆到兩行。"
+    ]
+   }
+  },
+  "average": 7.375
+ }
+]

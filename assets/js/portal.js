@@ -28,7 +28,7 @@
         if (shown) {
           const number = current ? selected : 1;
           nowPlaying.dataset.state = current ? "playing" : "upcoming";
-          nowPlaying.querySelector("[data-now-label]").textContent = current ? "正在演奏" : `即將開始・共 ${songCount} 首`;
+          nowPlaying.querySelector("[data-now-label]").textContent = current ? "正在演奏" : "開場曲";
           nowPlaying.querySelector("[data-now-title]").textContent = `${String(number).padStart(2, "0")}　${shown.dataset.programTitle}`;
           nowPlaying.querySelector("[data-now-credit]").textContent = shown.dataset.programCredit;
         }
@@ -42,9 +42,10 @@
 
     setCurrentSong(Number(new URL(window.location.href).searchParams.get("song")));
     const fullscreenButton = document.querySelector("[data-fullscreen-button]");
+    stage.querySelector(".portal-screen-controls").hidden = false;
     fullscreenButton?.addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen?.();
-      else stage.requestFullscreen?.();
+      else stage.closest("main").requestFullscreen?.();
     });
     document.addEventListener("fullscreenchange", () => {
       if (fullscreenButton) fullscreenButton.textContent = document.fullscreenElement ? "離開全螢幕" : "進入全螢幕";
@@ -59,6 +60,7 @@
     ["pointermove", "pointerdown", "keydown"].forEach((type) => document.addEventListener(type, wake, { passive: true }));
     wake();
     document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
       if (event.key.toLowerCase() === "f") {
         event.preventDefault();
         fullscreenButton?.click();

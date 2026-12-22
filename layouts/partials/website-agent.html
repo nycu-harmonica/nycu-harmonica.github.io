@@ -1,5 +1,5 @@
 <button class="website-agent-launch" id="website-agent-launch" type="button" aria-haspopup="dialog" aria-controls="website-agent-dialog">
-  詢問竹韻
+  <span>詢問竹韻</span>
 </button>
 
 <dialog class="website-agent-dialog" id="website-agent-dialog" aria-labelledby="website-agent-title">
@@ -7,7 +7,7 @@
     <header class="website-agent-header">
       <div>
         <h2 id="website-agent-title">詢問竹韻</h2>
-        <p>公開資料問答</p>
+        <p>自動回答，內容取自網站公開資料</p>
       </div>
       <form method="dialog">
         <button class="website-agent-close" type="submit" aria-label="關閉問答" title="關閉">×</button>
@@ -21,8 +21,19 @@
     </div>
 
     <div class="website-agent-chat-stage">
-      <p class="website-agent-loading" id="website-agent-loading" role="status">正在載入問答介面...</p>
-      <deep-chat id="website-agent-chat" aria-label="竹韻公開資料問答" hidden></deep-chat>
+      <div class="website-agent-loading" id="website-agent-loading" role="status">
+        <p data-agent-loading-text>正在載入問答介面…</p>
+        <div class="website-agent-help" id="website-agent-help" hidden>
+          <button class="btn btn-primary btn-small" id="website-agent-retry" type="button">重新載入</button>
+          <p>也可以直接看：</p>
+          <ul>
+            <li><a href="{{ "/participate/" | relURL }}">加入社團</a></li>
+            <li><a href="{{ "/#calendar" | relURL }}">行事曆</a></li>
+            <li><a href="{{ "/discord/" | relURL }}">Discord</a></li>
+          </ul>
+        </div>
+      </div>
+      <deep-chat id="website-agent-chat" lang="zh-TW" aria-label="竹韻公開資料問答" hidden></deep-chat>
     </div>
 
     <div class="website-agent-sources" id="website-agent-sources" aria-live="polite" hidden></div>

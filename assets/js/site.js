@@ -29,6 +29,18 @@
     desktopMedia.addEventListener('change', resetNavOnDesktop);
   }
 
+  // 首頁捲到行事曆時，導覽列跟著標示「行事曆」。
+  var calendar = document.getElementById('calendar');
+  var homeLink = nav && nav.querySelector('a[aria-current="page"]');
+  var calendarLink = nav && nav.querySelector('a[href$="/#calendar"]');
+  if (calendar && homeLink && calendarLink && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var inView = entries[entries.length - 1].isIntersecting;
+      (inView ? homeLink : calendarLink).removeAttribute('aria-current');
+      (inView ? calendarLink : homeLink).setAttribute('aria-current', inView ? 'location' : 'page');
+    }, { rootMargin: '-35% 0px -60% 0px' }).observe(calendar);
+  }
+
   document.querySelectorAll('[data-copy-email]').forEach(function (button) {
     if (!navigator.clipboard || !navigator.clipboard.writeText) return;
     var status = button.closest('.donate-contact').querySelector('[role="status"]');
@@ -38,34 +50,77 @@
       try {
         await navigator.clipboard.writeText(button.dataset.copyEmail);
         button.classList.add('is-copied');
-        status.classList.add('sr-only');
+        status.classList.add('is-ok');
         status.textContent = '已複製信箱';
       } catch {
         button.classList.remove('is-copied');
-        status.classList.remove('sr-only');
+        status.classList.remove('is-ok');
         status.textContent = '複製失敗，請手動選取上方的信箱。';
       }
     });
   });
 
-  // Google 日曆嵌入：進入畫面 4.5 秒後還沒畫好，就把後方的說明換成「載不出來」與替代資訊。
-  // 跨網域 iframe 無法得知內容是否成功，所以說明放在 iframe 下層，日曆畫好時自然被蓋住。
-  document.querySelectorAll('[data-calendar-embed]').forEach(function (embed) {
+  // Google 日曆與表單嵌入：跨網域 iframe 無法得知內容是否成功，所以另外確認連不連得上 Google。
+  // 連不上時收起 iframe，換成可以操作的說明；連得上但比較慢時，只把後方的文字換成「還在載入」。
+  document.querySelectorAll('[data-embed]').forEach(function (embed) {
     var frame = embed.querySelector('iframe');
-    if (!frame) return;
-    function arm() {
-      window.setTimeout(function () { embed.classList.add('is-slow'); }, 4500);
+    var loading = embed.querySelector('[data-embed-loading]');
+    var retry = embed.querySelector('[data-embed-retry]');
+    if (!frame || !window.fetch) return;
+    var slowTimer;
+
+    function watch() {
+      slowTimer = window.setTimeout(function () {
+        loading.textContent = '載入時間比較久，也可以用旁邊的連結直接開啟';
+      }, 4500);
+      window.fetch('https://www.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
+        .catch(function () {
+          window.clearTimeout(slowTimer);
+          embed.classList.add('is-failed');
+        });
     }
+
+    if (retry) retry.addEventListener('click', function () {
+      // 重試時一定先把 iframe 放回來，避免只有確認連線的請求被擋時看不到內容。
+      embed.classList.remove('is-failed');
+      frame.src = frame.src;
+      if (navigator.onLine === false) embed.classList.add('is-failed');
+    });
+
     if ('IntersectionObserver' in window) {
       var observer = new IntersectionObserver(function (entries) {
         if (entries.some(function (entry) { return entry.isIntersecting; })) {
           observer.disconnect();
-          arm();
+          watch();
         }
-      });
+      }, { rootMargin: '200px' });
       observer.observe(embed);
-    } else arm();
+    } else watch();
   });
+
+  // 編年史：捲動時標示目前所在的年代。年代列會隨即時資料重畫，所以每次都重新查詢。
+  if (document.querySelector('[data-chronology-decades]')) {
+    var decadeFrame = 0;
+    function markDecade() {
+      decadeFrame = 0;
+      var nav = document.querySelector('[data-chronology-decades]');
+      var current = null;
+      document.querySelectorAll('.chronology-decade').forEach(function (section) {
+        if (!current || section.getBoundingClientRect().top <= 160) current = section;
+      });
+      nav.querySelectorAll('a').forEach(function (link) {
+        var active = current && link.getAttribute('href') === '#' + current.id;
+        if (active && !link.hasAttribute('aria-current')) {
+          link.setAttribute('aria-current', 'true');
+          nav.scrollLeft = link.offsetLeft - nav.clientWidth / 2 + link.clientWidth / 2;
+        } else if (!active) link.removeAttribute('aria-current');
+      });
+    }
+    markDecade();
+    window.addEventListener('scroll', function () {
+      if (!decadeFrame) decadeFrame = window.requestAnimationFrame(markDecade);
+    }, { passive: true });
+  }
 
   // 「詢問竹韻」浮動鈕在頁尾出現時讓位（頁尾本身就有聯絡方式）。
   var launch = document.getElementById('website-agent-launch');
@@ -75,7 +130,7 @@
       launch.classList.toggle('is-docked', entries[0].isIntersecting);
     }, { rootMargin: '0px 0px -40px 0px' }).observe(footer);
   }
-  // 手機往下讀的時候先收起來，往回捲才出現，避免一直蓋住標題與內文。
+  // 手機往下讀的時候先收起來，往回捲才出現，避免蓋住標題與內文。
   if (launch) {
     var lastY = window.scrollY;
     var narrow = window.matchMedia('(max-width: 639px)');

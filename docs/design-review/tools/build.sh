@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# Build one version of the site for screenshots and serve it on 127.0.0.1.
+# Build one de-identified version of the site and serve it on 127.0.0.1.
 #   docs/design-review/tools/build.sh baseline origin/main 8411
 #   docs/design-review/tools/build.sh new WORKTREE 8412
-# A git ref is exported with `git archive` (no checkout is touched); a
-# directory is built in place. Waits while load1 > 10 before building.
+# A git ref is exported with `git archive`; a directory is copied (tracked and
+# untracked files). Neither the ref nor the directory is modified.
 set -euo pipefail
 name=$1 source=$2 port=$3
 root=/tmp/bmhc-review
-repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
-while (( $(awk '{print int($1)}' /proc/loadavg) > 10 )); do echo "load $(cut -d' ' -f1 /proc/loadavg), waiting"; sleep 30; done
-if [[ -d $source ]]; then src=$source; else
-  src=$root/src/$name; rm -rf "$src"; mkdir -p "$src"
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+src=$root/src/$name
+rm -rf "$src" "$root/build/$name"; mkdir -p "$src"
+if [[ -d $source ]]; then
+  (cd "$source" && git ls-files -co --exclude-standard -z | while IFS= read -r -d '' f; do [[ -e $f ]] && printf '%s\0' "$f"; done | tar --null -T - -c) | tar -x -C "$src"
+else
   git -C "$repo" archive "$source" | tar -x -C "$src"
 fi
-rm -rf "$root/build/$name"
-nice hugo --gc --minify --quiet -s "$src" -d "$root/build/$name" --cacheDir "$root/hugo-cache"
-pkill -f "http.server $port" 2>/dev/null || true
-nohup python3 -m http.server "$port" --bind 127.0.0.1 -d "$root/build/$name" >/dev/null 2>&1 &
-sleep 1
+"$root/venv/bin/python" "$here/deidentify.py" source "$src"
+"$root/bin/hugo" --gc --minify --quiet -s "$src" -d "$root/build/$name" --cacheDir "$root/hugo-cache"
+if ! curl -fs -o /dev/null "http://127.0.0.1:$port/"; then
+  setsid nohup python3 -m http.server "$port" --bind 127.0.0.1 -d "$root/build/$name" </dev/null >/dev/null 2>&1 &
+  sleep 1
+fi
 echo "serving $name at http://127.0.0.1:$port"

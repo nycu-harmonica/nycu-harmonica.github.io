@@ -1,0 +1,219 @@
+// Drive the built site: overflow at every width, axe rules, and real interactions.
+//   node verify.mjs BASE_URL
+// External requests are answered by mocks.mjs. Exits 1 when a check fails.
+import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { installRoutes } from './mocks.mjs';
+import { NOW } from './states.mjs';
+
+const base = process.argv[2];
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const PAGES = ['/', '/about/', '/chronology/', '/participate/', '/donate/', '/finance/', '/site-guide/', '/discord/', '/join/', '/1151/', '/p/screen/', '/no-such-page/'];
+const WIDTHS = [320, 360, 390, 768, 820, 1024, 1280, 1440];
+const failures = [];
+let passed = 0;
+const check = (ok, name, detail = '') => { if (ok) passed += 1; else failures.push(`${name}${detail ? ` — ${detail}` : ''}`); };
+const browser = await chromium.launch();
+
+async function open(path, { width = 390, height = 844, theme = 'light', motion = 'reduce', ...state } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, locale: 'zh-TW', timezoneId: 'Asia/Taipei', colorScheme: theme, reducedMotion: motion, hasTouch: width < 900, permissions: ['clipboard-read', 'clipboard-write'] });
+  await installRoutes(context, base, { data: 'normal', agent: 'ok', submit: 'ok', ...state });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.clock.setFixedTime(new Date(NOW));
+  await page.goto(base + path, { waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  return { page, errors, close: () => context.close() };
+}
+
+async function layout(path) {
+  const { page, errors, close } = await open(path);
+  for (const width of WIDTHS) {
+    if (path === '/p/screen/' && width < 1024) continue; // 16:9 projection only
+    await page.setViewportSize({ width, height: 844 });
+    await page.waitForTimeout(60);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(over <= 0, `overflow ${path} ${width}`, `${over}px`);
+  }
+  check(!errors.length, `script errors ${path}`, errors[0]);
+  await close();
+}
+
+async function axe(path, theme) {
+  const { page, close } = await open(path, { theme, width: path === '/p/screen/' ? 1440 : 390 });
+  await page.addScriptTag({ content: AXE }).catch(() => {});
+  const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], iframes: false })).violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')} (${v.nodes.length})`));
+  check(!violations.length, `axe ${path} ${theme}`, violations.join('; '));
+  await close();
+}
+
+const flows = {
+  async 'phone menu opens, closes with Escape and returns focus'() {
+    const { page, close } = await open('/');
+    await page.click('#nav-toggle');
+    const open1 = await page.locator('#site-nav').isVisible();
+    await page.keyboard.press('Escape');
+    const focused = await page.evaluate(() => document.activeElement.id);
+    check(open1 && !(await page.locator('#site-nav').isVisible()) && focused === 'nav-toggle', 'phone menu', focused);
+    await close();
+  },
+  async 'video strip: arrows, pause, dialog and focus return'() {
+    const { page, close } = await open('/', { width: 1440, height: 900, motion: 'no-preference' });
+    const track = page.locator('#donate-video-track');
+    await track.scrollIntoViewIfNeeded();
+    const controls = page.locator('[data-strip-controls="donate-video-track"]');
+    const first = await track.evaluate((n) => n.scrollLeft);
+    await page.waitForTimeout(700);
+    const moved = await track.evaluate((n) => n.scrollLeft);
+    await controls.locator('[data-strip-toggle]').click();
+    await page.mouse.move(5, 5);
+    const stoppedAt = await track.evaluate((n) => n.scrollLeft);
+    await page.waitForTimeout(500);
+    check(moved > first && Math.abs(await track.evaluate((n) => n.scrollLeft) - stoppedAt) < 1, 'strip pause', `${first} ${moved} ${stoppedAt}`);
+    await controls.locator('[data-strip-step="1"]').click();
+    await page.waitForTimeout(900);
+    check(await track.evaluate((n) => n.scrollLeft) > stoppedAt + 300, 'strip next');
+    await controls.locator('[data-strip-step="-1"]').click();
+    await page.waitForTimeout(900);
+    const preview = track.locator('[data-video-id]').first();
+    await preview.click();
+    check(await page.locator('[data-video-dialog] iframe').count() === 1, 'video dialog plays');
+    await page.locator('[data-video-dialog] button[type=submit]').click();
+    await page.waitForTimeout(250);
+    check(await page.locator('[data-video-dialog] iframe').count() === 0, 'video dialog stops on close');
+    await close();
+  },
+  async 'calendar and donation form fail visibly, then recover'() {
+    for (const [path, selector] of [['/', '[data-calendar-embed]'], ['/donate/', '.donate-embed']]) {
+      const { page, close } = await open(path, { data: 'error' });
+      const embed = page.locator(selector);
+      await embed.scrollIntoViewIfNeeded();
+      const failed = embed.locator('.embed-failed');
+      await failed.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+      check(await failed.isVisible() && !(await embed.locator('iframe').isVisible()), `${path} embed failure card`);
+      await embed.locator('[data-embed-retry]').click();
+      check(await embed.locator('iframe').isVisible(), `${path} embed retry`);
+      await close();
+      const good = await open(path);
+      const ok = good.page.locator(selector);
+      await ok.scrollIntoViewIfNeeded();
+      await good.page.waitForTimeout(5200);
+      check(await ok.locator('iframe').isVisible() && !(await ok.locator('.embed-failed').isVisible()), `${path} embed stays when reachable`);
+      await good.close();
+    }
+  },
+  async 'navigation marks the calendar while it is in view'() {
+    const { page, close } = await open('/', { width: 1440, height: 900 });
+    await page.locator('#site-nav a', { hasText: '行事曆' }).click();
+    await page.waitForTimeout(500);
+    check(await page.locator('#site-nav a[aria-current="location"]').innerText() === '行事曆', 'calendar nav current');
+    await close();
+  },
+  async 'chronology decades: jump, current mark, live render equals static'() {
+    const { page, close } = await open('/chronology/');
+    const live = await page.locator('.chronology-item').count();
+    const mode = await page.locator('[data-sheet-status]').getAttribute('data-sheet-mode');
+    await page.locator('[data-chronology-decades] a', { hasText: '1990' }).click();
+    await page.waitForTimeout(500);
+    const top = await page.locator('#decade-1990 h3').evaluate((n) => n.getBoundingClientRect().top);
+    const current = await page.locator('[data-chronology-decades] a[aria-current]').innerText();
+    const headerBottom = await page.locator('[data-chronology-decades]').evaluate((n) => n.getBoundingClientRect().bottom);
+    check(mode === 'live' && current.startsWith('1990') && top >= headerBottom && top < 400, 'decade jump', `${mode} ${current} ${top} ${headerBottom}`);
+    await close();
+    const fallback = await open('/chronology/', { data: 'error' });
+    check(await fallback.page.locator('.chronology-item').count() === live && await fallback.page.locator('[data-sheet-status]').getAttribute('data-sheet-mode') === 'fallback', 'chronology fallback keeps every record');
+    await fallback.close();
+  },
+  async 'updates explain a failed refresh and keep the last posts'() {
+    const { page, close } = await open('/', { data: 'error' });
+    const status = page.locator('#observe-updates-status');
+    check((await status.boundingBox()).width > 100 && (await status.innerText()).includes('暫時連不上'), 'updates fallback notice');
+    check(await page.locator('#observe-update-track > li:not([data-strip-copy])').count() > 5, 'updates fallback posts');
+    await close();
+  },
+  async 'chat answers, reports errors and recovers when the component is blocked'() {
+    const good = await open('/');
+    await good.page.click('#website-agent-launch');
+    await good.page.locator('deep-chat:not([hidden])').waitFor();
+    await good.page.locator('[data-agent-question]').first().click();
+    await good.page.locator('#website-agent-sources a').first().waitFor({ timeout: 5000 });
+    check(await good.page.locator('#website-agent-sources a').count() === 2, 'chat answer with sources');
+    await good.page.click('#website-agent-clear');
+    check(await good.page.locator('#website-agent-suggestions').isVisible(), 'chat clear restores suggestions');
+    await good.page.keyboard.press('Escape');
+    check(!(await good.page.locator('#website-agent-dialog').isVisible()), 'chat closes with Escape');
+    await good.close();
+    const bad = await open('/', { agent: 'blocked' });
+    await bad.page.click('#website-agent-launch');
+    await bad.page.locator('#website-agent-retry').waitFor();
+    await bad.page.unroute(/deepChat/).catch(() => {});
+    await bad.page.context().unroute(/deepChat\.bundle/);
+    await bad.page.click('#website-agent-retry');
+    await bad.page.locator('deep-chat:not([hidden])').waitFor({ timeout: 5000 }).catch(() => {});
+    check(await bad.page.locator('deep-chat').isVisible(), 'chat retry after blocked load');
+    await bad.close();
+  },
+  async 'copy buttons confirm in text'() {
+    const donate = await open('/donate/');
+    await donate.page.bringToFront();
+    await donate.page.locator('[data-copy-email]').first().click();
+    const status = donate.page.locator('.donate-contact__status').first();
+    await donate.page.waitForTimeout(200);
+    check((await status.innerText()) === '已複製信箱', 'copy email', await status.innerText());
+    await donate.close();
+    const discord = await open('/discord/');
+    await discord.page.bringToFront();
+    await discord.page.click('[data-copy-invite]');
+    await discord.page.waitForTimeout(200);
+    check((await discord.page.locator('main').innerText()).includes('已複製'), 'copy invite');
+    await discord.close();
+  },
+  async 'concert: show tabs by keyboard, video steps, close'() {
+    const { page, close } = await open('/1151/', { width: 1440, height: 900 });
+    await page.locator('#tab-nycu').focus();
+    await page.keyboard.press('ArrowRight');
+    check(await page.locator('#panel-nthu').isVisible() && !(await page.locator('#panel-nycu').isVisible()), 'concert tabs');
+    await page.locator('#panel-nthu .concert-program__listen').first().click();
+    const heading = page.locator('.concert-video-dialog h2');
+    const before = await heading.innerText();
+    await page.locator('.concert-video-dialog__step[data-step="1"]').click();
+    check(before !== await heading.innerText(), 'concert next song');
+    // The player frame may hold focus, so close with the button.
+    await page.locator('.concert-video-dialog__close').click();
+    await page.waitForTimeout(250);
+    check(await page.locator('.concert-video-dialog iframe').count() === 0, 'concert video stops on close');
+    await close();
+  },
+  async 'guestbook: sends, keeps text on failure, retries loading'() {
+    const fill = async (page) => { await page.fill('[name=name]', '測試訪客'); await page.fill('[name=text]', '謝謝大家的演出！'); await page.click('.concert-guestbook__form button[type=submit]'); await page.waitForTimeout(500); };
+    const good = await open('/1151/');
+    await fill(good.page);
+    check(await good.page.inputValue('[name=text]') === '', 'guestbook sent clears the form');
+    await good.close();
+    const bad = await open('/1151/', { submit: 'error' });
+    await fill(bad.page);
+    check(await bad.page.inputValue('[name=text]') === '謝謝大家的演出！', 'guestbook failure keeps the text');
+    await bad.close();
+  },
+  async 'screen: number keys mark a song, 0 clears it'() {
+    const { page, close } = await open('/p/screen/', { width: 1920, height: 1080 });
+    await page.keyboard.press('3');
+    const marked = await page.locator('[data-program-item].is-current').getAttribute('data-program-item');
+    await page.keyboard.press('0');
+    check(marked === '3' && await page.locator('[data-program-item].is-current').count() === 0, 'screen song keys', marked);
+    await close();
+  },
+};
+
+const jobs = [
+  ...PAGES.map((path) => () => layout(path)),
+  ...PAGES.flatMap((path) => ['light', 'dark'].map((theme) => () => axe(path, theme))),
+  ...Object.entries(flows).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))),
+];
+await Promise.all(Array.from({ length: 8 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job().catch((error) => failures.push(error.message.split('\n')[0])); }));
+await browser.close();
+console.log(`${passed} passed, ${failures.length} failed`);
+for (const failure of failures) console.log(' ✗', failure);
+process.exit(failures.length ? 1 : 0);

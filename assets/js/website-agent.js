@@ -9,6 +9,9 @@
   var suggestions = document.getElementById('website-agent-suggestions');
   var sources = document.getElementById('website-agent-sources');
   var clear = document.getElementById('website-agent-clear');
+  var loadingText = document.querySelector('[data-agent-loading-text]');
+  var help = document.getElementById('website-agent-help');
+  var retry = document.getElementById('website-agent-retry');
   if (!configElement || !launch || !dialog || !chat || !loading || !sources) return;
 
   var config;
@@ -37,6 +40,7 @@
   var maxQuestionChars = Number(config.maxQuestionChars) || 500;
   var challengeUrl = new URL('challenge', config.endpoint).href;
   var componentPromise;
+  var loadAttempts = 0;
   var proofPromise = null;
 
   // ALTCHA-compatible proof-of-work: find the number whose SHA-256 with the
@@ -150,7 +154,7 @@
         payload = await response.json().catch(function () { return {}; });
       }
       if (!response.ok) {
-        throw new Error(payload.message || '竹韻問答目前暫時無法使用。');
+        throw new Error(payload.message || '問答暫時無法使用。可以稍後再試，或先看下方的公開資訊。');
       }
       setSources(payload.sources);
       await signals.onResponse({ text: payload.answer || '目前沒有經確認的公開資訊。' });
@@ -159,8 +163,9 @@
         ? '查詢時間較久，請稍後再試，或直接查看社團行事曆。'
         : (error.message || '竹韻問答目前暫時無法使用。');
       setSources([
+        { label: '加入社團', url: 'https://harmonica.nycu.club/participate/' },
         { label: '社團行事曆', url: 'https://harmonica.nycu.club/#calendar' },
-        { label: 'Instagram', url: 'https://www.instagram.com/nycu_harmonica/' }
+        { label: 'Discord', url: 'https://harmonica.nycu.club/discord/' }
       ]);
       await signals.onResponse({ error: message });
     } finally {
@@ -172,31 +177,39 @@
   function configureChat() {
     chat.connect = { handler: ask };
     chat.requestBodyLimits = { maxMessages: 4, totalMessagesMaxCharLength: 1800 };
-    chat.chatStyle = { width: '100%', height: '100%', border: '0', borderRadius: '0', fontFamily: 'inherit' };
+    chat.chatStyle = { width: '100%', height: '100%', border: '0', borderRadius: '0', fontFamily: 'inherit', backgroundColor: 'var(--surface-2)' };
     chat.textInput = {
       characterLimit: maxQuestionChars,
-      placeholder: { text: '輸入問題', style: { color: '#586c73' } },
+      placeholder: { text: '輸入問題', style: { color: 'var(--ink-soft)' } },
       styles: {
-        container: { border: '1px solid #c9dde2', borderRadius: '6px', boxShadow: 'none' },
-        focus: { border: '1px solid #176b84', boxShadow: '0 0 0 2px #dceff3' }
+        container: { width: 'calc(100% - 1.7rem)', border: '1px solid var(--line-strong)', borderRadius: '10px', boxShadow: 'none', backgroundColor: 'var(--surface)' },
+        text: { color: 'var(--ink)', padding: '0.65rem 2.75rem 0.65rem 0.8rem', fontSize: '1rem' },
+        focus: { border: '1px solid var(--link)', boxShadow: '0 0 0 2px var(--brand-100)' }
       }
     };
+    function submitIcon(color) { return { styles: { default: { filter: 'none', color: color, strokeWidth: '1.7' } } }; }
+    function submitContainer(color) {
+      return { default: { width: '2.25rem', height: '2.25rem', bottom: '0.92rem', borderRadius: '50%', backgroundColor: color, display: 'grid', placeItems: 'center' } };
+    }
     chat.submitButtonStyles = {
-      submit: { container: { default: { backgroundColor: '#d59a32' }, hover: { backgroundColor: '#e1a73d' } } },
-      loading: { container: { default: { backgroundColor: '#d59a32' } } },
-      stop: { container: { default: { backgroundColor: '#176b84' } } },
+      submit: { container: submitContainer('var(--amber-400)'), svg: submitIcon('#1c2a2f') },
+      disabled: { container: submitContainer('var(--surface-sunk)'), svg: submitIcon('var(--ink-soft)') },
+      loading: { container: submitContainer('var(--amber-400)') },
+      stop: { container: submitContainer('var(--amber-400)'), svg: submitIcon('#1c2a2f') },
       tooltip: { text: '送出問題' }
     };
     chat.messageStyles = {
       default: {
-        shared: { bubble: { borderRadius: '6px', lineHeight: '1.65', overflowWrap: 'anywhere' } },
-        user: { bubble: { backgroundColor: '#176b84', color: '#ffffff' } },
-        ai: { bubble: { backgroundColor: '#ffffff', color: '#18343d', border: '1px solid #c9dde2' } }
+        shared: { bubble: { maxWidth: '84%', borderRadius: '10px', fontSize: '1rem', lineHeight: '1.65', overflowWrap: 'anywhere' } },
+        user: { bubble: { backgroundColor: 'var(--agent-user)', color: '#ffffff' } },
+        ai: { bubble: { backgroundColor: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)' } }
       },
-      error: { bubble: { backgroundColor: '#fff8eb', color: '#18343d', border: '1px solid #c67725' } }
+      error: { bubble: { backgroundColor: 'var(--agent-error)', color: 'var(--ink)', border: '1px solid var(--warning)', borderRadius: '10px', padding: '0.65rem 0.8rem', fontSize: '1rem', lineHeight: '1.6', textAlign: 'left' } }
     };
+    // 中文字型的標點位置跟著語言走；元件內部不會繼承頁面的 lang。
+    chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }';
     chat.remarkable = { html: false, breaks: true, linkTarget: '_blank' };
-    chat.introMessage = { text: '想知道怎麼加入、社課或最近活動嗎？我只會根據已核准的公開資料回答。' };
+    chat.introMessage = { text: '想知道怎麼加入、社課或最近活動嗎？我會根據網站上的公開資料回答。' };
     chat.errorMessages = { displayServiceErrorMessages: true, overrides: { default: '竹韻問答目前暫時無法使用。' } };
     chat.images = false;
     chat.gifs = false;
@@ -213,12 +226,16 @@
 
   function ensureComponent() {
     if (!componentPromise) {
-      componentPromise = import(config.componentUrl).then(function () {
+      componentPromise = import(config.componentUrl + (loadAttempts ? '?retry=' + loadAttempts : '')).then(function () {
         return customElements.whenDefined('deep-chat');
       }).then(configureChat).then(function () {
         if (!proofPromise) prepareProof();
       }).catch(function () {
-        loading.textContent = '問答介面目前無法載入，請稍後再試。';
+        loadAttempts += 1;
+        componentPromise = undefined;
+        loadingText.textContent = '問答介面沒有載入成功，可能是網路不穩。';
+        help.hidden = false;
+        if (suggestions) suggestions.hidden = true;
         throw new Error('Deep Chat failed to load');
       });
     }
@@ -229,6 +246,15 @@
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     ensureComponent().then(function () { chat.focusInput(); }).catch(function () {});
+  });
+
+  if (retry) retry.addEventListener('click', function () {
+    loadingText.textContent = '正在載入問答介面…';
+    help.hidden = true;
+    ensureComponent().then(function () {
+      if (suggestions) suggestions.hidden = false;
+      chat.focusInput();
+    }).catch(function () {});
   });
 
   dialog.addEventListener('click', function (event) {

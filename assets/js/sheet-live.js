@@ -414,7 +414,7 @@
     anchor.href = row.url;
     anchor.target = '_blank';
     anchor.rel = location === 'footer' ? 'me noopener' : 'noopener';
-    var icon = cloneIcon(doc, row.icon);
+    var icon = cloneIcon(doc, row.key === 'discord' ? 'discord' : row.icon);
     if (icon) anchor.append(icon);
     var label = doc.createElement('span');
     label.textContent = row.label;
@@ -556,7 +556,42 @@
     if (!root) return;
     var list = root.querySelector('[data-sheet-chronology-list]');
     if (!list) return;
-    list.replaceChildren.apply(list, events.map(function (row) { return createChronologyItem(doc, row); }));
+    // 每 60 秒會重讀一次；內容沒變就不重畫，避免打斷正在閱讀或用鍵盤瀏覽的人。
+    var signature = JSON.stringify(events);
+    if (list.dataset.sheetSignature === signature) return;
+    list.dataset.sheetSignature = signature;
+    var decades = [];
+    events.forEach(function (row) {
+      var name = row.sort_date.slice(0, 3) + '0';
+      var last = decades[decades.length - 1];
+      if (!last || last.name !== name) decades.push(last = { name: name, rows: [] });
+      last.rows.push(row);
+    });
+    list.replaceChildren.apply(list, decades.map(function (decade) {
+      var section = doc.createElement('section');
+      section.className = 'chronology-decade';
+      section.id = 'decade-' + decade.name;
+      section.setAttribute('aria-labelledby', section.id + '-title');
+      var heading = doc.createElement('h3');
+      heading.id = section.id + '-title';
+      heading.textContent = decade.name + ' 年代';
+      section.append(heading);
+      decade.rows.forEach(function (row) { section.append(createChronologyItem(doc, row)); });
+      return section;
+    }));
+    var nav = doc.querySelector('[data-chronology-decades]');
+    if (nav) nav.replaceChildren.apply(nav, decades.map(function (decade) {
+      var link = doc.createElement('a');
+      link.setAttribute('href', '#decade-' + decade.name);
+      var count = doc.createElement('span');
+      count.textContent = String(decade.rows.length);
+      var unit = doc.createElement('span');
+      unit.className = 'sr-only';
+      unit.textContent = ' 筆';
+      count.append(unit);
+      link.append(decade.name + ' 年代', count);
+      return link;
+    }));
   }
 
   // 社史限時回報:表單回覆分頁的寬鬆讀取。只做展示消毒(純文字 + https 連結),

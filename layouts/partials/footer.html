@@ -13,6 +13,7 @@
         {{ range site.Menus.main }}
         {{ if ne .URL site.Home.RelPermalink }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
         {{ end }}
+        <li><a href="{{ "/about/#join" | relURL }}">聯絡與邀演</a></li>
         <li><a href="{{ "/donate/" | relURL }}">支持竹韻</a></li>
         <li><a href="{{ "/finance/" | relURL }}">公開帳務</a></li>
         <li><a href="{{ "/site-guide/" | relURL }}">網站資料說明</a></li>
@@ -25,7 +26,7 @@
         {{ range $links }}
           {{ $show := .show_in | default (slice) }}
           {{ if or (eq (len $show) 0) (in $show "footer") }}
-          <a data-sheet-link-key="{{ .key }}" href="{{ .url }}" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" (.icon | default "link")) }}<span>{{ .label }}</span></a>
+          <a data-sheet-link-key="{{ .key }}" href="{{ .url }}" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" (cond (eq .key "discord") "discord" (.icon | default "link"))) }}<span>{{ .label }}</span></a>
           {{ end }}
         {{ end }}
       </div>

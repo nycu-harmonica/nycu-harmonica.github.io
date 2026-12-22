@@ -1,28 +1,26 @@
 {{ define "main" }}
 {{ $totals := partial "finance-totals.html" . }}
-<article class="container section finance-page">
-  <header class="finance-header">
-    <h1>{{ .Title }}</h1>
-    <p>
-      <span><time datetime="{{ .Params.periodStart }}">{{ time.Format "2006/01/02" .Params.periodStart }}</time>–<time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time></span>
-      <span>已入帳・新臺幣</span>
-    </p>
-  </header>
+{{ partial "page-head.html" . }}
+<div class="container section finance-page">
+  <p class="finance-period">
+    <span>統計期間 <time datetime="{{ .Params.periodStart }}">{{ time.Format "2006/01/02" .Params.periodStart }}</time>–<time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time></span>
+    <span>只列已入帳款項・單位：新臺幣元</span>
+  </p>
 
   <dl class="finance-totals">
     <div><dt>總收入</dt><dd>{{ lang.FormatNumberCustom 0 $totals.income }}</dd></div>
     <div><dt>總支出</dt><dd>{{ lang.FormatNumberCustom 0 $totals.expenses }}</dd></div>
-    <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ lang.FormatNumberCustom 0 $totals.net }}</dd></div>
+    <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ replace (lang.FormatNumberCustom 0 $totals.net) "-" "−" }}</dd></div>
   </dl>
 
   <div class="finance-breakdown">
     <section aria-labelledby="finance-expenses">
       <h2 id="finance-expenses">支出用途</h2>
-      <dl class="finance-list finance-expense-list">
+      <dl class="finance-list">
         {{ range sort .Params.expenses "amount" "desc" }}
-        <div style="--expense-share: {{ printf "%.2f" (div (mul .amount 100.0) $totals.expenses) }}%">
+        <div style="--share: {{ printf "%.2f" (div (mul .amount 100.0) $totals.expenses) }}%">
           <dt>{{ .label }}</dt>
-          <dd>{{ lang.FormatNumberCustom 0 .amount }}</dd>
+          <dd><span class="finance-share">{{ printf "%.1f" (div (mul .amount 100.0) $totals.expenses) }}%</span>{{ lang.FormatNumberCustom 0 .amount }}</dd>
         </div>
         {{ end }}
       </dl>
@@ -31,12 +29,18 @@
       <h2 id="finance-income">收入來源</h2>
       <dl class="finance-list">
         {{ range sort .Params.income "amount" "desc" }}
-        <div><dt>{{ .label }}</dt><dd>{{ lang.FormatNumberCustom 0 .amount }}</dd></div>
+        <div style="--share: {{ printf "%.2f" (div (mul .amount 100.0) $totals.income) }}%">
+          <dt>{{ .label }}</dt>
+          <dd><span class="finance-share">{{ printf "%.1f" (div (mul .amount 100.0) $totals.income) }}%</span>{{ lang.FormatNumberCustom 0 .amount }}</dd>
+        </div>
         {{ end }}
       </dl>
     </section>
   </div>
 
-  <a class="btn btn-primary" href="{{ site.Params.donationForm }}">捐款支持竹韻</a>
-</article>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ site.Params.donationForm }}">捐款支持竹韻</a>
+    <a class="btn" href="{{ "/donate/" | relURL }}">看其他支持方式</a>
+  </div>
+</div>
 {{ end }}

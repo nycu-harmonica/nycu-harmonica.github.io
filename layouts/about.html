@@ -20,7 +20,7 @@
       <div>
         <h3>入門社課</h3>
         <p>從吹奏和讀譜開始，零基礎也歡迎旁聽。社課時間與地點以 <a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準。</p>
-        <a class="more-link" href="{{ "/#calendar" | relURL }}">查看行事曆<span aria-hidden="true"> →</span></a>
+        <a class="more-link" href="{{ "/#calendar" | relURL }}">查看行事曆<span aria-hidden="true">→</span></a>
       </div>
       <div>
         <h3>重奏與合奏</h3>
@@ -30,7 +30,7 @@
         <h3>演出與交流</h3>
         <p>從校園快閃到成果發表，社員一起準備曲目，也和其他學校的口琴社合作演出。</p>
         {{ with site.GetPage "/1151" }}
-        <a class="more-link" href="{{ .RelPermalink }}">《{{ .Title }}》聯合成發<span aria-hidden="true"> →</span></a>
+        <a class="more-link" href="{{ .RelPermalink }}">《{{ .Title }}》聯合成發<span aria-hidden="true">→</span></a>
         {{ end }}
       </div>
     </div>
@@ -40,7 +40,7 @@
     <h2 id="about-history">從交大口琴社到竹韻</h2>
     <div class="prose">
       {{ .Content }}
-      <a class="more-link" href="{{ "/chronology/" | relURL }}">查看歷年活動與史料<span aria-hidden="true"> →</span></a>
+      <a class="more-link" href="{{ "/chronology/" | relURL }}">查看歷年活動與史料<span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -49,7 +49,7 @@
       <h2 id="about-contact">聯絡我們</h2>
       {{ with site.Params.contactEmail }}
       <p>演出邀約、跨校交流或採訪，請來信附上活動日期、地點與內容。</p>
-      <a href="mailto:{{ . }}">{{ . }}</a>
+      <a class="about-mail" href="mailto:{{ . }}">{{ partial "icon.html" (dict "name" "email") }}<span>{{ . }}</span></a>
       {{ end }}
     </section>
     <section id="support" aria-labelledby="about-support">
@@ -71,7 +71,7 @@
     <h2 id="about-social">社群連結</h2>
     <ul class="link-list" data-sheet-links="about">
       {{ range $aboutLinks }}
-      <li><a data-sheet-link-key="{{ .key }}" href="{{ .url }}" target="_blank" rel="noopener">{{ partial "icon.html" (dict "name" (.icon | default "link")) }}<span>{{ .label }}</span></a></li>
+      <li><a data-sheet-link-key="{{ .key }}" href="{{ .url }}" target="_blank" rel="noopener">{{ partial "icon.html" (dict "name" (cond (eq .key "discord") "discord" (.icon | default "link"))) }}<span>{{ .label }}</span></a></li>
       {{ end }}
     </ul>
   </section>

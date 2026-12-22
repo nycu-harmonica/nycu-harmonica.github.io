@@ -5,6 +5,9 @@
   function setupStrip(track) {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let playback = false;
+    let stopped = false;
+    const controls = document.querySelector(`[data-strip-controls="${track.id}"]`);
+    const toggle = controls?.querySelector("[data-strip-toggle]");
     let first;
     let repeated;
     let request;
@@ -32,7 +35,7 @@
       if (request !== undefined) cancelAnimationFrame(request);
       request = undefined;
       measure();
-      moving = moving && !playback && cycleWidth > 0;
+      moving = moving && !playback && !stopped && cycleWidth > 0;
       track.classList.toggle("is-moving", moving);
       if (moving) {
         position = track.scrollLeft;
@@ -47,6 +50,30 @@
         gestureTimer = undefined;
         if (!playback && !touching) setMoving(!motion.matches);
       }, 900);
+    }
+
+    // 訪客可以停下自動捲動，或用前後鈕一次看一頁；按過前後鈕就不再自動捲動。
+    function setStopped(value) {
+      stopped = value;
+      toggle.setAttribute("aria-label", stopped ? "繼續自動捲動" : "暫停自動捲動");
+      toggle.querySelector("[data-strip-pause]").hidden = stopped;
+      toggle.querySelector("[data-strip-play]").hidden = !stopped;
+      setMoving(!motion.matches);
+    }
+    if (controls) {
+      controls.hidden = false;
+      toggle.hidden = motion.matches;
+      toggle.addEventListener("click", () => setStopped(!stopped));
+      controls.querySelectorAll("[data-strip-step]").forEach((button) => {
+        button.addEventListener("click", () => {
+          setStopped(true);
+          const step = Number(button.dataset.stripStep) * track.clientWidth * 0.8;
+          // 內容首尾相接：先移到等價位置，再平滑捲動，兩個方向都不會碰到盡頭。
+          if (cycleWidth > 0 && track.scrollLeft + step < 0) track.scrollLeft += cycleWidth;
+          else if (cycleWidth > 0 && track.scrollLeft >= cycleWidth) track.scrollLeft -= cycleWidth;
+          track.scrollBy({ left: step, behavior: motion.matches ? "auto" : "smooth" });
+        });
+      });
     }
 
     track.addEventListener("touchstart", () => {
@@ -78,6 +105,7 @@
       }
     });
     motion.addEventListener("change", () => {
+      if (toggle) toggle.hidden = motion.matches;
       if (motion.matches) setMoving(false);
     });
     window.addEventListener("resize", measure);

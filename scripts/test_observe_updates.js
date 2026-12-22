@@ -93,6 +93,9 @@ async function testSuccessReplacesFallbackAtomically() {
   assert.equal(view.status.dataset.observeMode, 'live');
   assert.equal(view.rows[0].children[0].children.length, 1);
   assert.equal(link.children[0].tagName, 'img');
+  const [title, date] = link.children[1].children;
+  assert.equal(title.textContent, '社團成果發表～');
+  assert.equal(date.textContent, '2026/07/16');
 }
 
 function testKeepsAllImagePostsWithinThePastYear() {

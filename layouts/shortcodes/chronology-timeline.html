@@ -11,9 +11,23 @@
 {{ with site.Data.generated.last_sync }}{{ $synced := time.Format "2006/01/02" .updated_at }}
 <p class="data-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>目前顯示 {{ $synced }} 整理的 {{ len $events }} 筆紀錄</span></p>
 {{ end }}
+{{- /* 依年代分段；assets/js/sheet-live.js 讀到即時資料後會用同樣的結構重畫。 */ -}}
+{{ $sorted := sort $events "sort_date" "desc" }}
+{{ $decades := slice }}
+{{ range $sorted }}{{ $decades = $decades | append (substr .sort_date 0 3) }}{{ end }}
+{{ $decades = uniq $decades }}
+<nav class="chronology-decades" aria-label="跳到年代" data-chronology-decades>
+  {{- range $decade := $decades }}
+  {{- $count := 0 }}{{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}{{ $count = add $count 1 }}{{ end }}{{ end }}
+  <a href="#decade-{{ $decade }}0">{{ $decade }}0 年代<span>{{ $count }}<span class="sr-only"> 筆</span></span></a>
+  {{- end }}
+</nav>
 <div class="chronology-timeline" aria-label="竹韻口琴社編年史時間線" data-sheet-chronology>
   <div class="chronology-list" data-sheet-chronology-list>
-    {{ range sort $events "sort_date" "desc" }}
+    {{ range $decade := $decades }}
+    <section class="chronology-decade" id="decade-{{ $decade }}0" aria-labelledby="decade-{{ $decade }}0-title">
+      <h3 id="decade-{{ $decade }}0-title">{{ $decade }}0 年代</h3>
+      {{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}
       <article class="chronology-item" data-chronology-event data-chronology-id="{{ .id }}">
         <div class="chronology-event-time">
           <time datetime="{{ .sort_date }}" aria-label="{{ .date_label }}">
@@ -26,6 +40,8 @@
           <a class="chronology-source" href="{{ .source_url }}" target="_blank" rel="noopener">{{ .source_label }}</a>
         </div>
       </article>
+      {{ end }}{{ end }}
+    </section>
     {{ end }}
   </div>
 </div>

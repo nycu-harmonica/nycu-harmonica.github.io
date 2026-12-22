@@ -7,53 +7,72 @@ if (card) {
   const name = card.querySelector('[data-discord-name]');
   const description = card.querySelector('[data-discord-description]');
   const copyButton = card.querySelector('[data-copy-invite]');
+  const copyStatus = card.querySelector('[data-copy-status]');
+  const copyURL = card.querySelector('.discord-copy-url');
+  let copyTimer;
 
   const setText = (element, value) => {
     if (element && typeof value === 'string' && value.trim()) element.textContent = value.trim();
   };
 
   const loadDiscord = async () => {
+    card.dataset.live = 'loading';
+    setText(status, '正在取得 Discord 人數……');
+    let timeout;
     try {
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 6000);
+      timeout = window.setTimeout(() => controller.abort(), 6000);
       const response = await fetch(card.dataset.apiUrl, {
         headers: { Accept: 'application/json' },
         mode: 'cors',
         signal: controller.signal,
       });
-      window.clearTimeout(timeout);
       if (!response.ok) throw new Error(`Discord API ${response.status}`);
 
       const invite = await response.json();
       setText(name, invite.guild?.name);
       // 伺服器描述常帶官網網址；這頁本來就在官網上，只留說明文字。
-      setText(description, String(invite.guild?.description || '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s*@\s*/g, '＠'));
+      setText(description, String(invite.guild?.description || '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s*@\s*/g, '，'));
       const onlineCount = Number(invite.approximate_presence_count);
       const memberCount = Number(invite.approximate_member_count);
       if (!(memberCount > 0)) {
         // 拿到 0 或缺值時不顯示人數，避免看起來像沒有人。
         card.dataset.live = 'empty';
-        setText(status, '伺服器已開放加入，進去和大家打聲招呼吧！');
+        setText(status, 'Discord 未提供人數，仍可接受邀請。');
         return;
       }
       setText(online, String(Number.isFinite(onlineCount) ? onlineCount : 0));
       setText(members, String(memberCount));
-      setText(status, '人數由 Discord 即時提供，為約略值。');
+      setText(status, '人數為 Discord 即時估算。');
       card.dataset.live = 'true';
     } catch (error) {
-      setText(status, '暫時無法取得 Discord 人數，邀請連結照常可以使用。');
+      setText(status, '暫時無法取得人數，仍可接受邀請。');
       card.dataset.live = 'false';
+    } finally {
+      window.clearTimeout(timeout);
     }
   };
 
-  copyButton?.addEventListener('click', async () => {
-    const inviteURL = copyButton.dataset.inviteUrl;
+  copyButton.hidden = false;
+  copyButton.addEventListener('click', async () => {
+    window.clearTimeout(copyTimer);
+    copyStatus.classList.remove('sr-only');
+    copyStatus.textContent = '';
+    copyButton.classList.remove('is-copied');
+    copyURL.hidden = true;
     try {
-      await navigator.clipboard.writeText(inviteURL);
-      copyButton.textContent = '已複製邀請連結';
-      window.setTimeout(() => { copyButton.textContent = '複製邀請連結'; }, 2200);
-    } catch (error) {
-      window.location.href = inviteURL;
+      await navigator.clipboard.writeText(copyButton.dataset.inviteUrl);
+      copyStatus.classList.add('sr-only');
+      copyStatus.textContent = '已複製邀請連結';
+      copyButton.classList.add('is-copied');
+      copyTimer = window.setTimeout(() => {
+        copyStatus.textContent = '';
+        copyButton.classList.remove('is-copied');
+      }, 4000);
+    } catch {
+      copyStatus.textContent = '無法自動複製，請手動複製下方連結。';
+      copyURL.hidden = false;
+      copyURL.select();
     }
   });
 
