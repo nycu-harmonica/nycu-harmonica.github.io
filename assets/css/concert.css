@@ -806,7 +806,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 @media (max-width: 639px) {
   /* 手機用一般文字排版，名單超過封面高度後就用滿整欄。 */
   .concert-program__parts, .concert-program__parts > div { display: block; }
-  .concert-program__parts :is(dt, dd) { display: inline; text-wrap: wrap; }
+  .concert-program__parts :is(dt, dd) { display: inline; }
+  .concert-program__parts > div { text-wrap: wrap; }
+  /* 沒有副標的曲目讓名單從封面下緣開始，三個人名就排得進一行。 */
+  .concert-program li:not(.is-finale) .concert-program__heading + .concert-program__parts { clear: right; }
   .concert-program__parts dt { margin-right: 6px; }
   .concert-program li:not(.is-finale) .concert-program__parts > div:not(:first-child) { display: inline-block; margin-right: 18px; }
 }
