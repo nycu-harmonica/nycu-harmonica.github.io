@@ -253,6 +253,7 @@
     var more = root.querySelector(".concert-guestbook__more");
     var page = 1;
     var request;
+    var seen = new Set(); // 已經顯示過的留言編號
     var sent = [];
     var waiting = "留言已送出，正等待自動檢查。";
     var dateFormat = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
@@ -291,7 +292,7 @@
       hint.className = "concert-guestbook__hint";
       hint.textContent = "通過留言板的自動檢查後，這則留言就會在這裡公開。";
       li.append(hint);
-      sent.unshift({ message: message, element: li, at: Date.now() });
+      sent.unshift({ message: message, element: li, at: Date.now(), seen: new Set(seen) });
       list.prepend(li);
     }
 
@@ -323,9 +324,10 @@
           if (reset) list.replaceChildren(...sent.map(function (entry) { return entry.element; }));
           messages.forEach(function (message) {
             if (message.ParentMessageID != null) return;
+            seen.add(message.ID);
             var match = sent.findIndex(function (entry) {
-              // 同名同文的舊留言不算；容許兩邊時鐘差五分鐘。
-              return Date.parse(message.CreatedAt) > entry.at - 5 * 60 * 1000 &&
+              // 送出前就看過的，或明顯更早的同名同文留言都不算；容許兩邊時鐘差五分鐘。
+              return !entry.seen.has(message.ID) && Date.parse(message.CreatedAt) > entry.at - 5 * 60 * 1000 &&
                 sameText(entry.message.Name, message.Name) && sameText(entry.message.Text, message.Text);
             });
             if (match === 0 && status.textContent === waiting) status.textContent = "留言已公開，謝謝你！";

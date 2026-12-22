@@ -559,11 +559,12 @@
     // 內容沒變就不重畫（包含開頁時和靜態版相同的情況），避免打斷正在閱讀或用鍵盤瀏覽的人。
     var shown = Array.from(list.querySelectorAll('[data-chronology-event]')).map(function (item) {
       var source = item.querySelector('.chronology-source');
-      return [item.dataset.chronologyId, item.querySelector('time').getAttribute('aria-label'),
+      var time = item.querySelector('time');
+      return [item.dataset.chronologyId, time.dateTime, time.getAttribute('aria-label'),
         item.querySelector('.chronology-event-statement').textContent, source.textContent, source.href].join('\n');
     });
     var next = events.map(function (row) {
-      return [row.id, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
+      return [row.id, row.sort_date, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
     });
     if (shown.join('\n\n') === next.join('\n\n')) return;
     var focused = doc.activeElement;
@@ -607,7 +608,8 @@
       link.append(decade.name, suffix, count);
       return link;
     }));
-    var target = restore && doc.querySelector(restore);
+    // 原本那筆已被移除時，焦點退到年代列，不掉回頁首。
+    var target = restore && (doc.querySelector(restore) || (nav && nav.querySelector('a')));
     if (target) target.focus({ preventScroll: true });
     // 年代標示由 site.js 依捲動位置更新。
     global.dispatchEvent(new Event('scroll'));
