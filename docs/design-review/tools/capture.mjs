@@ -67,7 +67,7 @@ async function capture(browser, state, sizeName) {
     for (const [action, selector, value] of state.steps || []) {
       if (action === 'pause') { await page.waitForTimeout(value); continue; }
       const target = page.locator(selector).first();
-      if (action === 'clickIfVisible' && await target.count()) await target.click({ timeout: 5000 });
+      if (action === 'clickIfVisible' && await target.count() && !(await page.locator('dialog[open]').count())) await target.click({ timeout: 5000 });
       if (action === 'click') await target.click({ timeout: 5000 });
       if (action === 'fill') await target.fill(value, { timeout: 5000 });
       if (action === 'wait') await target.waitFor({ timeout: 8000 });

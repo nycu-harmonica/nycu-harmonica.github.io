@@ -92,10 +92,16 @@
     var retry = embed.querySelector('[data-embed-retry]');
     if (!frame || !window.fetch) return;
     var slowTimer;
+    // 內容載入完成前先讓說明留在畫面上，再淡入，不讓空白的框閃過去。
+    function hold() { embed.classList.add('is-waiting'); }
+    function reveal() { embed.classList.remove('is-waiting'); }
+    hold();
+    frame.addEventListener('load', reveal);
 
     function watch() {
       slowTimer = window.setTimeout(function () {
         loading.textContent = '載入時間比較久，也可以用旁邊的連結直接開啟';
+        reveal();
       }, 4500);
       window.fetch('https://www.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
         .catch(function () {
@@ -107,6 +113,7 @@
     if (retry) retry.addEventListener('click', function () {
       // 重試時一定先把 iframe 放回來，避免只有確認連線的請求被擋時看不到內容。
       embed.classList.remove('is-failed');
+      reveal();
       frame.src = frame.src;
       if (navigator.onLine === false) embed.classList.add('is-failed');
     });
@@ -146,14 +153,6 @@
     }, { passive: true });
   }
 
-  // 「詢問竹韻」浮動鈕在頁尾出現時讓位（頁尾本身就有聯絡方式）。
-  var launch = document.getElementById('website-agent-launch');
-  var footer = document.querySelector('.site-footer');
-  if (launch && footer && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      launch.classList.toggle('is-docked', entries[0].isIntersecting);
-    }, { rootMargin: '0px 0px -40px 0px' }).observe(footer);
-  }
   // 限時區塊:過期(data-expires)就隱藏,不必等網站重新建置
   document.querySelectorAll('[data-expires]').forEach(function (el) {
     var expires = Date.parse(el.dataset.expires || '');

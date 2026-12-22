@@ -39,16 +39,21 @@
   </div>
   <div class="concert-top">
     <p>{{ range $i, $host := $concert.hosts }}{{ if $i }}<span aria-hidden="true"> × </span><span class="sr-only">與</span>{{ end }}<a href="{{ $host.url }}"{{ if not (hasPrefix $host.url site.BaseURL) }} target="_blank" rel="noopener"{{ end }}>{{ $host.name }}</a>{{ end }}</p>
-    <a class="concert-top__home" href="{{ site.Home.RelPermalink }}">回首頁</a>
+    <a class="concert-top__home" href="{{ site.Home.RelPermalink }}">竹韻首頁</a>
   </div>
   <div class="concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
-    <div class="concert-hero__cta">
-      <a class="concert-button" href="#shows">看演出回顧
+    <nav class="concert-hero__cta" aria-label="演出回顧">
+      {{- range $concert.events }}
+      <a href="#show-{{ .id }}">
+        <time datetime="{{ .date }}">{{ time.Format "1.02" .date }}</time>
+        <span>{{ .title }}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg>
+        <span class="sr-only">場次與曲目</span>
       </a>
-    </div>
+      {{- end }}
+    </nav>
     {{- with $concert.poster }}
     <a class="concert-download" id="poster" href="{{ . | relURL }}" download="{{ $concert.title }}海報.jpg">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下載海報
@@ -59,25 +64,25 @@
 
 <main id="main">
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
-    <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻官網首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt="">官網</a>
+    <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""><b>竹韻<span>首頁</span></b></a>
     <a href="#shows"><span>場次與</span>曲目</a>
     <a href="#album"><span>共享</span>相簿</a>
     {{ with $concert.credits }}<a href="#credits"><span>製作</span>名單</a>{{ end }}
     <a href="#support">支持<span>竹韻</span></a>
     {{ with $concert.guestbook }}<a href="#guestbook">留言<span>板</span></a>{{ end }}
-    <a class="concert-nav__edge" href="#top" aria-label="回到頁首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg>頁首</a>
+    <a class="concert-nav__edge" href="#top" aria-label="回頂端"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><b><span>回</span>頂端</b></a>
   </nav>
   <section class="concert-shows" id="shows" aria-labelledby="shows-title">
     <div class="concert-wrap">
       <h2 class="sr-only" id="shows-title">場次與曲目</h2>
-      <div class="concert-tabs" role="tablist" aria-label="選擇場次">
+      <div class="concert-tabs" role="navigation" aria-label="選擇場次">
         {{- range $i, $e := $concert.events }}
         {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
-        <a class="concert-tab" role="tab" id="tab-{{ .id }}" href="#show-{{ .id }}" aria-controls="panel-{{ .id }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}"><b>{{ $start.Format "1.02" }}</b><span>{{ .title }}</span>{{ with .cancellation }}<span class="concert-tab__cancellation">{{ . }}</span>{{ end }}</a>
+        <a class="concert-tab" id="tab-{{ .id }}" href="#show-{{ .id }}" aria-controls="panel-{{ .id }}"><b>{{ $start.Format "1.02" }}</b><span>{{ .title }}</span>{{ with .cancellation }}<span class="concert-tab__cancellation">{{ . }}</span>{{ end }}</a>
         {{- end }}
       </div>
       {{- range $i, $e := $concert.events }}
-      <div class="concert-panel" role="tabpanel" id="panel-{{ .id }}" aria-labelledby="tab-{{ .id }}" tabindex="0"{{ if ne $i 0 }} data-inactive{{ end }}>
+      <div class="concert-panel" role="region" id="panel-{{ .id }}" aria-labelledby="tab-{{ .id }}" tabindex="0">
         {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
         {{- $end := time.AsTime (printf "%sT%s:00+08:00" .date .end) }}
         <div class="concert-show"{{ if .cancellation }} data-cancelled{{ end }} id="show-{{ .id }}" data-start="{{ $start.Format "2006-01-02T15:04:05-07:00" }}" data-end="{{ $end.Format "2006-01-02T15:04:05-07:00" }}">
@@ -159,8 +164,6 @@
         {{- $halves := slice . }}
         {{- with $secondHalf }}{{ $halves = $halves | append . }}{{ end }}
         {{- $number := 0 }}
-        {{- $showCovers := false }}
-        {{- range $halves }}{{ range . }}{{ if and (reflect.IsMap .) .cover }}{{ $showCovers = true }}{{ end }}{{ end }}{{ end }}
         {{- range $half, $songs := $halves }}
         {{- if $half }}<p class="concert-program__intermission">中場休息{{ with $intermissionMinutes }}（{{ . }} 分鐘）{{ end }}</p>{{ end }}
         <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}"{{ if $half }} start="{{ add $number 1 }}"{{ end }}>
@@ -170,7 +173,7 @@
           <li class="is-pending"><span class="concert-program__num" aria-hidden="true">…</span><div><h4>{{ $s.title }}</h4></div></li>
           {{- continue }}
           {{- end }}
-          <li{{ if or $s.finale $showCovers }} class="{{ if $s.finale }}is-finale{{ end }}{{ if $showCovers }}{{ if $s.finale }} {{ end }}has-cover{{ end }}"{{ end }}>
+          <li{{ if $s.finale }} class="is-finale"{{ end }}>
             {{- if $unordered }}
             <span class="concert-program__num" aria-hidden="true">・</span>
             {{- else }}
@@ -178,22 +181,29 @@
             <span class="concert-program__num">{{ printf "%02d" $number }}</span>
             {{- end }}
             <div class="concert-program__entry">
-              {{- with $s.cover }}
+              {{- if or $s.cover $s.youtube }}
               {{- if $s.youtube }}
               {{/* 有錄影的曲目：點封面和點曲名一樣開啟播放視窗。 */}}
               <a class="concert-program__cover" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video-cover aria-label="聆聽〈{{ $s.title }}〉">
               {{- else }}
-              <a class="concert-program__cover" href="{{ .url }}" data-cover-credit="{{ .credit }}" aria-label="{{ $s.title }}，{{ .credit }}">
+              <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $s.title }}，{{ $s.cover.credit }}">
               {{- end }}
+                {{- with $s.cover }}
                 <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" decoding="async">
+                {{- else }}
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 23V9l15-4v15M10 13l15-4"/><ellipse cx="7" cy="23" rx="3" ry="2.5"/><ellipse cx="22" cy="20" rx="3" ry="2.5"/></svg>
+                {{- end }}
               </a>
               {{- end }}
               <div class="concert-program__heading">
                 {{- with $s.title }}
+                {{/* 調名、編號、稱謂與樂章之間保留不換行空格。 */}}
+                {{- $title := replaceRE `\b([A-G]) (Major|Minor)\b` "$1\u00a0$2" . }}
+                {{- $title = replaceRE `\b(No\.|[A-Z]\.|Mr\.|[IVX]+,) ` "$1\u00a0" $title }}
                 <h4>
                   {{- with $s.youtube }}
-                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $s.title }}"><span class="concert-play-mark" aria-hidden="true"></span><span>{{ $s.title }}<span class="sr-only">，播放演出錄影</span></span></a>
-                  {{- else }}{{ . }}{{ end }}
+                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}{{ if not $unordered }}・第 {{ $number }} 首{{ end }}"><span class="concert-play-mark" aria-hidden="true"></span><span>{{ $title }}<span class="sr-only">，播放演出錄影</span></span></a>
+                  {{- else }}{{ $title }}{{ end }}
                 </h4>
                 {{- end }}
                 {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
@@ -210,7 +220,7 @@
               {{- with $s.clubs }}
               <div class="concert-program__logos">
                 {{- range where $accounts "id" "in" . }}
-                <span><img src="{{ .avatar | relURL }}" width="22" height="22" alt="" loading="lazy" decoding="async">{{ .name }}</span>
+                <span>{{ if ne .id $concert.guest_ensemble.id }}<img src="{{ .avatar | relURL }}" width="22" height="22" alt="" loading="lazy" decoding="async">{{ end }}{{ .name }}</span>
                 {{- end }}
               </div>
               {{- end }}
@@ -231,11 +241,12 @@
   </dialog>
 
   {{/* 演出錄影播放視窗：由 concert.js 開啟；沒有 JavaScript 時「聆聽」直接連到 YouTube。 */}}
-  <dialog class="concert-video-dialog" aria-labelledby="concert-video-title">
+  <dialog class="concert-video-dialog" aria-labelledby="concert-video-title" aria-describedby="concert-video-position">
     <div class="concert-video-dialog__head">
       <img class="concert-video-dialog__cover" alt="" hidden>
-      <div class="concert-video-dialog__titles">
-        <h2 id="concert-video-title" aria-live="polite"></h2>
+      <div class="concert-video-dialog__titles" aria-live="polite" aria-atomic="true">
+        <p id="concert-video-position" hidden></p>
+        <h2 id="concert-video-title"></h2>
         <p class="concert-video-dialog__by" hidden></p>
       </div>
       <form method="dialog"><button class="concert-video-dialog__close" aria-label="關閉影片">×</button></form>
@@ -389,10 +400,11 @@
   <section class="concert-guestbook" id="guestbook" aria-labelledby="guestbook-title">
     <div class="concert-wrap concert-guestbook__inner" data-guestbook="{{ . }}">
       <h2 id="guestbook-title">留言板</h2>
+      <p class="concert-guestbook__privacy" id="guestbook-privacy">名字和留言都會公開，歡迎用暱稱。</p>
       <form class="concert-guestbook__form" action="https://guestbooks.meadow.cafe/guestbook/{{ . }}/submit" method="post">
         <label class="concert-guestbook__field">
           <span>名字<small>必填，最多 40 字</small></span>
-          <input type="text" name="name" maxlength="40" autocomplete="nickname" required>
+          <input type="text" name="name" maxlength="40" autocomplete="nickname" aria-describedby="guestbook-privacy" required>
         </label>
         <label class="concert-guestbook__field">
           <span>留言<small>必填，最多 1,000 字</small></span>

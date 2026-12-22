@@ -160,7 +160,7 @@ const flows = {
   },
   async 'failed question can be retried in place'() {
     const { page, close } = await open('/', { agent: 'error', width: 1440, height: 900 });
-    await page.click('#website-agent-launch');
+    await page.click('#site-nav [data-agent-open]');
     await page.locator('deep-chat:not([hidden])').waitFor();
     await page.locator('[data-agent-question]').first().click();
     const again = page.locator('#website-agent-sources button');

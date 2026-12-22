@@ -42,7 +42,7 @@
   --radius-lg: 16px;
   --shadow: 0 1px 2px rgba(8, 47, 60, 0.06), 0 6px 18px rgba(8, 47, 60, 0.07);
   --shadow-lg: 0 18px 44px rgba(8, 47, 60, 0.16);
-  --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
   --content: 44rem;
 }
 
@@ -250,11 +250,12 @@ p, li { text-wrap: pretty; }
   .site-nav ul { display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
   .site-nav a { min-height: 44px; padding: 0 0.75rem; }
   .site-nav a[aria-current]:not(.nav-cta) { box-shadow: inset 0 -3px 0 var(--amber-400); border-radius: 8px 8px 4px 4px; }
-  .site-nav .nav-phone-item { display: none; }
+  .site-nav button { width: auto; min-height: 44px; padding: 0 0.75rem; }
   .site-nav .nav-cta-item { display: block; margin-inline-start: 0.5rem; }
   .site-nav a.nav-cta { padding: 0 1.1rem; border-radius: 999px; }
 }
 
+@media (min-width: 860px) and (max-width: 1079px) { .site-nav .nav-ask-item { display: none; } }
 @media (min-width: 860px) and (max-width: 959px) { .site-nav .nav-contact-item { display: none; } }
 
 /* ---------- Buttons ---------- */
@@ -431,8 +432,10 @@ p, li { text-wrap: pretty; }
 .home-about { display: grid; gap: 1.25rem 3rem; align-items: start; }
 .home-about .prose { max-width: var(--content); }
 .home-about .prose p { margin: 0.65rem 0 0.25rem; }
+.home-visit img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.home-visit > div { padding: 1.1rem 1.3rem; }
 .home-visit {
-  padding: 1.1rem 1.3rem;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -489,7 +492,7 @@ p, li { text-wrap: pretty; }
 .observe-update-media:hover img { opacity: 0.86; }
 /* 說明文字跟著圖片寬度走，不把直式圖片撐寬。 */
 .observe-update-caption { display: grid; gap: 0.1rem; width: 0; min-width: 100%; padding: 0.5rem 0.1rem 0; font-size: 0.9rem; line-height: 1.5; }
-.observe-update-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.observe-update-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
 .observe-update-media:hover .observe-update-title { color: var(--link); text-decoration: underline; }
 .observe-update-date { color: var(--ink-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 /* 即時資料讀取成功時只留給報讀軟體；顯示的是備援資料時才讓所有人看到。 */
@@ -571,7 +574,7 @@ p, li { text-wrap: pretty; }
   /* Google 會把長活動名稱切在右緣：以較寬的版面載入再等比縮小，一列多放幾個字。 */
   .calendar-embed { height: 496px; }
   .calendar-embed.is-failed { height: auto; }
-  .calendar-embed iframe { width: 122%; height: 122%; transform: scale(0.82); transform-origin: 0 0; }
+  .calendar-embed iframe { width: 100%; height: 100%; zoom: 0.82; }
 }
 @media (min-width: 860px) { .calendar-embed iframe { height: 540px; } }
 @media (prefers-color-scheme: dark) {
@@ -596,6 +599,8 @@ p, li { text-wrap: pretty; }
   line-height: 1;
 }
 .embed-failed-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.5rem; }
+[data-embed] iframe { transition: opacity 0.25s ease-out; }
+[data-embed].is-waiting iframe { opacity: 0; }
 .is-failed iframe, .is-failed .calendar-loading { display: none; }
 .is-failed .embed-failed { display: grid; }
 .is-failed .calendar-fallback, .is-failed .donate-fallback { position: static; padding: 2.5rem 1.25rem; background: var(--surface-2); }
@@ -663,7 +668,7 @@ p, li { text-wrap: pretty; }
 .participate-steps li:not(:last-child)::after { content: ""; position: absolute; top: 2.75rem; bottom: 0.65rem; left: calc(1.25rem - 1px); width: 2px; background: var(--line); }
 .participate-steps h3 { margin: 0; color: var(--heading); font-size: 1.2rem; line-height: 1.75; }
 .participate-steps p { max-width: 38rem; margin: 0.25rem 0 0; }
-.participate-steps a { text-decoration: underline; }
+.participate-steps a { text-decoration: underline; white-space: nowrap; }
 .participate-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
 .participate-card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .participate-card-body { display: grid; gap: 0.75rem; padding: 1.25rem; }
@@ -688,7 +693,7 @@ p, li { text-wrap: pretty; }
 .not-found-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.5rem 0 0; padding: 0.75rem 0 0; border-top: 1px solid var(--line); list-style: none; }
 .not-found-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .not-found-contact { margin: 0.5rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
-.not-found-contact a { text-decoration: underline; }
+.not-found-contact a { text-decoration: underline; white-space: nowrap; }
 @media (min-width: 760px) {
   .not-found { grid-template-columns: minmax(0, 18rem) minmax(0, 34rem); justify-content: center; }
   .not-found img { width: 100%; }
@@ -814,6 +819,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-embed .calendar-loading { width: fit-content; margin-inline: auto; }
 .donate-ways { order: 3; }
 .donate-intro p { margin-bottom: 0.25rem; }
+/* 手機的捐琴與合作排在長表單後面，先給一個直達連結。 */
+.donate-skip { order: 1; margin-top: -1rem; }
+@media (min-width: 960px) { .donate-skip { display: none; } }
 .donate-frame {
   position: relative;
   display: block;
@@ -1060,6 +1068,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 }
 .chronology-timeline { margin: 0 0 2rem; --time: 9.5rem; --gap: 2rem; }
 .data-status a { flex: none; margin-left: 0.75rem; }
+@media (max-width: 639px) { .data-status:has(a) { flex-wrap: wrap; } .data-status:has(a) > [data-status-text] { flex: 1 1 calc(100% - 1.2rem); } .data-status a { margin-left: 1.15rem; } }
 .chronology-decade { scroll-margin-top: 8.5rem; padding-top: 1.75rem; }
 .prose .chronology-decade h2 { margin: 0 0 0.5rem; color: var(--heading); font-size: 1.3rem; }
 .chronology-item {
@@ -1128,28 +1137,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 }
 
 /* ---------- 公開問答 ---------- */
-.website-agent-launch {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 45;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 48px;
-  padding: 0.65rem 1.1rem;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 999px;
-  color: #fff;
-  background: var(--brand-800);
-  box-shadow: 0 6px 20px rgba(8, 47, 60, 0.3);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.website-agent-launch::before { content: "?"; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--amber-400); color: #1c2a2f; font-size: 0.85rem; font-weight: 900; }
-.website-agent-launch:hover { background: var(--brand-700); }
-
 .website-agent-dialog {
   width: min(420px, calc(100vw - 1.5rem));
   max-width: none;
@@ -1194,13 +1181,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   cursor: pointer;
 }
 .website-agent-close:hover { background: rgba(255, 255, 255, 0.1); }
-.website-agent-suggestions {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-  padding: 0 0.85rem 0.75rem;
-  background: var(--surface-2);
-}
+.website-agent-intro { padding: 1rem 0.95rem 0; background: var(--surface-2); }
+.website-agent-intro p { margin: 0 0 0.75rem; }
+.website-agent-suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .website-agent-suggestions button {
   flex: 0 0 auto;
   min-height: 44px;
@@ -1208,9 +1191,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--heading);
-  background: var(--surface-2);
+  background: var(--surface);
   font: inherit;
   font-size: 0.95rem;
+  font-weight: 650;
   cursor: pointer;
 }
 .website-agent-suggestions button:hover { border-color: var(--link); }
@@ -1247,7 +1231,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   font-size: 0.92rem;
 }
 .website-agent-sources[hidden] { display: none; }
-.website-agent-sources a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline; }
+.website-agent-sources > span { flex: 1 0 100%; }
+.website-agent-sources a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.95rem; font-weight: 650; }
 .website-agent-sources .btn { flex: 1 0 100%; }
 .website-agent-footer {
   display: flex;
@@ -1273,11 +1258,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   cursor: pointer;
 }
 .website-agent-footer button:hover { text-decoration: underline; }
-/* 內容欄旁邊放不下浮動鈕時就不浮動，改從選單與頁尾開啟，不蓋住內文。 */
-@media (max-width: 1279px) { .website-agent-launch { display: none; } }
-/* 捲到頁尾時讓位，頁尾本身就有入口。 */
-.website-agent-launch.is-docked { opacity: 0; pointer-events: none; transform: translateY(0.5rem); }
-.website-agent-launch { transition: opacity 0.2s, transform 0.2s, background-color 0.15s; }
 @media (min-width: 640px) {
   .website-agent-dialog { margin: auto 1.5rem 1.5rem auto; }
 }
@@ -1375,10 +1355,21 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .section { padding-top: 2.25rem; padding-bottom: 2.25rem; }
 }
 
+/* ---------- 進出場 ---------- */
+/* 只做短距離的淡入，讓人看得出東西從哪裡來；減少動態效果時一律關閉（見下方）。 */
+@keyframes rise-in { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+@keyframes fade-in { from { opacity: 0; } }
+dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+dialog[open]::backdrop { animation: fade-in 0.22s ease-out; }
+.site-nav.open ul { animation: drop-in 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.is-failed .embed-failed { animation: fade-in 0.25s ease-out; }
+.btn:active, .strip-controls button:active, .dialog-close:active { transform: scale(0.97); }
+
 /* ---------- 減少動態效果 ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  *, *::before, *::after, ::backdrop {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

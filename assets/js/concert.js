@@ -60,7 +60,10 @@
         history.replaceState(null, "", tab.getAttribute("href"));
       }
     }
+    tabs[0].parentElement.setAttribute("role", "tablist");
     tabs.forEach(function (tab, i) {
+      tab.setAttribute("role", "tab");
+      panelOf(tab).setAttribute("role", "tabpanel");
       tab.addEventListener("click", function (event) {
         event.preventDefault();
         select(tab);
@@ -123,6 +126,7 @@
     var dialog = document.querySelector(".concert-video-dialog");
     if (!dialog || typeof dialog.showModal !== "function") return;
     var heading = dialog.querySelector("h2");
+    var position = dialog.querySelector("#concert-video-position");
     var cover = dialog.querySelector(".concert-video-dialog__cover");
     var by = dialog.querySelector(".concert-video-dialog__by");
     var external = dialog.querySelector(".concert-video-dialog__external");
@@ -137,6 +141,8 @@
       index = i;
       var link = queue[i];
       external.href = link.href;
+      position.textContent = link.getAttribute("data-video-position") || "";
+      position.hidden = !position.textContent;
       heading.textContent = link.getAttribute("data-video-title");
       var song = link.closest("li");
       var art = song && song.querySelector(".concert-program__cover img");
@@ -257,7 +263,7 @@
       li.querySelector(".concert-guestbook__meta").append(label);
       var hint = document.createElement("p");
       hint.className = "concert-guestbook__hint";
-      hint.textContent = "處理完成後，其他人才能看到這則留言。";
+      hint.textContent = "通過留言板的自動檢查後，這則留言就會在這裡公開。";
       li.append(hint);
       sent.unshift({ message: message, element: li });
       list.prepend(li);

@@ -2,7 +2,6 @@
   'use strict';
 
   var configElement = document.getElementById('website-agent-config');
-  var launch = document.getElementById('website-agent-launch');
   var dialog = document.getElementById('website-agent-dialog');
   var chat = document.getElementById('website-agent-chat');
   var loading = document.getElementById('website-agent-loading');
@@ -11,14 +10,14 @@
   var clear = document.getElementById('website-agent-clear');
   var loadingText = document.querySelector('[data-agent-loading-text]');
   var help = document.getElementById('website-agent-help');
+  var footerBar = document.getElementById('website-agent-footer');
   var retry = document.getElementById('website-agent-retry');
-  if (!configElement || !launch || !dialog || !chat || !loading || !sources) return;
+  if (!configElement || !dialog || !chat || !loading || !sources) return;
 
   var config;
   try {
     config = JSON.parse(configElement.textContent || '{}');
   } catch (_error) {
-    launch.hidden = true;
     return;
   }
   function endpointAllowed(value) {
@@ -33,7 +32,6 @@
     }
   }
   if (!endpointAllowed(config.endpoint || '') || !config.componentUrl) {
-    launch.hidden = true;
     return;
   }
 
@@ -138,6 +136,8 @@
   async function ask(body, signals) {
     var messages = normaliseMessages(body);
     var latest = messages[messages.length - 1];
+    if (suggestions) suggestions.hidden = true;
+    if (clear) clear.hidden = false;
     if (!latest || latest.role !== 'user') {
       await signals.onResponse({ error: '請輸入 1 到 500 個字的問題。' });
       return;
@@ -205,7 +205,7 @@
     chat.submitButtonStyles = {
       submit: { container: submitContainer('var(--amber-400)'), svg: submitIcon('#1c2a2f') },
       disabled: { container: submitContainer('var(--surface-sunk)'), svg: submitIcon('var(--ink-soft)') },
-      loading: { container: submitContainer('var(--amber-400)') },
+      loading: { container: submitContainer('var(--amber-400)'), svg: { content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#1c2a2f"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></g></svg>', styles: { default: { filter: 'none', width: '1.35rem' } } } },
       stop: { container: submitContainer('var(--amber-400)'), svg: submitIcon('#1c2a2f') },
       tooltip: { text: '送出問題' }
     };
@@ -222,7 +222,6 @@
       // 訊息靠近輸入框排列，相關連結就在最新回答的下方。
       '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; } #messages > :first-child { margin-top: auto; }';
     chat.remarkable = { html: false, breaks: true, linkTarget: '_blank' };
-    chat.introMessage = { text: '想知道怎麼加入、社課或最近活動嗎？我會根據網站上的公開資料回答。' };
     chat.errorMessages = { displayServiceErrorMessages: true, overrides: { default: '竹韻問答目前暫時無法使用。' } };
     chat.images = false;
     chat.gifs = false;
@@ -248,6 +247,7 @@
         componentPromise = undefined;
         loadingText.textContent = '問答介面沒有載入成功，可能是網路不穩。';
         help.hidden = false;
+        if (footerBar) footerBar.hidden = true;
         if (suggestions) suggestions.hidden = true;
         throw new Error('Deep Chat failed to load');
       });
@@ -255,12 +255,11 @@
     return componentPromise;
   }
 
-  // 頁首選單與頁尾也有入口；窄螢幕不放浮動鈕，避免蓋住內文。
+  // 入口在頁首選單與頁尾，不用浮動鈕，避免蓋住內文。
   document.querySelectorAll('[data-agent-entry]').forEach(function (entry) { entry.hidden = false; });
   document.querySelectorAll('[data-agent-open]').forEach(function (button) {
     button.addEventListener('click', openDialog);
   });
-  launch.addEventListener('click', openDialog);
 
   function openDialog() {
     if (typeof dialog.showModal === 'function') dialog.showModal();
@@ -273,6 +272,7 @@
     help.hidden = true;
     ensureComponent().then(function () {
       if (suggestions) suggestions.hidden = false;
+      if (footerBar) footerBar.hidden = false;
       chat.focusInput();
     }).catch(function () {});
   });
@@ -287,7 +287,6 @@
       if (!button) return;
       ensureComponent().then(function () {
         chat.submitUserMessage({ text: button.getAttribute('data-agent-question') || '' });
-        suggestions.hidden = true;
       }).catch(function () {});
     });
   }
@@ -296,6 +295,7 @@
     clear.addEventListener('click', function () {
       if (typeof chat.clearMessages === 'function') chat.clearMessages();
       setSources([]);
+      clear.hidden = true;
       if (suggestions) suggestions.hidden = false;
       if (typeof chat.focusInput === 'function') chat.focusInput();
     });

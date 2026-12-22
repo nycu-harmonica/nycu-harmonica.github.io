@@ -1,7 +1,3 @@
-<button class="website-agent-launch" id="website-agent-launch" type="button" aria-haspopup="dialog" aria-controls="website-agent-dialog">
-  <span>詢問竹韻</span>
-</button>
-
 <dialog class="website-agent-dialog" id="website-agent-dialog" aria-labelledby="website-agent-title">
   <div class="website-agent-shell">
     <header class="website-agent-header">
@@ -13,6 +9,15 @@
         <button class="website-agent-close" type="submit" aria-label="關閉問答" title="關閉">×</button>
       </form>
     </header>
+
+    <div class="website-agent-intro" id="website-agent-suggestions">
+      <p>想知道怎麼加入、社課或最近活動嗎？點一個問題，或直接在下方輸入。</p>
+      <div class="website-agent-suggestions" role="group" aria-label="常見問題">
+        <button type="button" data-agent-question="我要怎麼加入竹韻口琴社？">如何加入？</button>
+        <button type="button" data-agent-question="社課的時間和地點在哪裡？">社課資訊</button>
+        <button type="button" data-agent-question="最近有什麼活動？">最近活動</button>
+      </div>
+    </div>
 
     <div class="website-agent-chat-stage">
       <div class="website-agent-loading" id="website-agent-loading" role="status">
@@ -30,17 +35,11 @@
       <deep-chat id="website-agent-chat" lang="zh-TW" aria-label="竹韻公開資料問答" hidden></deep-chat>
     </div>
 
-    <div class="website-agent-suggestions" id="website-agent-suggestions" aria-label="常見問題">
-      <button type="button" data-agent-question="我要怎麼加入竹韻口琴社？">如何加入？</button>
-      <button type="button" data-agent-question="社課的時間和地點在哪裡？">社課資訊</button>
-      <button type="button" data-agent-question="最近有什麼活動？">最近活動</button>
-    </div>
-
     <div class="website-agent-sources" id="website-agent-sources" aria-live="polite" hidden></div>
 
-    <div class="website-agent-footer">
+    <div class="website-agent-footer" id="website-agent-footer">
       <p>請勿輸入學號、電話或其他個人資料。</p>
-      <button id="website-agent-clear" type="button">清除對話</button>
+      <button id="website-agent-clear" type="button" hidden>清除對話</button>
     </div>
   </div>
 </dialog>

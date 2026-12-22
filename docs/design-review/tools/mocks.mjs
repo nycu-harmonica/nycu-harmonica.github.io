@@ -23,13 +23,16 @@ const [observe, discord, guestbook, remote] = ['observe.json', 'discord.json', '
 const host404 = readFileSync(join(dir, 'host-404.html'), 'utf8');
 
 // Third-party frames we do not control are drawn as labelled stand-ins.
-const FORM = `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:12px 5%;font:15px/1.6 "Noto Sans CJK TC",sans-serif;color:#202124}div{margin:0 auto 12px;padding:22px 24px;max-width:640px;min-height:206px;box-sizing:border-box;border:1px solid #dadce0;border-radius:8px;background:#fff}h1{margin:0 0 8px;font-size:28px;font-weight:400}p{margin:4px 0}i{display:block;width:55%;margin-top:26px;border-bottom:1px solid #bdc1c6}.top{border-top:10px solid #176b84}</style><div class="top"><h1>捐款確認表單</h1><p>（Google 表單示意，第三方內容）</p></div>${['電子郵件', '姓名', '聯絡電話', '匯款帳號末五碼', '匯款金額', '匯款日期', '有其他想對竹韻口琴社說的話嗎？'].map((q) => `<div>${q}<i></i></div>`).join('')}`;
+const FORM = `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:12px 5%;font:15px/1.6 "Noto Sans CJK TC",sans-serif;color:#202124}div{margin:0 auto 12px;padding:22px 24px;max-width:640px;min-height:196px;box-sizing:border-box;border:1px solid #dadce0;border-radius:8px;background:#fff}h1{margin:0 0 8px;font-size:28px;font-weight:400}p{margin:4px 0}i{display:block;width:55%;margin-top:26px;border-bottom:1px solid #bdc1c6}.top{border-top:10px solid #176b84}</style><div class="top"><h1>捐款確認表單</h1><p>（Google 表單示意，第三方內容）</p></div>${['電子郵件', '姓名', '聯絡電話', '匯款帳號末五碼', '匯款金額', '匯款日期', '有其他想對竹韻口琴社說的話嗎？'].map((q) => `<div>${q}<i></i></div>`).join('')}`;
 const PLAYER = '<!doctype html><meta charset="utf-8"><style>body{margin:0;height:100vh;display:grid;place-items:center;background:#0f0f0f;color:#fff;font:15px "Noto Sans CJK TC",sans-serif}b{display:block;width:68px;height:48px;margin:0 auto 12px;border-radius:12px;background:#f03}</style><p><b></b>YouTube 播放器（第三方內容）</p>';
 const ANSWER = { answer: '零基礎也歡迎。可以先來旁聽一堂社課，決定加入後填寫入社表單；社費一學期 NT$500、一年 NT$1,000。', sources: [{ label: '加入社團', url: 'https://harmonica.nycu.club/participate/' }, { label: 'Discord', url: 'https://harmonica.nycu.club/discord/' }] };
 
 export async function installRoutes(context, base, state) {
   const mode = state.data;
-  const live = (respond, failure = (route) => route.abort('connectionrefused')) => (route) => {
+  // state.delay slows every answer down so recordings show the waiting state.
+  const wait = () => new Promise((done) => setTimeout(done, state.delay || 0));
+  const live = (respond, failure = (route) => route.abort('connectionrefused')) => async (route) => {
+    await wait();
     if (mode === 'loading') return hang();
     if (mode === 'error') return failure(route);
     return respond(route);
@@ -73,11 +76,13 @@ export async function installRoutes(context, base, state) {
   await context.route((url) => url.href in remote, (route) => route.fulfill({ status: 200, headers: CORS, path: join(dir, remote[route.request().url()]) }));
   await context.route('https://discord.com/api/**', live((route) => route.fulfill(json(mode === 'empty'
     ? { guild: { name: discord.guild.name, description: null }, approximate_presence_count: 0, approximate_member_count: 0 } : discord)), failJson));
-  await context.route('https://guestbooks.meadow.cafe/**', (route) => {
+  await context.route('https://guestbooks.meadow.cafe/**', async (route) => {
+    if (route.request().method() === 'POST') await wait();
     if (route.request().method() === 'POST') return route.fulfill(state.submit === 'ok' ? json({ success: true }) : json({ success: false }, 500));
     return live((r) => r.fulfill(json(mode === 'empty' ? { messages: [], pagination: { hasNext: false } } : guestbook)), failJson)(route);
   });
-  await context.route(/\.ts\.net:8443\//, (route) => {
+  await context.route(/\.ts\.net:8443\//, async (route) => {
+    if (route.request().url().endsWith('/ask')) await wait();
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (route.request().url().endsWith('/challenge')) return route.fulfill(json({}, 503));
     return route.fulfill(state.agent === 'error' ? json({}, 503) : json(ANSWER));
