@@ -291,7 +291,7 @@
       hint.className = "concert-guestbook__hint";
       hint.textContent = "通過留言板的自動檢查後，這則留言就會在這裡公開。";
       li.append(hint);
-      sent.unshift({ message: message, element: li });
+      sent.unshift({ message: message, element: li, at: Date.now() });
       list.prepend(li);
     }
 
@@ -324,7 +324,9 @@
           messages.forEach(function (message) {
             if (message.ParentMessageID != null) return;
             var match = sent.findIndex(function (entry) {
-              return sameText(entry.message.Name, message.Name) && sameText(entry.message.Text, message.Text);
+              // 同名同文的舊留言不算；容許兩邊時鐘差五分鐘。
+              return Date.parse(message.CreatedAt) > entry.at - 5 * 60 * 1000 &&
+                sameText(entry.message.Name, message.Name) && sameText(entry.message.Text, message.Text);
             });
             if (match === 0 && status.textContent === waiting) status.textContent = "留言已公開，謝謝你！";
             if (match !== -1) sent.splice(match, 1)[0].element.remove();

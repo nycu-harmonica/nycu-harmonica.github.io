@@ -127,6 +127,8 @@
 
   function setWaiting(waiting) {
     if (progress) progress.hidden = !waiting;
+    // 等回答時先不能清除，避免清掉之後舊回答又冒出來。
+    if (clear) clear.disabled = waiting;
   }
 
   function normaliseMessages(body) {
@@ -251,6 +253,8 @@
     chat.speechToText = false;
     chat.textToSpeech = false;
     chat.hidden = false;
+    if (suggestions) suggestions.hidden = false;
+    if (footerBar) footerBar.hidden = false;
     loading.hidden = true;
   }
 
@@ -279,7 +283,12 @@
     button.addEventListener('click', openDialog);
   });
 
-  function openDialog() {
+  function openDialog(event) {
+    // 從手機選單打開時，選單已經收起，關閉視窗後把焦點還給選單鈕。
+    var trigger = event.currentTarget.closest('.site-nav') && document.getElementById('nav-toggle');
+    if (trigger && trigger.offsetParent) {
+      dialog.addEventListener('close', function () { trigger.focus(); }, { once: true });
+    }
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     ensureComponent().then(function () { chat.focusInput(); }).catch(function () {});
@@ -288,11 +297,7 @@
   if (retry) retry.addEventListener('click', function () {
     loadingText.textContent = '正在載入問答介面…';
     help.hidden = true;
-    ensureComponent().then(function () {
-      if (suggestions) suggestions.hidden = false;
-      if (footerBar) footerBar.hidden = false;
-      chat.focusInput();
-    }).catch(function () {});
+    ensureComponent().then(function () { chat.focusInput(); }).catch(function () {});
   });
 
   dialog.addEventListener('click', function (event) {

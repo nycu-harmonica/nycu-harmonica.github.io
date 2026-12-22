@@ -244,7 +244,7 @@ p, li { text-wrap: pretty; }
 .site-nav a.nav-cta[aria-current], .header-donate[aria-current] { border: 2px solid var(--amber-400); background: rgba(255, 255, 255, 0.12); color: #fff; }
 .site-nav :focus-visible { outline-color: #fff; }
 
-@media (min-width: 860px) {
+@media (min-width: 1080px) {
   .nav-toggle { display: none; }
   .site-nav { display: block; position: static; max-height: none; overflow: visible; padding-inline: 0; }
   .site-nav ul { display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
@@ -255,8 +255,6 @@ p, li { text-wrap: pretty; }
   .site-nav a.nav-cta { padding: 0 1.1rem; border-radius: 999px; }
 }
 
-@media (min-width: 860px) and (max-width: 1079px) { .site-nav .nav-ask-item { display: none; } }
-@media (min-width: 860px) and (max-width: 959px) { .site-nav .nav-contact-item { display: none; } }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -288,7 +286,7 @@ p, li { text-wrap: pretty; }
 .btn-large { min-height: 52px; padding: 0.7rem 1.6rem; font-size: 1.05rem; }
 .btn-small { min-height: 40px; padding: 0.35rem 1rem; font-size: 0.92rem; }
 .header-donate { margin-inline: auto 0.4rem; padding-inline: 0.7rem; white-space: nowrap; }
-@media (min-width: 860px) {
+@media (min-width: 1080px) {
   .header-donate { display: none; }
 }
 
@@ -1241,6 +1239,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   cursor: pointer;
 }
 .website-agent-footer button:hover { text-decoration: underline; }
+.website-agent-footer button:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
 @media (min-width: 640px) {
   .website-agent-dialog { margin: auto 1.5rem 1.5rem auto; }
 }

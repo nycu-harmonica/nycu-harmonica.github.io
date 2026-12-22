@@ -3,7 +3,7 @@
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
   if (toggle && nav) {
-    var desktopMedia = window.matchMedia('(min-width: 860px)');
+    var desktopMedia = window.matchMedia('(min-width: 1080px)');
 
     function setNavOpen(open, returnFocus) {
       nav.classList.toggle('open', open);
@@ -85,38 +85,59 @@
   });
 
   // Google 日曆與表單嵌入：跨網域 iframe 無法得知內容是否成功，所以另外確認連不連得上 Google。
-  // 連不上時收起 iframe，換成可以操作的說明；連得上但比較慢時，只把後方的文字換成「還在載入」。
+  // 兩個 Google 網域都連不上才收起 iframe，換成可以操作的說明；只有其中一個被擋時內容照常顯示。
   document.querySelectorAll('[data-embed]').forEach(function (embed) {
     var frame = embed.querySelector('iframe');
     var loading = embed.querySelector('[data-embed-loading]');
     var retry = embed.querySelector('[data-embed-retry]');
-    if (!frame || !window.fetch) return;
+    if (!frame || !loading || !window.fetch) return;
+    var loadingBox = loading.parentElement;
+    var loadingText = loading.textContent;
     var slowTimer;
-    // 內容載入完成前先讓說明留在畫面上，再淡入，不讓空白的框閃過去。
-    function hold() { embed.classList.add('is-waiting'); }
-    function reveal() { embed.classList.remove('is-waiting'); }
-    hold();
-    // Google 的外框載入後，內容還要再一下子才畫出來。
-    frame.addEventListener('load', function () { window.setTimeout(reveal, 900); });
+    var attempt = 0; // 按一次「重新載入」加一，舊的計時與確認結果就不再算數
+    var shown = false;
 
+    // 內容畫出來之前先讓說明留在畫面上，不讓空白的框閃過去。
+    function reveal() {
+      shown = true;
+      window.clearTimeout(slowTimer);
+      loadingBox.hidden = true;
+      embed.classList.remove('is-waiting');
+    }
+    function fail() {
+      window.clearTimeout(slowTimer);
+      embed.classList.remove('is-waiting');
+      embed.classList.add('is-failed');
+    }
     function watch() {
-      slowTimer = window.setTimeout(function () {
+      var current = attempt;
+      if (!shown) slowTimer = window.setTimeout(function () {
         loading.textContent = '載入時間比較久，也可以用旁邊的連結直接開啟';
-        reveal();
+        embed.classList.remove('is-waiting');
       }, 4500);
-      window.fetch('https://www.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
-        .catch(function () {
-          window.clearTimeout(slowTimer);
-          embed.classList.add('is-failed');
-        });
+      Promise.all(['https://www.google.com/generate_204', 'https://www.gstatic.com/generate_204'].map(function (url) {
+        return window.fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
+          .then(function () { return true; }, function () { return false; });
+      })).then(function (reached) {
+        if (current === attempt && !reached[0] && !reached[1]) fail();
+      });
     }
 
+    embed.classList.add('is-waiting');
+    // Google 的外框載入後，內容還要再一下子才畫出來。
+    frame.addEventListener('load', function () {
+      var current = attempt;
+      window.setTimeout(function () { if (current === attempt && !embed.classList.contains('is-failed')) reveal(); }, 900);
+    });
     if (retry) retry.addEventListener('click', function () {
-      // 重試時一定先把 iframe 放回來，避免只有確認連線的請求被擋時看不到內容。
+      attempt += 1;
+      shown = false;
       embed.classList.remove('is-failed');
-      reveal();
+      embed.classList.add('is-waiting');
+      loadingBox.hidden = false;
+      loading.textContent = loadingText;
       frame.src = frame.src;
-      if (navigator.onLine === false) embed.classList.add('is-failed');
+      watch();
     });
 
     if ('IntersectionObserver' in window) {

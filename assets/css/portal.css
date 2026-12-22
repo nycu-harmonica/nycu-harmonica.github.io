@@ -1224,8 +1224,6 @@
 .portal-fullscreen-button:focus-visible { outline-color: var(--amber-400); }
 .portal-fullscreen-button:hover { background: var(--portal-blue); }
 
-.portal-screen main:fullscreen .portal-screen-controls { display: none; }
-
 @media (prefers-reduced-motion: reduce) {
   .portal-screen-program li { transition: none; }
   .portal-story-slide { transition: none; }

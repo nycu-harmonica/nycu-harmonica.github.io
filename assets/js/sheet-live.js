@@ -556,10 +556,21 @@
     if (!root) return;
     var list = root.querySelector('[data-sheet-chronology-list]');
     if (!list) return;
-    // 每 60 秒會重讀一次；內容沒變就不重畫，避免打斷正在閱讀或用鍵盤瀏覽的人。
-    var signature = JSON.stringify(events);
-    if (list.dataset.sheetSignature === signature) return;
-    list.dataset.sheetSignature = signature;
+    // 內容沒變就不重畫（包含開頁時和靜態版相同的情況），避免打斷正在閱讀或用鍵盤瀏覽的人。
+    var shown = Array.from(list.querySelectorAll('[data-chronology-event]')).map(function (item) {
+      var source = item.querySelector('.chronology-source');
+      return [item.dataset.chronologyId, item.querySelector('time').getAttribute('aria-label'),
+        item.querySelector('.chronology-event-statement').textContent, source.textContent, source.href].join('\n');
+    });
+    var next = events.map(function (row) {
+      return [row.id, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
+    });
+    if (shown.join('\n\n') === next.join('\n\n')) return;
+    var focused = doc.activeElement;
+    var focusedItem = focused && list.contains(focused) && focused.closest('[data-chronology-event]');
+    var focusedDecade = focused && focused.closest && focused.closest('[data-chronology-decades] a');
+    var restore = focusedItem ? '[data-chronology-id="' + focusedItem.dataset.chronologyId + '"] .chronology-source'
+      : focusedDecade ? '[data-chronology-decades] a[href="' + focusedDecade.getAttribute('href') + '"]' : '';
     var decades = [];
     events.forEach(function (row) {
       var name = row.sort_date.slice(0, 3) + '0';
@@ -596,6 +607,10 @@
       link.append(decade.name, suffix, count);
       return link;
     }));
+    var target = restore && doc.querySelector(restore);
+    if (target) target.focus({ preventScroll: true });
+    // 年代標示由 site.js 依捲動位置更新。
+    global.dispatchEvent(new Event('scroll'));
   }
 
   // 社史限時回報:表單回覆分頁的寬鬆讀取。只做展示消毒(純文字 + https 連結),

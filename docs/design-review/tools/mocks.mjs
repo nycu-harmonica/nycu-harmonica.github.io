@@ -51,7 +51,7 @@ export async function installRoutes(context, base, state) {
     });
   }
   await context.route(/calendar\.google\.com\/calendar\/embed\?/, live((route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: calendarHtml })));
-  await context.route('https://www.google.com/generate_204', live((route) => route.fulfill({ status: 204 })));
+  await context.route(/^https:\/\/www\.(google|gstatic)\.com\/generate_204$/, live((route) => route.fulfill({ status: 204 })));
   await context.route(/docs\.google\.com\/forms\//, live((route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: FORM })));
   await context.route(/www\.youtube(-nocookie)?\.com\/embed\//, (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: PLAYER }));
   await context.route(/docs\.google\.com\/spreadsheets\/d\/[^/]+\/gviz\/tq/, live((route) => {

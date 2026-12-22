@@ -97,13 +97,18 @@ const flows = {
       await failed.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
       check(await failed.isVisible() && !(await embed.locator('iframe').isVisible()), `${path} embed failure card`);
       await embed.locator('[data-embed-retry]').click();
-      check(await embed.locator('iframe').isVisible(), `${path} embed retry`);
+      await page.waitForTimeout(300);
+      check(await failed.isVisible(), `${path} retry reports a second failure`);
+      await page.context().route(/generate_204/, (route) => route.fulfill({ status: 204 }));
+      await embed.locator('[data-embed-retry]').click();
+      await page.waitForTimeout(300);
+      check(await embed.locator('iframe').isVisible(), `${path} retry recovers`);
       await close();
       const good = await open(path);
       const ok = good.page.locator(selector);
       await ok.scrollIntoViewIfNeeded();
       await good.page.waitForTimeout(5200);
-      check(await ok.locator('iframe').isVisible() && !(await ok.locator('.embed-failed').isVisible()), `${path} embed stays when reachable`);
+      check(await ok.locator('iframe').isVisible() && !(await ok.locator('.embed-failed').isVisible()) && await ok.locator('.calendar-loading').isHidden(), `${path} embed stays when reachable`);
       await good.close();
     }
   },
@@ -129,6 +134,15 @@ const flows = {
     check(await fallback.page.locator('.chronology-item').count() === live && await fallback.page.locator('[data-sheet-status]').getAttribute('data-sheet-mode') === 'fallback', 'chronology fallback keeps every record');
     await fallback.close();
   },
+  async 'live refresh leaves unchanged records and focus alone'() {
+    const { page, close } = await open('/chronology/', { delay: 700 });
+    await page.locator('.chronology-source').nth(3).focus();
+    await page.evaluate(() => { window.firstItem = document.querySelector('.chronology-item'); });
+    await page.waitForTimeout(1500);
+    const kept = await page.evaluate(() => window.firstItem === document.querySelector('.chronology-item') && document.activeElement.matches('.chronology-source'));
+    check(kept && await page.locator('[data-sheet-status]').getAttribute('data-sheet-mode') === 'live', 'chronology keeps nodes and focus');
+    await close();
+  },
   async 'updates explain a failed refresh and keep the last posts'() {
     const { page, close } = await open('/', { data: 'error' });
     const status = page.locator('#observe-updates-status');
@@ -146,7 +160,7 @@ const flows = {
     await good.page.click('#website-agent-clear');
     check(await good.page.locator('#website-agent-suggestions').isVisible(), 'chat clear restores suggestions');
     await good.page.keyboard.press('Escape');
-    check(!(await good.page.locator('#website-agent-dialog').isVisible()), 'chat closes with Escape');
+    check(!(await good.page.locator('#website-agent-dialog').isVisible()) && await good.page.evaluate(() => document.activeElement.id) === 'nav-toggle', 'chat closes with Escape and returns focus');
     await good.close();
     const bad = await open('/', { agent: 'blocked' });
     await bad.page.click('#nav-toggle').then(() => bad.page.click('#site-nav [data-agent-open]'));
