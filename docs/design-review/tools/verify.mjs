@@ -296,10 +296,14 @@ const flows = {
     // The section bar stays put for a moment after a jump; wait that out before reading on.
     await page.evaluate(() => { document.activeElement.blur(); scrollTo({ top: 1200, behavior: 'instant' }); });
     await page.waitForTimeout(1600);
-    await page.evaluate(() => scrollBy({ top: 300, behavior: 'instant' }));
+    await page.evaluate(() => scrollBy({ top: 60, behavior: 'instant' }));
     await page.waitForTimeout(300);
+    check(await bar() > 80, 'a layout shift does not fold the section bar');
+    await page.mouse.move(200, 400);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(400);
     const down = await bar();
-    await page.evaluate(() => scrollBy({ top: -150, behavior: 'instant' }));
+    await page.mouse.wheel(0, -150);
     await page.waitForTimeout(300);
     check(down < 60 && await bar() > 80, 'phone section bar folds down and comes back', `${Math.round(down)} ${Math.round(await bar())}`);
     await close();

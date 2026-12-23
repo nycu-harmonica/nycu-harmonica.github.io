@@ -427,9 +427,11 @@
     var canCollapse = false;
 
     var holding = 0;
+    var reading = false; // 訪客自己捲動過才收起段落列；跳到錨點或內容載入造成的位移不算。
 
     // 主選單一直都在；往下讀時只收起段落列，上捲或跳到段落時回來。錨點一律預留兩列高度，短距離抖動不切換。
     function hold() {
+      reading = false;
       window.clearTimeout(holding);
       holding = window.setTimeout(function () { holding = 0; lastY = window.scrollY; }, 1200);
       document.body.classList.remove("concert-bar-folded");
@@ -437,11 +439,14 @@
     document.addEventListener("click", function (event) {
       if (event.target.closest('a[href^="#"]')) hold();
     });
+    ["wheel", "touchmove", "keydown"].forEach(function (type) {
+      window.addEventListener(type, function () { reading = true; }, { passive: true });
+    });
     function onScroll() {
       var y = Math.max(0, window.scrollY);
       if (holding) lastY = y;
       if (canCollapse && Math.abs(y - lastY) >= 12) {
-        var hide = y > lastY && sections[0].getBoundingClientRect().top <= offset && !nav.contains(document.activeElement);
+        var hide = reading && y > lastY && sections[0].getBoundingClientRect().top <= offset && !nav.contains(document.activeElement);
         document.body.classList.toggle("concert-bar-folded", hide);
         lastY = y;
       }

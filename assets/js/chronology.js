@@ -42,10 +42,17 @@
     mark();
   }
 
+  // 換一批紀錄時短暫淡入，看得出清單已經更新；減少動態時直接切換。
+  function refreshed() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.querySelector('[data-sheet-chronology-list]').animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+  }
+
   function choose(next) {
     kind = next;
     kinds.forEach(function (button) { button.setAttribute('aria-pressed', button.dataset.kind === kind ? 'true' : 'false'); });
     apply();
+    refreshed();
   }
 
   // 標示目前捲到的年代。

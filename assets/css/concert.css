@@ -1309,6 +1309,8 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 }
 .concert-guestbook__skeleton:not([hidden]) + .concert-guestbook__note::before { display: none; }
 .concert-guestbook__note.is-error::before { content: "⚠"; }
+/* 失敗說明和「重新載入」是同一區，分隔線不隔在中間。 */
+.concert-guestbook__note.is-error { padding-bottom: 14px; border-bottom: 0; }
 .concert-guestbook__note:empty { display: none; }
 .concert-guestbook__list > li { padding: 16px 0; border-top: 1px solid #fffaf11f; }
 .concert-guestbook__list > li:first-child { border-top: 0; padding-top: 0; }
