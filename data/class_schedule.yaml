@@ -6,3 +6,6 @@
 matches: 週二晚上，活動中心 1F 聯誼廳
 text: 每週二 19:00–21:00，活動中心 1F 聯誼廳
 until: 2027-01-31T23:59:59+08:00
+# 位置依網站入社問答「社課什麼時候？在哪裡？」使用的地圖（static/images/portal-faq/activity-center-map-portrait.webp）。
+place: 光復校區學生活動中心，新竹市大學路 1001 號
+map: https://www.google.com/maps/search/?api=1&query=%E5%9C%8B%E7%AB%8B%E9%99%BD%E6%98%8E%E4%BA%A4%E9%80%9A%E5%A4%A7%E5%AD%B8+%E5%AD%B8%E7%94%9F%E6%B4%BB%E5%8B%95%E4%B8%AD%E5%BF%83

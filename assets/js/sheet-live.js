@@ -734,7 +734,7 @@
     return function (time) {
       var shown = '先顯示 ' + time + '整理的備份資料';
       if (error && error.reason === 'network') return '暫時連不上最新資料，' + shown;
-      return '最新資料暫時無法使用，' + shown;
+      return '試算表這次沒有提供可用的紀錄，' + shown;
     };
   }
 

@@ -130,6 +130,9 @@
       reset.textContent = clear.textContent;
       reset.addEventListener('click', function () { clear.click(); });
       sources.appendChild(reset);
+      var privacy = document.createElement('p');
+      privacy.textContent = '請勿輸入個人資料。';
+      sources.appendChild(privacy);
     }
     thread.appendChild(sources);
     fitStage();
@@ -275,6 +278,7 @@
       '@media (prefers-reduced-motion: reduce) { .deep-chat-loading-message-bubble *, .deep-chat-loading-message-bubble *::before, .deep-chat-loading-message-bubble *::after { animation: none !important; } }' +
       '@container (max-width: 17rem) { .deep-chat-loading-message-bubble { width: auto !important; padding-left: 0.8rem !important; } .deep-chat-loading-message-bubble > * { display: none; } }' +
       '@container (max-width: 17rem) { #text-input-container { width: calc(100% - 1rem) !important; margin-block: 0.4rem !important; } #text-input { padding-block: 0.4rem !important; } .input-button { width: 1.6rem !important; height: 1.6rem !important; bottom: 0.72rem !important; } }' +
+      '#website-agent-sources p { flex-basis: 100%; margin: 0; color: var(--ink-soft); font-size: 0.85rem; }' +
       '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
       '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
       '#website-agent-sources button:not(.is-quiet) { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +

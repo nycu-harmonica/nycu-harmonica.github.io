@@ -335,6 +335,8 @@ p, li { text-wrap: pretty; }
 
 /* ---------- 接下來的活動 ---------- */
 .home-now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; scroll-margin-top: 4rem; }
+/* 手機上完整行事曆緊接活動清單，演出回顧排在後面。 */
+@media (max-width: 959px) { .home-now > .home-concert { order: 1; } }
 /* 完整行事曆橫跨兩欄，展開時海報卡底下不留空白。 */
 .home-now > .agenda-full { grid-column: 1 / -1; margin-top: -1rem; }
 @media (min-width: 960px) { .home-now { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; } .home-concert img { aspect-ratio: 3 / 2; } }
@@ -361,6 +363,7 @@ p, li { text-wrap: pretty; }
 .agenda-full summary, .donate-inline summary { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; color: var(--link); font-weight: 700; cursor: pointer; list-style: none; }
 .agenda-full summary::-webkit-details-marker, .donate-inline summary::-webkit-details-marker { display: none; }
 .agenda-full summary::before, .donate-inline summary::before { content: ""; width: 0.55rem; height: 0.55rem; margin: 0 0.2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; }
+details:not([open]) > summary .when-open, details[open] > summary .when-closed { display: none; }
 .agenda-full[open] summary::before, .donate-inline[open] summary::before { transform: rotate(45deg); }
 .agenda-full .calendar-note { margin: 0 0 0.75rem; }
 
@@ -621,6 +624,10 @@ p, li { text-wrap: pretty; }
 /* ---------- 加入社團 ---------- */
 /* 兩條路並排：先旁聽，或直接加入。 */
 .participate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.participate-jump { display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.6rem; }
+@media (min-width: 720px) { .participate-jump { display: none; } }
+.is-tight.is-narrow .participate-jump { grid-template-columns: minmax(0, 1fr); }
+.participate h2 { scroll-margin-top: 6.5rem; }
 .participate h2 { margin: 0; color: var(--heading); font-size: clamp(1.4rem, 3vw, 1.75rem); }
 .join-path { display: flex; flex-direction: column; align-items: flex-start; padding: 1.4rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
 .join-path-main { border: 2px solid var(--amber-400); }
@@ -997,6 +1004,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-decade-count { display: none; }
 }
 @media (max-width: 639px) {
+  /* 年份前面標明「年代」，不會誤讀成單一年份。 */
+  .chronology-decades::before { content: "年代"; align-self: center; color: var(--ink-soft); font-size: 0.92rem; font-weight: 700; }
   .chronology-decade-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .prose .chronology-decades a { font-size: 0.92rem; }
 }

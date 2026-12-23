@@ -37,7 +37,7 @@
 </div>
 {{ partial "home-concert.html" . }}
 <details class="agenda-full" data-agenda-full>
-  <summary>展開完整 Google 行事曆</summary>
+  <summary><span class="when-closed">展開完整 Google 行事曆</span><span class="when-open">收合 Google 行事曆</span></summary>
   <p class="calendar-note">活動清單每隔幾小時從社團的公開 Google 日曆同步{{ if not (default true $data.complete) }}，部分重複活動只列在完整行事曆{{ end }}。時間皆為臺灣時間。{{ with $reminders }}另有 {{ . }} 項行政提醒只列在下方行事曆。{{ end }}</p>
   <div class="calendar-embed" data-calendar-embed data-embed>
     <div class="calendar-fallback">

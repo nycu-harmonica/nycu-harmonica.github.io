@@ -1223,5 +1223,140 @@
    }
   },
   "average": 8.3
+ },
+ {
+  "round": "9",
+  "set": "r9",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.6,
+    "scores": {
+     "資訊層級": 8.7,
+     "字體排印": 8.6,
+     "色彩": 8.9,
+     "間距與版面": 8.4,
+     "一致性": 8.6,
+     "資訊密度": 8.4,
+     "導覽": 8.5,
+     "狀態與回饋": 9.1,
+     "響應式": 8.6,
+     "文案": 8.1,
+     "無障礙": 8.7,
+     "動畫與轉場": 8.5
+    },
+    "issues": [
+     "home／participate／discord：社課只寫週二晚上，沒有開始與結束時間",
+     "chronology：已結束的演出仍寫預定舉辦，11/24 快閃與首頁的暫停公告不一致",
+     "home：接下來的活動混入內部待辦與 [揪聽] 前綴",
+     "home-calendar desktop：展開行事曆後右欄大片空白，內容與上方清單重複",
+     "large-agent：200% 文字時回答只露出約三行",
+     "頁首主要按鈕桌面是支持竹韻、手機與平板是加入社團",
+     "desktop 導覽平鋪九項，頁面、錨點與開啟視窗外觀相同",
+     "chat：點問題後視窗在一格內由半高跳成近全高",
+     "calendar-loading mobile：可視範圍內只有靜止骨架，載入文字在畫面外",
+     "chronology：來源名稱出現 Club Portal、Hermes 等讀者不懂的用語",
+     "concert-shows：曲目↓ 按鈕緊鄰節目單，桌面左欄資訊未靠上對齊",
+     "mobile：活動標題、地點與曲名斷行切開詞組",
+     "large-chronology：社史資料怎麼來的連結超出內容欄右緣",
+     "agent-answer：短回答仍撐滿視窗高度，留下大片空白",
+     "concert desktop：主視覺白色人物有垂直明暗接縫"
+    ]
+   },
+   "claude-sonnet-5-6": {
+    "overall": 7.8,
+    "scores": {
+     "資訊層級": 8.5,
+     "字體排印": 7.4,
+     "色彩": 8.3,
+     "間距與版面": 7.8,
+     "一致性": 8.0,
+     "資訊密度": 7.7,
+     "導覽": 7.8,
+     "狀態與回饋": 8.7,
+     "響應式": 7.7,
+     "文案": 7.5,
+     "無障礙": 7.3,
+     "動畫與轉場": 7.2
+    },
+    "issues": [
+     "[文案][home][desktop/mobile] 「接下來的活動」直接顯示行事曆原始標題（確認…公告、待公告、[揪聽]），像內部待辦，訪客分不出能否參加",
+     "[無障礙][large-agent][large] 文字放大 200% 時問答回答區只露出約三行，輸入框與標題佔掉大半",
+     "[字體排印][large-donate/large-participate/large-home][large] 按鈕與標題拆詞斷行（開啟捐／款表單、來旁聽一／堂社課），步驟編號獨佔一行",
+     "[響應式][concert-shows][mobile] 「名單」欄擠壓曲名，長曲名被拆成三行",
+     "[文案][chronology][desktop/mobile] 來源寫「Hermes 社史整理」「Club Portal」等讀者看不懂的內部名稱",
+     "[文案][donate][desktop/mobile] 匯款方式要開表單才看得到、沒有收據說明，帳務差額 −6,396 沒有解釋",
+     "[一致性][concert-shows][desktop/mobile] 曲目縮圖有封面有空框，部分近乎全白像沒載到",
+     "[導覽][全站/concert][desktop/mobile] 主導覽混合頁面、錨點與對話窗，名稱與頁標不一，演出頁換另一套導覽",
+     "[間距與版面][home-calendar/home-empty][desktop] 兩欄高度落差造成大塊空白",
+     "[無障礙][concert-credits/agent-open/chronology-filter][desktop/mobile] 次要文字偏小偏淡，停用的年代圓鈕幾乎看不見",
+     "[動畫與轉場][motion][mobile] 選單面板、行事曆展開、篩選直接跳版；減少動態時年代跳轉失去高亮提示",
+     "[文案][home/about][desktop/mobile] 創社年代「1960 年代」與「1968」說法不一，中英數間距不一致"
+    ]
+   },
+   "gpt-6.3-astra": {
+    "overall": 8.8,
+    "scores": {
+     "資訊層級": 9.1,
+     "字體排印": 8.8,
+     "色彩": 9.4,
+     "間距與版面": 8.8,
+     "一致性": 8.9,
+     "資訊密度": 8.4,
+     "導覽": 8.6,
+     "狀態與回饋": 9.3,
+     "響應式": 8.4,
+     "文案": 8.2,
+     "無障礙": 8.3,
+     "動畫與轉場": 8.9
+    },
+    "issues": [
+     "large-agent、chat-large-text：回覆出現後，空白輸入框的「輸入問題」折成兩行，連同清除列佔去下方約三分之一。兩種模式在 2,600 ms 都只讀得到「旁聽一堂社」，沒有明顯的往下提示",
+     "home、participate、discord：三處定期社課資訊都只寫「週二晚上，活動中心 1F 聯誼廳」，旁聽卡另請讀者到 Discord 看當週公告",
+     "donate-form、donate-form-error：捐款步驟和「開啟捐款表單」之後，先經過捐贈口琴、合作機會兩張完整卡片，才看到「直接在這一頁填寫捐款表單」和載入結果",
+     "chronology、home、concert：顯示「已讀取最新資料」的編年史仍將 11/24 快閃和 12/04、12/08 成發寫成預定活動。首頁 11/24 貼文已說暫停，另兩場已有錄影回顧",
+     "participate、large-participate：手機頁首只有「加入社團」，內文第一個行動是「加入 Discord」，正式表單按鈕約在頁面第 1,060 像素處。放大後光是旁聽卡就超過一屏",
+     "large-chronology、chronology：放大後在搜尋框下連排七列按鈕，直到約 1,450 像素才出現「2020 年代」標題。手機年代鍵又只寫「2020」等年份",
+     "concert-shows、concert-shows-nthu、concert-album、concert-credits：頁頂「相簿」「名單」與場次內的「相簿 ↓」、逐曲「名單」同名。桌面頁頂則有「學期相簿」「製作名單」",
+     "home-loading、home-calendar、calendar-loading：錄影展開後 1,600 ms 的可見區只有兩道很淡的骨架，完整看板上的「正在載入 Google 日曆」位於框中央、落在螢幕下方。載入完畢後開關仍寫「展開完整 Google 行事曆」",
+     "agent-open、agent-answer、chat：點「如何加入？」後，0 到 50 ms 間標題與關閉鈕從畫面約六成高處直接跳到頂端，短答和輸入框之間隨後留下大塊空白",
+     "chat-large-text、agent-answer：放大模式初始有「請勿輸入學號、電話或其他個人資料」，點建議問題後該位置只剩「清除對話」。一般手機回答畫面仍同時保留兩者",
+     "concert-shows、large-donate：第 03 首斷成「狂暴之海 A」與「Stormy Sea」，捐款鍵斷成「開啟捐」與「款表單」",
+     "discord-copied、donate-copied：複製邀請連結後是淺藍底、深色勾號緊貼文字，複製信箱後是綠框、勾號與文字分開"
+    ]
+   },
+   "gpt-6.2-sol": {
+    "overall": 8.3,
+    "scores": {
+     "資訊層級": 8.7,
+     "字體排印": 8.5,
+     "色彩": 9.0,
+     "間距與版面": 8.1,
+     "一致性": 8.3,
+     "資訊密度": 7.8,
+     "導覽": 7.8,
+     "狀態與回饋": 8.9,
+     "響應式": 7.8,
+     "文案": 8.3,
+     "無障礙": 7.5,
+     "動畫與轉場": 8.5
+    },
+    "issues": [
+     "large-agent：放大後回答可視區太矮，續讀線索不明顯",
+     "large-concert：放大後的曲目錨點畫面未完整呈現段落導覽",
+     "donate-form：站內捐款表單及錯誤回饋與捐款卡分離",
+     "home-calendar：手機內嵌議程省略長標題及場地資訊",
+     "concert-shows-nthu：本場相簿與學期相簿使用相同簡稱",
+     "chronology：兩筆已有演出回顧的條目仍使用預定語氣",
+     "large-chronology：放大後首筆紀錄前有七排選項",
+     "agent-answer：送出第一個問題後，小窗突然擴為幾乎滿版",
+     "home-calendar：桌面展開日曆後雙欄高度落差大",
+     "chronology-empty：空回應與連線失敗都以近似的備份提示呈現",
+     "large-donate：放大後主按鈕拆開「捐款」二字",
+     "concert-guestbook、donate-copied、discord-copied：共用頁尾的色彩銜接與複製成功樣式有落差"
+    ]
+   }
+  },
+  "average": 8.375
  }
 ]
