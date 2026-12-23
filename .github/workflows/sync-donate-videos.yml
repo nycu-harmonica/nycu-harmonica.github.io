@@ -39,4 +39,9 @@ jobs:
           git commit -m "Refresh public club feeds"
           git pull --rebase origin main
           git push origin HEAD:main
-          gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+          # GITHUB_TOKEN 的 push 不會觸發部署；偶發失敗時重試，否則要等下次內容變更才會上線。
+          for attempt in 1 2 3; do
+            gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY" && exit 0
+            sleep 20
+          done
+          exit 1

@@ -6,17 +6,27 @@
   var empty = document.querySelector('[data-agenda-empty]');
   if (!list || !empty) return;
 
+  var timer = 0;
+
   function refresh() {
     var now = Date.now();
+    var next = Infinity;
     var left = 0;
     list.querySelectorAll('[data-agenda-item]').forEach(function (item) {
-      var ended = Date.parse(item.dataset.until) < now;
+      var from = Date.parse(item.dataset.from);
+      var until = Date.parse(item.dataset.until);
+      var ended = until < now;
       item.hidden = ended;
       if (!ended) left += 1;
-      item.classList.toggle('is-now', !ended && Date.parse(item.querySelector('time').dateTime) <= now);
+      item.classList.toggle('is-now', !ended && from <= now);
+      if (from > now) next = Math.min(next, from);
+      else if (!ended) next = Math.min(next, until);
     });
     list.hidden = !left;
     empty.hidden = left > 0;
+    // 頁面一直開著時，在下一個活動開始或結束的時刻更新。
+    window.clearTimeout(timer);
+    if (next !== Infinity) timer = window.setTimeout(refresh, Math.min(next - now + 1000, 6 * 60 * 60 * 1000));
   }
 
   refresh();

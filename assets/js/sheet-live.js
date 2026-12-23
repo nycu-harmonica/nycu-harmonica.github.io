@@ -566,11 +566,11 @@
     var shown = Array.from(list.querySelectorAll('[data-chronology-event]')).map(function (item) {
       var source = item.querySelector('.chronology-source');
       var time = item.querySelector('time');
-      return [item.dataset.chronologyId, time.dateTime, time.getAttribute('aria-label'),
+      return [item.dataset.chronologyId, item.dataset.kind, time.dateTime, time.getAttribute('aria-label'),
         item.querySelector('.chronology-event-statement').textContent, source.textContent, source.href].join('\n');
     });
     var next = events.map(function (row) {
-      return [row.id, row.sort_date, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
+      return [row.id, CHRONOLOGY_KINDS[row.category] || 'club', row.sort_date, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
     });
     if (shown.join('\n\n') === next.join('\n\n')) return;
     var focused = doc.activeElement;
@@ -614,11 +614,12 @@
       link.append(decade.name, suffix, count);
       return link;
     }));
-    // 原本那筆已被移除時，焦點退到年代列，不掉回頁首。
-    var target = restore && (doc.querySelector(restore) || (nav && nav.querySelector('a')));
-    if (target) target.focus({ preventScroll: true });
-    // 篩選結果與年代標示由 chronology.js 重新套用。
+    // 先由 chronology.js 重新套用篩選與年代標示，再還原焦點。
     doc.dispatchEvent(new Event('chronology:render'));
+    // 原本那筆已被移除或被篩掉時，焦點退到搜尋欄，不掉回頁首。
+    var target = restore && doc.querySelector(restore);
+    if (restore && (!target || !target.getClientRects().length)) target = doc.querySelector('[data-chronology-search]') || (nav && nav.querySelector('a'));
+    if (target) target.focus({ preventScroll: true });
   }
 
   // 社史限時回報:表單回覆分頁的寬鬆讀取。只做展示消毒(純文字 + https 連結),

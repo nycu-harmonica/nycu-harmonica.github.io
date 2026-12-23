@@ -41,6 +41,25 @@ def test_weekly_rule_with_exception_and_moved_day() -> None:
     assert starts == ["2026-12-29", "2027-01-13", "2027-01-19"], starts
 
 
+def test_weekly_rule_expands_in_its_own_time_zone() -> None:
+    zone = ";TZID=America/Los_Angeles:"
+    # 洛杉磯週二 18:00 是臺灣週三 10:00；UNTIL 剛好在第二次開始前。
+    rows = feeds.upcoming(calendar(
+        f"DTSTART{zone}20261229T180000\r\nDTEND{zone}20261229T190000\r\nRRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20270106T015959Z\r\nSUMMARY:線上講座",
+    ), TODAY)["events"]
+    assert [row["start"] for row in rows] == ["2026-12-30T10:00:00+08:00"], rows
+
+
+def test_truncated_download_is_rejected() -> None:
+    whole = calendar("DTSTART;VALUE=DATE:20270104\r\nSUMMARY:寒訓")
+    for broken in (whole[: len(whole) // 2], whole.replace("END:VEVENT\r\n", ""), "<html>"):
+        try:
+            feeds.upcoming(broken, TODAY)
+        except ValueError:
+            continue
+        raise AssertionError(broken)
+
+
 def test_unsupported_rule_is_reported() -> None:
     result = feeds.upcoming(calendar("DTSTART;VALUE=DATE:20270101\r\nRRULE:FREQ=MONTHLY\r\nSUMMARY:月會"), TODAY)
     assert result == {"complete": False, "events": []}

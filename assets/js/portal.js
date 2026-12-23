@@ -31,6 +31,9 @@
           nowPlaying.querySelector("[data-now-label]").textContent = current ? "正在演奏" : "開場曲";
           nowPlaying.querySelector("[data-now-number]").textContent = String(number).padStart(2, "0");
           nowPlaying.querySelector("[data-now-title]").textContent = shown.dataset.programTitle;
+          // 長曲名縮小成一行；中日文字算兩格寬。
+          const cells = [...shown.dataset.programTitle].reduce((sum, char) => sum + (/[\u2e80-\uffef]/.test(char) ? 2 : 1), 0);
+          nowPlaying.style.setProperty("--title-fit", String(Math.min(1, 19 / cells)));
           nowPlaying.querySelector("[data-now-credit]").textContent = shown.dataset.programCredit;
         }
       }

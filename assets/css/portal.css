@@ -1294,7 +1294,7 @@
   align-content: center;
 }
 .portal-screen-now[data-state="playing"] .portal-screen-now-label { font-size: 3cqh; }
-.portal-screen-now[data-state="playing"] strong { font-size: 9.2cqh; }
+.portal-screen-now[data-state="playing"] strong { font-size: calc(9.2cqh * max(0.55, var(--title-fit, 1))); }
 .portal-screen-now[data-state="playing"] small { font-size: 3.5cqh; }
 
 /* 直向裝置預覽時，曲目與 QR Code 依序排列。全螢幕投影維持 16:9。 */

@@ -36,8 +36,9 @@ def unescape(value: str) -> str:
 
 def parse_events(ics: str) -> list[dict[str, tuple[str, str]]]:
     """每個 VEVENT 轉成 {欄位: (參數, 值)}；EXDATE 可重複，以逗號合併。"""
-    if "BEGIN:VCALENDAR" not in ics:
-        raise ValueError("不是 iCalendar 內容")
+    # 下載中斷時也可能有開頭，所以一定要看到完整的結尾。
+    if not ics.startswith("BEGIN:VCALENDAR") or not ics.rstrip().endswith("END:VCALENDAR") or ics.count("BEGIN:VEVENT") != ics.count("END:VEVENT"):
+        raise ValueError("iCalendar 內容不完整")
     lines = re.sub(r"\r?\n[ \t]", "", ics).splitlines()
     events, current = [], None
     for line in lines:
@@ -56,18 +57,18 @@ def parse_events(ics: str) -> list[dict[str, tuple[str, str]]]:
 
 
 def moment(params: str, value: str) -> date | datetime:
-    """整天活動回傳 date，其他一律換成臺灣時間的 datetime。"""
+    """整天活動回傳 date，其他回傳帶原始時區的 datetime；重複活動要在原時區展開。"""
     if "VALUE=DATE" in params and "DATE-TIME" not in params:
         return datetime.strptime(value, "%Y%m%d").date()
     if value.endswith("Z"):
-        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(TAIPEI)
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
     zone = re.search(r"TZID=([^;:]+)", params)
     local = datetime.strptime(value, "%Y%m%dT%H%M%S")
-    return local.replace(tzinfo=ZoneInfo(zone[1]) if zone else TAIPEI).astimezone(TAIPEI)
+    return local.replace(tzinfo=ZoneInfo(zone[1]) if zone else TAIPEI)
 
 
 def day_of(value: date | datetime) -> date:
-    return value.date() if isinstance(value, datetime) else value
+    return value.astimezone(TAIPEI).date() if isinstance(value, datetime) else value
 
 
 def weekly_starts(event: dict, start: date | datetime, last_day: date) -> list | None:
@@ -76,19 +77,27 @@ def weekly_starts(event: dict, start: date | datetime, last_day: date) -> list |
     days = rule.get("BYDAY", WEEKDAYS[start.weekday()]).split(",")
     if rule.get("FREQ") != "WEEKLY" or not set(days) <= set(WEEKDAYS):
         return None
-    until = last_day
+    limit = None
     if "UNTIL" in rule:
-        kind = "VALUE=DATE" if len(rule["UNTIL"]) == 8 else ""
-        until = min(until, day_of(moment(kind, rule["UNTIL"])))
+        limit = moment("VALUE=DATE" if len(rule["UNTIL"]) == 8 else "", rule["UNTIL"])
+
+    def expired(candidate) -> bool:
+        if day_of(candidate) > last_day:
+            return True
+        if limit is None:
+            return False
+        exact = isinstance(limit, datetime) and isinstance(candidate, datetime)
+        return candidate > limit if exact else day_of(candidate) > day_of(limit)
+
     params, raw = event.get("EXDATE", ("", ""))
     skipped = {day_of(moment(params, value)) for value in raw.split(",") if value}
     remaining = int(rule.get("COUNT", 10_000))
     week = start - timedelta(days=start.weekday())
     starts = []
-    while day_of(week) <= until and remaining > 0:
+    while not expired(week) and remaining > 0:
         for name in sorted(days, key=WEEKDAYS.index):
             candidate = week + timedelta(days=WEEKDAYS.index(name))
-            if candidate < start or day_of(candidate) > until or remaining <= 0:
+            if candidate < start or expired(candidate) or remaining <= 0:
                 continue
             remaining -= 1
             if day_of(candidate) not in skipped:
@@ -121,6 +130,8 @@ def upcoming(ics: str, today: date) -> dict:
             last = max(begin, finish - timedelta(days=1)) if all_day else finish
             if day_of(last) < today or day_of(begin) > today + HORIZON:
                 continue
+            if not all_day:
+                begin, last = begin.astimezone(TAIPEI), last.astimezone(TAIPEI)
             rows.append({
                 "title": title,
                 "start": begin.isoformat(),
