@@ -759,8 +759,9 @@
   }
 
   function fallbackStatus(error) {
-    return function (time) {
-      var shown = '先顯示 ' + time + '整理的備份資料';
+    return function () {
+      // 紀錄含活動前就排定的項目與後來補上的結果，寫同步日期反而對不上，只說明來源。
+      var shown = '先顯示網站保存的紀錄';
       if (error && error.reason === 'network') return '暫時連不上最新資料，' + shown;
       return '這次沒有讀到新的紀錄，' + shown;
     };

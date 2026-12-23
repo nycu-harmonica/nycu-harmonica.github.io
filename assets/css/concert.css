@@ -724,8 +724,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   height: var(--cover);
   border-radius: 7px;
   /* 沒有專屬封面的曲目用海報的夜空到晚霞，和封面圖同一種外框與曲號列。 */
-  background: linear-gradient(165deg, #232457 5%, #a8688a 45%, #f0b48f 75%);
-  outline: 1px solid #2a274833;
+  background:
+    repeating-linear-gradient(90deg, #fff6e540 0 2px, transparent 2px 6px) 50% 22% / 74% 30% no-repeat,
+    linear-gradient(160deg, hsl(var(--hue, 235) 42% 32%), hsl(calc(var(--hue, 235) + 40) 52% 62%));
+  outline: 1px solid #2a274866;
   outline-offset: -1px;
   overflow: hidden;
 }
@@ -794,7 +796,8 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 }
 @container (min-width: 54rem) {
   .concert-program { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; }
-  .concert-program .is-finale { grid-column: 1 / -1; }
+  /* 壓軸落在左欄才佔滿整列；落在右欄就和前一首並排，不留空格。 */
+  .concert-program .is-finale:nth-child(odd) { grid-column: 1 / -1; }
 }
 @container (width < 32rem) {
   .concert-page .concert-wrap:has(.concert-panel) { padding-inline: 12px; }
@@ -937,6 +940,11 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 /* 預留曲名或作者換行的高度，切歌時播放區與按鈕不跳動。 */
 @container (width < 35rem) {
   .concert-video-dialog:not(.is-single) .concert-video-dialog__head { min-height: 122px; }
+}
+/* 手機只留圖示，上一首、首數、下一首和外開連結排在同一列；文字仍給螢幕閱讀器。 */
+@media (max-width: 599px) {
+  .concert-video-dialog__step { min-width: 44px; justify-content: center; }
+  .concert-video-dialog__step span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (max-width: 359px) {
   .concert-video-dialog__head { padding-inline: 8px; gap: 8px; }
@@ -1386,13 +1394,15 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 /* 視窗與遮罩使用同一條時間線，避免播放器先閃現。 */
 .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open] { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .concert-video-dialog__player iframe.is-ready { animation: concert-dim .18s ease-out; }
   .concert-guestbook__skeleton { animation: concert-pulse 1.5s ease-in-out infinite alternate; }
   .concert-tabs-ready .concert-panel { animation: concert-panel-in 0.14s ease-out; }
   .concert-cast[open] > :not(summary) { animation: concert-cast-in .16s ease-out; }
-  .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open],
-  .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open]::backdrop { animation: concert-dim .16s ease-out; }
+  /* 視窗一開始就不透明，只從略小放大到定位；遮罩同時從半暗加深，後面的節目單不會透過來。 */
+  .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open] { animation: concert-pop .16s ease-out; }
+  .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open]::backdrop { animation: concert-shade .16s ease-out; }
 }
+@keyframes concert-pop { from { scale: .97; } }
+@keyframes concert-shade { from { opacity: .7; } }
 @keyframes concert-cast-in { from { opacity: .5; translate: 0 -3px; } }
 @keyframes concert-pulse { to { opacity: .55; } }
 @keyframes concert-dim { from { opacity: 0; } }

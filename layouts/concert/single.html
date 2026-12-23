@@ -90,7 +90,7 @@
       <a href="#shows" aria-label="場次與曲目"><span>場次與</span>曲目</a>
       <a href="#album" aria-label="學期相簿"><span>學期</span>相簿</a>
       {{ with $concert.credits }}<a href="#credits" aria-label="製作名單"><span class="concert-nav__detail">製作</span>名單</a>{{ end }}
-      <a href="#support" aria-label="支持竹韻">支持<span>竹韻</span></a>
+      <a href="#support" aria-label="支持演出">支持<span>演出</span></a>
       {{ with $concert.guestbook }}<a href="#guestbook">留言板</a>{{ end }}
       <a href="#top" aria-label="回頂端"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><span>回頂端</span></a>
     </div>
@@ -228,7 +228,7 @@
               {{- $hasCast := or $s.parts $s.performers $s.clubs $s.subtitle $s.note }}
               {{- $num := "" }}{{ if not $unordered }}{{ $num = printf "%02d" $number }}{{ end }}
               {{- if $s.youtube }}
-              <a class="concert-program__listen concert-program__cover" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ $s.youtube }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}" aria-label="播放錄影，{{ $num }} {{ $title }}">
+              <a class="concert-program__listen concert-program__cover"{{ if and $num (not $s.cover) }} style="--hue: {{ add 215 (mod (mul $number 53) 140) }}"{{ end }} href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ $s.youtube }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}" aria-label="播放錄影，{{ $num }} {{ $title }}">
               {{- else if $s.cover }}
               <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $title }}，{{ $s.cover.credit }}">
               {{- end }}
@@ -310,9 +310,9 @@
       <p class="concert-video-dialog__loading" role="status"></p>
     </div>
     <div class="concert-video-dialog__foot">
-      <button type="button" class="concert-video-dialog__step" data-step="-1">{{ partial "icon.html" (dict "name" "prev") }}上一首</button>
+      <button type="button" class="concert-video-dialog__step" data-step="-1">{{ partial "icon.html" (dict "name" "prev") }}<span>上一首</span></button>
       <span id="concert-video-position" role="status"></span>
-      <button type="button" class="concert-video-dialog__step" data-step="1">下一首{{ partial "icon.html" (dict "name" "next") }}</button>
+      <button type="button" class="concert-video-dialog__step" data-step="1"><span>下一首</span>{{ partial "icon.html" (dict "name" "next") }}</button>
       <a class="concert-video-dialog__external" target="_blank" rel="noopener">在 YouTube 開啟 <span aria-hidden="true">↗</span></a>
     </div>
   </dialog>

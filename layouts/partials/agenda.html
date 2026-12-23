@@ -16,7 +16,7 @@
   {{- $until := cond .all_day (printf "%sT23:59:59+08:00" ($end.Format "2006-01-02")) .end }}
   <li data-agenda-item data-from="{{ if .all_day }}{{ .start }}T00:00:00+08:00{{ else }}{{ .start }}{{ end }}" data-until="{{ $until }}">
     <time class="agenda-date" datetime="{{ .start }}">
-      <span>{{ $start.Format "1" }} 月</span>
+      <span class="nowrap">{{ if ne ($start.Format "2006") (now.Format "2006") }}{{ $start.Format "2006" }} 年 {{ end }}{{ $start.Format "1" }} 月</span>
       <b>{{ $start.Format "2" }}{{ if not $sameDay }}<i aria-hidden="true">–</i><span class="sr-only">到</span>{{ if ne ($start.Format "1") ($end.Format "1") }}{{ $end.Format "1/" }}{{ end }}{{ $end.Format "2" }}{{ end }}</b>
       <span>週{{ index $weekdays (int $start.Weekday) }}{{ if not $sameDay }}至週{{ index $weekdays (int $end.Weekday) }}{{ end }}</span>
     </time>

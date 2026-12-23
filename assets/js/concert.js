@@ -207,9 +207,9 @@
       loading.textContent = "正在載入影片…";
       frame.addEventListener("load", function () {
         if (frame.parentNode !== player) return;
+        // 文字和播放器在同一刻交換，不疊影也不留黑畫面。
+        loading.textContent = "";
         frame.classList.add("is-ready");
-        // 播放器淡入後才拿掉文字，換曲時不會整塊變黑。
-        window.setTimeout(function () { if (frame.parentNode === player) loading.textContent = ""; }, 200);
       });
       player.replaceChildren(frame);
       steps.forEach(function (button) {

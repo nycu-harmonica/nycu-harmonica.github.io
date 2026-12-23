@@ -93,7 +93,7 @@
   }
 
   // 相關連結接在最新回答下方，和對話一起捲動。連結文字一律用 textContent，不解析 HTML。
-  function setSources(items, retryQuestion, answered) {
+  function setSources(items, retryQuestion) {
     if (sources) sources.remove();
     sources = null;
     var links = (Array.isArray(items) ? items : []).filter(function (source) {
@@ -101,7 +101,7 @@
     });
     var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
     var tight = document.documentElement.classList.contains('is-tight');
-    if (!thread || !(links.length || (answered && tight))) return;
+    if (!thread || !links.length) return;
     sources = document.createElement('div');
     sources.id = 'website-agent-sources';
     if (retryQuestion) {
@@ -122,18 +122,6 @@
       link.rel = 'noopener noreferrer';
       sources.appendChild(link);
     });
-    if (tight) {
-      // 文字放大時底部列讓位給回答，「清除對話」改接在連結後面。
-      var reset = document.createElement('button');
-      reset.type = 'button';
-      reset.className = 'is-quiet';
-      reset.textContent = clear.textContent;
-      reset.addEventListener('click', function () { clear.click(); });
-      sources.appendChild(reset);
-      var privacy = document.createElement('p');
-      privacy.textContent = '請勿輸入個人資料。';
-      sources.appendChild(privacy);
-    }
     thread.appendChild(sources);
     fitStage();
     // 從這一題的開頭讀起，不要一打開就停在長答案的結尾；文字放大時直接從回答開始。
@@ -252,7 +240,7 @@
       prepareProof();
     }
     // 等回答畫出來再接上連結，順序才會在回答之後。
-    window.setTimeout(function () { setSources(showSources, retryText, true); }, 0);
+    window.setTimeout(function () { setSources(showSources, retryText); }, 0);
   }
 
   function configureChat() {
@@ -296,10 +284,9 @@
       '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); }' +
       '@media (prefers-reduced-motion: reduce) { .deep-chat-loading-message-bubble *, .deep-chat-loading-message-bubble *::before, .deep-chat-loading-message-bubble *::after { animation: none !important; } }' +
       '@container (max-width: 17rem) { .deep-chat-loading-message-bubble { width: auto !important; padding-left: 0.8rem !important; } .deep-chat-loading-message-bubble > * { display: none; } }' +
-      '#website-agent-sources p { flex-basis: 100%; margin: 0; color: var(--ink-soft); font-size: 0.85rem; }' +
       '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
       '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
-      '#website-agent-sources button:not(.is-quiet) { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +
+      '#website-agent-sources button { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +
       '#website-agent-sources :is(a, button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }' +
       '@container (max-width: 17rem) { #text-input-container { width: calc(100% - 1rem) !important; margin-block: 0.4rem !important; } #website-agent-sources { gap: 0.3rem; padding: 0.3rem 0.5rem 0.6rem; } #website-agent-sources :is(a, button) { min-height: 44px; padding: 0 0.45rem; font-size: 0.8rem; } #text-input { padding-block: 0.4rem !important; } .input-button { width: 1.6rem !important; height: 1.6rem !important; bottom: 0.72rem !important; } }';
     chat.remarkable = { html: false, breaks: true, linkTarget: '_blank' };
