@@ -1703,5 +1703,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "3d6d7def442f62861be95845569baaa9719be40a"
+ },
+ {
+  "round": "18",
+  "set": "r18",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.5,
+    "scores": {
+     "資訊層級": 8.7,
+     "字體排印": 8.4,
+     "色彩": 8.8,
+     "間距與版面": 8.4,
+     "一致性": 8.4,
+     "資訊密度": 8.4,
+     "導覽": 8.6,
+     "狀態與回饋": 9.1,
+     "響應式": 8.4,
+     "文案": 8.6,
+     "無障礙": 8.5,
+     "動畫與轉場": 8.5
+    },
+    "issues": [
+     "[響應式] large-concert large：頁內導覽被頁首切掉一半，讀不到也難以點選",
+     "[資訊層級] donate desktop/mobile：匯款方式只在外部表單內，頁面上沒有匯款資訊或表單欄位說明",
+     "[動畫與轉場] calendar-loading mobile：展開行事曆後載入回饋落在畫面外，看起來沒反應",
+     "[資訊密度] home desktop：近期動態前六張有五張是同系列竹夢初聲圖，重複度高",
+     "[間距與版面] donate-form、donate-form-dark：內嵌表單過長，把其他支持方式推到很下面",
+     "[間距與版面] site-guide、discord desktop：1440 寬留白偏多，內容小而分散",
+     "[導覽] chronology mobile：86 筆全部展開，找特定年份要捲很久",
+     "[狀態與回饋] guestbook-send mobile：送出中按鈕只變暗，文字對比不足",
+     "[無障礙] agent-open desktop/mobile：白色建議按鈕在淺底上邊界幾乎看不到",
+     "[一致性] donate、donate-form-error、home-error：打開／開啟、重新載入／重新讀取用詞不一",
+     "[字體排印] donate-form-error mobile：兩個演出日期間距過大，未對齊右側文字",
+     "[文案] home-calendar、home-error：行事曆說明偏向系統同步資訊",
+     "[色彩] home、participate、about、donate：社課與茶會照片跨頁重複",
+     "[字體排印] chronology desktop/tablet：來源連結底線在文字與箭頭間斷開",
+     "[響應式] chronology tablet：共 86 筆單獨掉到下一行"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "3b2032304498df9821f0b5084ab4323138e742dd"
  }
 ]
