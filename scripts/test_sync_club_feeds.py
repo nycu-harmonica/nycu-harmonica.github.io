@@ -106,6 +106,8 @@ def test_unsupported_rule_is_reported() -> None:
 def test_titles_use_the_site_punctuation() -> None:
     assert feeds.for_visitors("清大口琴社&交大竹韻口琴社聯合交換禮物🎁", "")["title"] == "清大口琴社 & 交大竹韻口琴社聯合交換禮物"
     assert feeds.for_visitors("聯合社課/成發討論", "")["title"] == "聯合社課／成發討論"
+    for raw, shown in (("R&B之夜", "R&B 之夜"), ("迎新Q&A", "迎新 Q&A"), ("⭐社慶‼️", "社慶"), ("👨‍👩‍👧家庭日", "家庭日"), ("🎵", "🎵")):
+        assert feeds.for_visitors(raw, "")["title"] == shown, feeds.for_visitors(raw, "")
 
 
 def test_notes_and_open_events() -> None:

@@ -186,6 +186,15 @@ const flows = {
     check(shown > 5 && shown === await page.locator('.chronology-item.is-key').count(), 'chronology highlights', String(shown));
     await close();
   },
+  async 'Discord page settles when its script never arrives'() {
+    const { page, close } = await open('/discord/');
+    await page.route(/\/js\/discord\..*js/, (route) => route.abort());
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    const state = await page.evaluate(() => [document.querySelector('[data-discord-card]').dataset.live, document.querySelector('[data-copy-invite]').hidden, document.querySelector('[data-discord-status]').textContent]);
+    check(state[0] === 'offline' && state[1] === true && state[2] === '' && await page.locator('[data-discord-join]').isVisible(), 'Discord without its script', JSON.stringify(state));
+    await close();
+  },
   async 'every upcoming event offers a next step'() {
     const { page, close } = await open('/');
     const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));

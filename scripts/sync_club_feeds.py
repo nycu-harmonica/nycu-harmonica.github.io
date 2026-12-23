@@ -134,9 +134,11 @@ def for_visitors(title: str, location: str) -> dict:
     if notes:
         row["note"] = "・".join(notes)
     # 標點和網站其他文字一致：& 兩側留空格、斜線用全形、不帶表情符號。
-    row["title"] = re.sub(r"\s*&\s*", " & ", row["title"])
+    # 「R&B」「Q&A」這種兩側都是單一英文字母的縮寫不拆開。
+    row["title"] = re.sub(r"(?<![A-Za-z])([A-Za-z])&([A-Za-z])(?![A-Za-z])|\s*&\s*", lambda m: m[0] if m[1] else " & ", row["title"])
     row["title"] = re.sub(r"(?<=[\u4e00-\u9fff])/(?=[\u4e00-\u9fff])", "／", row["title"])
-    row["title"] = re.sub(r"\s*[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+", "", row["title"]).strip()
+    plain = re.sub(r"\s*[\U0001F000-\U0001FAFF\u2600-\u27BF\u2300-\u23FF\u2B00-\u2BFF\u203C\u2049\uFE0F\u200D\u20E3]+", "", row["title"]).strip()
+    row["title"] = plain or row["title"]
     # 中文和英數之間留空格，和網站其他文字一致。
     row["title"] = re.sub(r"(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])", " ", row["title"])
     return row

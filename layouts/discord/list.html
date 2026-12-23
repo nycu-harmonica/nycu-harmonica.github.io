@@ -67,7 +67,23 @@
     </div>
   </section>
   {{- /* 有 JavaScript 時一開始就留好人數列和複製按鈕的位置，資料回來時卡片不會跳動。 */}}
-  <script>(function () { var card = document.querySelector("[data-discord-card]"); card.dataset.live = "loading"; card.querySelector("[data-copy-invite]").hidden = false; card.querySelector("[data-discord-status]").textContent = "正在取得 Discord 人數…"; })();</script>
+  <script>
+    (function () {
+      var card = document.querySelector("[data-discord-card]");
+      var copy = card.querySelector("[data-copy-invite]");
+      var status = card.querySelector("[data-discord-status]");
+      card.dataset.live = "loading";
+      copy.hidden = false;
+      status.textContent = "正在取得 Discord 人數…";
+      // discord.js 沒有載入或中途出錯時，回到沒有人數、不顯示複製按鈕的樣子，不停在讀取中。
+      window.addEventListener("load", function () {
+        if (card.hasAttribute("data-ready")) return;
+        card.dataset.live = "offline";
+        copy.hidden = true;
+        status.textContent = "";
+      });
+    })();
+  </script>
 
 </div>
 {{ end }}

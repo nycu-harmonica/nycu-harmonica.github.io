@@ -81,5 +81,6 @@ if (card) {
     }
   });
 
+  card.dataset.ready = '';
   loadDiscord();
 }

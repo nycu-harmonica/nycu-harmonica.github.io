@@ -752,7 +752,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 .concert-program__heading { word-break: keep-all; text-wrap: pretty; }
 /* 曲號和作曲者同一行，封面只留圖與播放鈕。 */
 .concert-program__line { display: block; }
-.concert-program__line b { margin-right: .5em; color: var(--rose); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.concert-program__line b { margin-right: .25em; color: var(--rose); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .concert-program__attribution { word-break: normal; font-size: .9375rem; font-weight: 400; color: var(--ink-soft); }
 .concert-program__tag { margin-right: .5em; font-size: .9375rem; color: var(--rose); }
 /* 播放連結和原生展開鈕是同層的兩個觸控區。展開後文字可使用整列寬度。 */
