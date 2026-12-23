@@ -143,13 +143,27 @@
   }
 
   // 視窗跟著對話長高，到上限才捲動：短答案不留大片空白，送出問題時畫面也不會整個跳開。
+  var floor = 0;
   function fitStage() {
     var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
     var input = chat.shadowRoot && chat.shadowRoot.getElementById('input');
     if (!thread || !input) return;
     var last = thread.lastElementChild;
     var used = last ? last.getBoundingClientRect().bottom - thread.firstElementChild.getBoundingClientRect().top + 20 : 0;
-    dialog.style.setProperty('--stage', Math.ceil(used + input.getBoundingClientRect().height) + 'px');
+    // 對話中不縮得比剛打開時小：建議問題收起來的瞬間，標題列和關閉鈕留在原位。
+    var height = Math.ceil(Math.max(floor, used + input.getBoundingClientRect().height));
+    dialog.style.setProperty('--stage', height + 'px');
+  }
+
+  function holdHeight() {
+    var stage = dialog.querySelector('.website-agent-chat-stage');
+    if (!suggestions || suggestions.hidden || !suggestions.offsetHeight) return;
+    floor = stage.offsetHeight + suggestions.offsetHeight;
+    stage.style.transition = 'none';
+    dialog.style.setProperty('--stage', floor + 'px');
+    suggestions.hidden = true;
+    void stage.offsetHeight;
+    stage.style.transition = '';
   }
 
   function watchThread() {
@@ -179,7 +193,7 @@
   async function ask(body, signals) {
     var messages = normaliseMessages(body);
     var latest = messages[messages.length - 1];
-    if (suggestions) suggestions.hidden = true;
+    holdHeight();
     if (clear) clear.hidden = false;
     if (!latest || latest.role !== 'user') {
       await signals.onResponse({ error: '請輸入 1 到 500 個字的問題。' });
@@ -352,6 +366,7 @@
       var button = event.target.closest('[data-agent-question]');
       if (!button) return;
       ensureComponent().then(function () {
+        holdHeight();
         chat.submitUserMessage({ text: button.getAttribute('data-agent-question') || '' });
       }).catch(function () {});
     });
@@ -363,6 +378,7 @@
       setSources([]);
       clear.hidden = true;
       if (suggestions) suggestions.hidden = false;
+      floor = 0;
       fitStage();
       if (typeof chat.focusInput === 'function') chat.focusInput();
     });

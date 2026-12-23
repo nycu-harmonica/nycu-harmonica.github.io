@@ -25,7 +25,8 @@ async function check(path) {
     window.scrollTo({ top: 900, behavior: 'instant' });
     await new Promise((done) => setTimeout(done, 200));
     const visible = (node) => { const s = getComputedStyle(node); if (node.closest('.observe-status:not([data-observe-mode="fallback"])')) return false; const r = node.getBoundingClientRect(); return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 2 && r.height > 2 && !node.closest('.sr-only, [hidden], [aria-hidden="true"], dialog:not([open]), details:not([open]) > :not(summary), [data-strip-copy], .portal-qr-frame'); };
-    const bars = [...document.querySelectorAll('body *')].filter((n) => ['sticky', 'fixed'].includes(getComputedStyle(n).position) && visible(n)).map((n) => n.getBoundingClientRect()).filter((r) => r.top < 200 && r.bottom > 0 && r.top >= -1);
+    // Only bars that are actually stuck cover the page; one still in its normal place does not.
+    const bars = [...document.querySelectorAll('body *')].filter((n) => ['sticky', 'fixed'].includes(getComputedStyle(n).position) && visible(n)).filter((n) => getComputedStyle(n).position === 'fixed' || Math.abs(n.getBoundingClientRect().top - (parseFloat(getComputedStyle(n).top) || 0)) < 2).map((n) => n.getBoundingClientRect()).filter((r) => r.top < 200 && r.bottom > 0 && r.top >= -1);
     const cut = [], thin = [];
     for (const node of document.querySelectorAll('body *')) {
       if (!visible(node) || ![...node.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim().length > 3)) continue;

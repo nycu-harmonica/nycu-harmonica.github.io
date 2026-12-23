@@ -8,6 +8,8 @@
   }
   fit();
   window.addEventListener('resize', fit);
+  // 瀏覽器只改文字大小時不會觸發 resize，改看頁面高度有沒有變。
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(document.documentElement);
   // 直接開啟帶錨點的網址時立刻就位；平滑捲動只用在之後的點擊。
   window.addEventListener('load', function () {
     window.setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 300);

@@ -627,6 +627,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .participate-jump { display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.6rem; }
 @media (min-width: 720px) { .participate-jump { display: none; } }
 .is-tight.is-narrow .participate-jump { grid-template-columns: minmax(0, 1fr); }
+.join-path dd a { text-decoration: underline; }
 .participate h2 { scroll-margin-top: 6.5rem; }
 .participate h2 { margin: 0; color: var(--heading); font-size: clamp(1.4rem, 3vw, 1.75rem); }
 .join-path { display: flex; flex-direction: column; align-items: flex-start; padding: 1.4rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); }
