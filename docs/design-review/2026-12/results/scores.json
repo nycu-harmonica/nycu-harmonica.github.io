@@ -1400,5 +1400,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "8388da58a2e598fb33ff25f9c16956c76be5954a"
+ },
+ {
+  "round": "11",
+  "set": "r11",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 8.9,
+     "字體排印": 8.7,
+     "色彩": 9.0,
+     "間距與版面": 8.4,
+     "一致性": 8.5,
+     "資訊密度": 8.5,
+     "導覽": 8.7,
+     "狀態與回饋": 9.2,
+     "響應式": 8.9,
+     "文案": 8.7,
+     "無障礙": 8.8,
+     "動畫與轉場": 8.5
+    },
+    "issues": [
+     "concert／concert-shows desktop：主視覺文字、導覽列、節目單卡片三條左緣不一致",
+     "chronology mobile：控制項過高，第一筆紀錄約 640px 才出現",
+     "concert 系列 mobile：捲動後主站選單被段落導覽取代",
+     "chronology desktop：來源連結起點逐列不同，右側留白未利用",
+     "concert-shows mobile：整場錄影縮圖的標題被切掉",
+     "large-home／large-participate／large-concert：時間區間與場地名稱被拆行",
+     "donate-form desktop：展開後收合按鈕換位置",
+     "donate／finance：收支差額 −6,396 沒有說明",
+     "home 與 about：創社年代說法不一致",
+     "phone-menu／chat：收起不同步、回答出現時視窗突然長高",
+     "home-video 與 concert-video：播放視窗結構與功能不一致",
+     "concert-guestbook-error mobile：未說明是否仍可送出留言",
+     "home／donate desktop：影片曲名在縮圖與下方重複",
+     "about-contact mobile：頁尾單欄過長、右側留空"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "80093989f379fa8d62afc98dfff1a1ff3cce1b5e"
  }
 ]
