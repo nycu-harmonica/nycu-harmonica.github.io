@@ -1443,5 +1443,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "80093989f379fa8d62afc98dfff1a1ff3cce1b5e"
+ },
+ {
+  "round": "12",
+  "set": "r12",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.6,
+    "scores": {
+     "資訊層級": 8.8,
+     "字體排印": 8.7,
+     "色彩": 9.1,
+     "間距與版面": 8.5,
+     "一致性": 8.6,
+     "資訊密度": 8.4,
+     "導覽": 8.7,
+     "狀態與回饋": 9.2,
+     "響應式": 8.7,
+     "文案": 8.5,
+     "無障礙": 8.6,
+     "動畫與轉場": 8.4
+    },
+    "issues": [
+     "[文案] home-calendar desktop/mobile：公開日曆露出「確認…賽程公告」內部待辦",
+     "[資訊層級] chronology desktop/mobile：86 筆紀錄樣式相同，里程碑不突出",
+     "[響應式] home-calendar mobile：內嵌日曆字小、名稱與地點截斷，且與上方清單重複",
+     "[資訊密度] concert-shows desktop/mobile：「名單」重複 19 次，多首共用同一張縮圖",
+     "[動畫與轉場] concert-player mobile：視窗先出現，背景 160–240ms 才變暗模糊",
+     "[動畫與轉場] chat mobile：回答抵達時面板突然變高",
+     "[間距與版面] large-concert large：卡片內距只剩約 8px，文字貼邊",
+     "[間距與版面] donate desktop/tablet：捐款金框與下方分隔線太近，容器樣式混用",
+     "[資訊密度] home desktop：近期動態多張同版型圖，標題重複",
+     "[狀態與回饋] home-empty desktop：沒有新貼文卻用警示色與重新讀取",
+     "[導覽] about-contact、home-calendar desktop：頁內區塊與獨立頁面同層並列",
+     "[狀態與回饋] chronology-loading 與 chronology mobile：同日紀錄同步前後順序對調",
+     "[無障礙] motion/chronology-filter mobile：無資料年代用灰色刪除線，筆數列造成位移",
+     "[一致性] about、participate desktop：卡片圓角與欄距不同",
+     "[字體排印] participate desktop：地址在仍有空間時斷行"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "a0ad7b6d56f785e187d4076919b0b342e5c8ffbf"
  }
 ]
