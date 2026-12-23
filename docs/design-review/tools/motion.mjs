@@ -30,7 +30,7 @@ const FLOWS = {
     await mark('在搜尋欄輸入「四重奏」'); await page.fill('[data-chronology-search]', '四重奏'); await page.waitForTimeout(700); } },
   'concert-cast': { path: '/1151/#show-nycu', view: PHONE, prepare: (page) => at(page, '.concert-program__listen').scrollIntoViewIfNeeded(), run: async (page, mark) => {
     if (!await page.locator('.concert-cast summary').count()) return;
-    await mark('點第 1 首的「名單」'); await at(page, '.concert-cast summary').click(); await page.waitForTimeout(700);
+    await mark('展開第 1 首的名單'); await at(page, '.concert-cast summary').click(); await page.waitForTimeout(700);
     await mark('點「展開全部名單」'); await at(page, '.concert-program__toggle:visible').click(); await page.waitForTimeout(700); } },
   'discord-loading': { path: '/discord/', view: PHONE, delay: 1200, early: true, run: async (page, mark) => { await mark('開頁（回應延遲 1.2 秒）'); await page.waitForTimeout(2200); } },
   'concert-tabs': { path: '/1151/', view: PHONE, run: async (page, mark) => { await mark('從主視覺前往場次'); await at(page, '.concert-hero a[href="#show-nycu"], .concert-hero a[href="#shows"]').click(); await page.waitForTimeout(1300); await mark('切換到 12.08'); await page.click('#tab-nthu'); await page.waitForTimeout(700); } },

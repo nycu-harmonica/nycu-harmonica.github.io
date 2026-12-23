@@ -275,6 +275,34 @@ const flows = {
     check((await discord.page.locator('main').innerText()).includes('已複製'), 'copy invite');
     await discord.close();
   },
+  async 'concert: song jump, cast and player stay apart, header folds away'() {
+    const { page, close } = await open('/1151/#show-nycu', { width: 390, height: 844 });
+    const bar = () => page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.site-header, .concert-nav')].map((n) => n.getBoundingClientRect().bottom)));
+    await page.locator('#panel-nycu .concert-program__jump').click();
+    await page.waitForTimeout(400);
+    const top = await page.locator('#song-nycu-19').evaluate((n) => n.getBoundingClientRect().top);
+    check(top >= await bar() && top < 844, 'finale jump lands below the bars', String(Math.round(top)));
+    const cast = page.locator('#panel-nycu .concert-cast').nth(3);
+    await cast.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    check(await cast.evaluate((n) => n.open) && !(await page.locator('.concert-video-dialog').isVisible()), 'cast opens without playing');
+    const cover = page.locator('#panel-nycu .concert-program__listen').nth(3);
+    await cover.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('.concert-video-dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    check(await cover.evaluate((n) => n === document.activeElement), 'player returns focus to the song');
+    await page.evaluate(() => { document.activeElement.blur(); scrollTo({ top: 1200, behavior: 'instant' }); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => scrollBy({ top: 300, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    const down = await bar();
+    await page.evaluate(() => scrollBy({ top: -150, behavior: 'instant' }));
+    await page.waitForTimeout(300);
+    check(down < 60 && await bar() > 80, 'phone header folds down and comes back', `${Math.round(down)} ${Math.round(await bar())}`);
+    await close();
+  },
   async 'concert: show tabs by keyboard, video steps, close'() {
     const { page, close } = await open('/1151/', { width: 1440, height: 900 });
     await page.locator('#tab-nycu').focus();

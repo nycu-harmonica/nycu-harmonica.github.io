@@ -142,7 +142,7 @@
     if (!dialog || typeof dialog.showModal !== "function") return;
     var art = dialog.querySelector(".concert-cover-dialog__art");
     // 有錄影的曲目，封面改由播放視窗處理（見 setupVideoDialog）。
-    document.querySelectorAll("a.concert-program__cover").forEach(function (cover) {
+    document.querySelectorAll("a[data-cover-credit]").forEach(function (cover) {
       cover.setAttribute("aria-haspopup", "dialog");
       cover.addEventListener("click", function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -421,7 +421,21 @@
     var sections = links.map(function (link) { return document.querySelector(link.hash); });
     var active;
     var offset;
+    var tabs = document.querySelector(".concert-tabs");
+    var lastY = window.scrollY;
+    var canCollapse = false;
 
+    // 上捲時主選單會回來，錨點一律預留兩列高度。短距離抖動不切換。
+    function onScroll() {
+      var y = Math.max(0, window.scrollY);
+      if (canCollapse && Math.abs(y - lastY) >= 12) {
+        var hide = y > lastY && sections[0].getBoundingClientRect().top <= offset &&
+          !header.contains(document.activeElement) && toggle.getAttribute("aria-expanded") !== "true";
+        document.body.classList.toggle("concert-nav-only", hide);
+        lastY = y;
+      }
+      update();
+    }
     function update() {
       var current;
       sections.forEach(function (section, i) {
@@ -439,10 +453,22 @@
       document.body.style.setProperty("--header-height", height + "px");
       nav.classList.toggle("is-static", height > 68 || nav.offsetHeight > 48);
       offset = getComputedStyle(header).position === "sticky" ? height : 0;
-      if (getComputedStyle(nav).position === "sticky") offset += nav.offsetHeight;
+      var sticky = getComputedStyle(nav).position === "sticky";
+      canCollapse = sticky && offset > 0 && window.innerWidth < 600;
+      if (!canCollapse) document.body.classList.remove("concert-nav-only");
+      if (sticky) offset += nav.offsetHeight;
+      document.body.style.setProperty("--tabs-height", tabs.offsetHeight + "px");
       document.body.style.setProperty("--nav-offset", offset + "px");
       update();
     }
+    header.addEventListener("focusin", function () {
+      document.body.classList.remove("concert-nav-only");
+    });
+    document.querySelector("main").addEventListener("focusin", function (event) {
+      var target = event.target;
+      if (nav.contains(target) || target.closest("dialog") || !target.matches(":focus-visible")) return;
+      if (target.getBoundingClientRect().top < offset) target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
     // 桌面放大文字後也可能改用漢堡選單。
     header.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
@@ -458,8 +484,9 @@
       var observer = new ResizeObserver(measure);
       observer.observe(header);
       observer.observe(nav);
+      observer.observe(tabs);
     }
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
   }
 

@@ -116,7 +116,7 @@
             <p class="concert-show__status"{{ if .hide_ended_status }} data-hide-ended-status{{ end }} hidden></p>
             {{- end }}
             <div class="concert-show__heading">
-              <h3><time datetime="{{ .date }}">{{ $start.Format "1.02" }}（{{ .weekday }}）</time>{{ .title }}</h3>
+              <h3><time datetime="{{ .date }}">{{ $start.Format "1.02" }}（{{ .weekday }}）</time>{{ .act }}</h3>
               {{- with .cancellation }}
               <span class="concert-show__stamp">{{ . }}</span>
               {{- end }}
@@ -151,27 +151,27 @@
             <strong>整場錄影</strong>
           </a>
           {{- end }}
-        </div>
-        {{- with $albums }}
-        <div id="photos-{{ $e.id }}" tabindex="-1" class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
-          {{- range $album := . }}
-          <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
-            {{- with $album.cover }}
-            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" fetchpriority="low" decoding="async">
-            {{- end }}
-            <span class="concert-album__caption">
-              {{- with $album.label }}
-              <strong>{{ . }}</strong>
-              <small>攝影相簿</small>
-              {{- else }}
-              <strong>演出相簿</strong>
+          {{- with $albums }}
+          <div id="photos-{{ $e.id }}" tabindex="-1" class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
+            {{- range $album := . }}
+            <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
+              {{- with $album.cover }}
+              <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" fetchpriority="low" decoding="async">
               {{- end }}
-              <span class="concert-album__arrow" aria-hidden="true">↗</span>
-            </span>
-          </a>
+              <span class="concert-album__caption">
+                {{- with $album.label }}
+                <strong>{{ . }}</strong>
+                <small>攝影相簿</small>
+                {{- else }}
+                <strong>演出相簿</strong>
+                {{- end }}
+                <span class="concert-album__arrow" aria-hidden="true">↗</span>
+              </span>
+            </a>
+            {{- end }}
+          </div>
           {{- end }}
         </div>
-        {{- end }}
         <div class="concert-score">
           {{- $unordered := .program_unordered }}
           {{- $secondHalf := .program_second_half }}
@@ -225,34 +225,34 @@
                 {{- $words := split $title " " }}
                 {{- $title = printf "%s %s" (index $words 0) (delimit (after 1 $words) "\u00a0") }}
               {{- end }}
-              <h4{{ if not $unordered }} id="song-{{ $e.id }}-{{ $number }}" tabindex="-1"{{ end }}>
-                {{- if $s.youtube }}
-                <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ $s.youtube }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}">
-                {{- end }}
-                {{- if not $unordered }}<span class="concert-program__num">{{ printf "%02d" $number }}</span>{{ end }}
-                {{- if or $s.cover $s.youtube }}
-                {{- if $s.youtube }}
-                <span class="concert-program__cover">
-                {{- else }}
-                <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $s.title }}，{{ $s.cover.credit }}">
-                {{- end }}
-                  {{- with $s.cover }}
-                  <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
-                  {{- else }}
-                  <img class="concert-program__poster" src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" loading="lazy" decoding="async">
-                  {{- end }}
-                {{- if $s.youtube }}<span class="concert-play-mark" aria-hidden="true"></span></span>{{ else }}</a>{{ end }}
-                {{- end }}
-                <span class="concert-program__heading">
-                  {{- if $s.youtube }}<span class="sr-only">播放錄影，</span>{{ end }}
-                  {{- if $s.finale }}<span class="concert-program__tag">壓軸</span>{{ end }}{{ $title }}
-                  {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
-                </span>
-                {{- if $s.youtube }}</a>{{ end }}
-              </h4>
-              {{- if or $s.parts $s.performers $s.clubs $s.subtitle $s.note }}
+              {{- $hasCast := or $s.parts $s.performers $s.clubs $s.subtitle $s.note }}
+              {{- $num := "" }}{{ if not $unordered }}{{ $num = printf "%02d" $number }}{{ end }}
+              {{- if $s.youtube }}
+              <a class="concert-program__listen concert-program__cover" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ $s.youtube }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}" aria-label="播放錄影，{{ $num }} {{ $title }}">
+              {{- else if $s.cover }}
+              <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $title }}，{{ $s.cover.credit }}">
+              {{- end }}
+              {{- with $s.cover }}
+                <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
+              {{- end }}
+              {{- if $s.youtube }}
+                <span class="concert-play-mark" aria-hidden="true">{{ $num }}</span>
+              {{- end }}
+              {{- if or $s.youtube $s.cover }}</a>{{ end }}
+              {{- if $hasCast }}
               <details class="concert-cast">
-                <summary><span class="sr-only">{{ $title }}，演出</span>名單</summary>
+                <summary>
+              {{- end }}
+                  <h4{{ if not $unordered }} id="song-{{ $e.id }}-{{ $number }}"{{ end }}>
+                    {{- with $num }}<span{{ if $s.youtube }} class="sr-only"{{ end }}>{{ . }} </span>{{ end }}
+                    <span class="concert-program__heading">
+                      {{- if $s.finale }}<span class="concert-program__tag">壓軸</span>{{ end }}{{ $title }}
+                      {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
+                    </span>
+                    {{- if $hasCast }}<span class="sr-only">，演出名單</span>{{ end }}
+                  </h4>
+              {{- if $hasCast }}
+                </summary>
                 {{- with $s.subtitle }}<p>{{ . }}</p>{{ end }}
                 {{- with $s.note }}<p>{{ . }}</p>{{ end }}
                 {{- with $s.parts }}
