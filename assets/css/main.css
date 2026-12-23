@@ -1007,7 +1007,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 年份前面標明「年代」，不會誤讀成單一年份。 */
   .chronology-decades::before { content: "年代"; align-self: center; color: var(--ink-soft); font-size: 0.92rem; font-weight: 700; }
   .chronology-decade-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .prose .chronology-decades a { font-size: 0.92rem; }
+  .chronology-decades { gap: 0.15rem; }
+  .prose .chronology-decades a { border-color: transparent; border-radius: 0.6rem; background: none; font-size: 0.92rem; }
+  .prose .chronology-decades a[aria-current] { border-color: var(--link); background: var(--brand-100); }
 }
 .chronology-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1rem 0 0; }
 .chronology-search { flex: 1 1 15rem; max-width: 22rem; }
@@ -1038,7 +1040,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-timeline { margin: 0 0 2rem; --time: 9.5rem; --gap: 2rem; }
 .link-button { flex: none; margin-left: 0.75rem; padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .data-status a { flex: none; margin-left: 0.75rem; }
-@media (max-width: 639px) { .data-status:has(a) { flex-wrap: wrap; } .data-status:has(a) > [data-status-text] { flex: 1 1 calc(100% - 1.2rem); } .data-status a { margin-left: 1.15rem; } }
+@media (max-width: 639px) { .data-status:has(a) { flex-wrap: wrap; } .data-status:has(a) > [data-status-text] { flex: 1 1 calc(100% - 1.2rem); } .data-status :is(a, .link-button) { margin-left: 1.15rem; } .data-status .link-button { min-height: 44px; } }
 .chronology-decade { scroll-margin-top: 8.5rem; padding-top: 1.75rem; }
 .prose .chronology-decade h2 { margin: 0 0 0.5rem; color: var(--heading); font-size: 1.3rem; }
 .chronology-item {
