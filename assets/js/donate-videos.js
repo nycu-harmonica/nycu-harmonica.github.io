@@ -22,10 +22,12 @@
   const videos = [...track.querySelectorAll("li:not([aria-hidden]) [data-video-id]")]
     .map((preview) => ({ id: preview.dataset.videoId, title: preview.dataset.videoTitle }))
     .filter((video) => /^[A-Za-z0-9_-]{11}$/.test(video.id));
+  const steps = [...dialog.querySelectorAll("[data-video-step]")];
   let current = 0;
 
   function show(index) {
-    current = (index + videos.length) % videos.length;
+    current = index;
+    steps.forEach((button) => { button.disabled = !videos[current + Number(button.dataset.videoStep)]; });
     const video = videos[current];
     title.textContent = video.title;
     fallback.href = watchUrl(video.id);
@@ -39,9 +41,13 @@
     player.replaceChildren(frame);
   }
 
-  dialog.querySelectorAll("[data-video-step]").forEach((button) => {
+  steps.forEach((button) => {
     button.hidden = videos.length < 2;
-    button.addEventListener("click", () => show(current + Number(button.dataset.videoStep)));
+    button.addEventListener("click", () => {
+      show(current + Number(button.dataset.videoStep));
+      // 到頭尾時按鈕會停用，把焦點交給另一顆，鍵盤操作不會掉出視窗。
+      if (button.disabled) steps.find((other) => !other.disabled)?.focus();
+    });
   });
 
   track.addEventListener("click", (event) => {

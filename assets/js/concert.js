@@ -368,7 +368,7 @@
         .catch(function () {
           if (controller !== request) return;
           note.classList.add("is-error");
-          note.textContent = "暫時無法載入留言。你仍可用上方表單嘗試送出留言。";
+          note.replaceChildren("暫時無法載入留言。", document.createElement("br"), "仍可用上方表單送出留言。");
           more.textContent = "重新載入留言";
           more.hidden = false;
         })

@@ -863,6 +863,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-totals dd { margin: 0.15rem 0 0; color: var(--heading); font-size: clamp(1.15rem, 4vw, 1.8rem); font-weight: 800; }
 .finance-totals .finance-negative { color: var(--amber-ink); }
 .finance-note { margin: 0.9rem 0 0; }
+.finance-note a { text-decoration: underline; }
+.donate-video-controls .btn:disabled { border-color: transparent; background: none; color: var(--ink-soft); cursor: default; }
 .finance-page .finance-totals:has(+ .finance-note) { margin-bottom: 0; }
 .finance-note + .finance-breakdown { margin-top: 2rem; }
 .finance-breakdown { display: grid; gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
