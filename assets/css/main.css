@@ -928,7 +928,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-video-controls .btn:disabled { border-color: transparent; background: none; color: var(--ink-soft); cursor: default; }
 .finance-page .finance-totals:has(+ .finance-note) { margin-bottom: 0; }
 .finance-note + .finance-breakdown { margin-top: 2rem; }
-.finance-breakdown { display: grid; gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
+.finance-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
 .finance-support { margin-top: 1.75rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .finance-support h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
 .finance-support p { margin: 0.35rem 0 1rem; }
@@ -1513,7 +1513,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow :is(.page-hero h1, .about-hero h1, .donate-hero h1, .not-found h1) { font-size: 1.55rem; }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }
 .is-tight.is-narrow :is(.section, .page-hero, .hero-copy) { padding-block: 1.25rem; }
-.is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section) { padding: 0.75rem; }
+.is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section, .finance-support) { padding: 0.75rem; }
 .is-tight.is-narrow .home-about-points > div { grid-template-columns: minmax(0, 1fr); }
 .is-tight.is-narrow .hero-facts dd { font-size: 1rem; }
 .is-tight.is-narrow .join-path dd strong { font-size: 0.9rem; }
