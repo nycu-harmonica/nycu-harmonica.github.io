@@ -440,7 +440,9 @@
       if (event.target.closest('a[href^="#"]')) hold();
     });
     ["wheel", "touchmove", "keydown"].forEach(function (type) {
-      window.addEventListener(type, function () { reading = true; }, { passive: true });
+      window.addEventListener(type, function (event) {
+        if (type !== "keydown" || /^(ArrowDown|PageDown|End| )$/.test(event.key)) reading = true;
+      }, { passive: true });
     });
     function onScroll() {
       var y = Math.max(0, window.scrollY);

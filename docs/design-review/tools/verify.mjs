@@ -345,7 +345,9 @@ const flows = {
   },
 };
 
-const jobs = [
+// ONLY=regex runs just the matching flows while working on one of them.
+const only = process.env.ONLY && new RegExp(process.env.ONLY);
+const jobs = only ? Object.entries(flows).filter(([name]) => only.test(name)).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))) : [
   ...PAGES.map((path) => () => layout(path)),
   ...PAGES.flatMap((path) => ['light', 'dark'].map((theme) => () => axe(path, theme))),
   ...Object.entries(flows).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))),
