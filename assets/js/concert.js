@@ -117,12 +117,32 @@
     });
   }
 
+  // 原生 details 在停用 JavaScript 時仍可逐首查閱。
+  function setupCast() {
+    document.querySelectorAll(".concert-score").forEach(function (score) {
+      var button = score.querySelector(".concert-program__toggle");
+      var lists = Array.from(score.querySelectorAll(".concert-cast"));
+      if (!button || !lists.length) return;
+      function allOpen() { return lists.every(function (list) { return list.open; }); }
+      function update() {
+        button.textContent = allOpen() ? "收合全部名單" : "展開全部名單";
+      }
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        var open = !allOpen();
+        lists.forEach(function (list) { list.open = open; });
+      });
+      score.addEventListener("toggle", update, true);
+      update();
+    });
+  }
+
   function setupCoverDialog() {
     var dialog = document.querySelector(".concert-cover-dialog");
     if (!dialog || typeof dialog.showModal !== "function") return;
     var art = dialog.querySelector(".concert-cover-dialog__art");
     // 有錄影的曲目，封面改由播放視窗處理（見 setupVideoDialog）。
-    document.querySelectorAll(".concert-program__cover:not([data-video-cover])").forEach(function (cover) {
+    document.querySelectorAll("a.concert-program__cover").forEach(function (cover) {
       cover.setAttribute("aria-haspopup", "dialog");
       cover.addEventListener("click", function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -191,33 +211,27 @@
       dialog.classList.toggle("is-single", queue.length < 2);
     }
 
-    function open(link, from) {
+    function open(link) {
       var panel = link.closest(".concert-panel");
       queue = link.classList.contains("concert-program__listen") && panel
         ? Array.prototype.slice.call(panel.querySelectorAll(".concert-program__listen[data-video]"))
         : [link];
-      opener = from;
+      opener = link;
       play(Math.max(0, queue.indexOf(link)));
       dialog.showModal();
     }
 
-    function bind(trigger, link) {
-      trigger.setAttribute("aria-haspopup", "dialog");
-      trigger.addEventListener("click", function (event) {
+    function bind(link) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        open(link, trigger);
+        open(link);
       });
     }
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-video]"), function (link) {
-      if (validId.test(link.getAttribute("data-video"))) bind(link, link);
-    });
-    // 封面和曲名開同一支影片。
-    Array.prototype.forEach.call(document.querySelectorAll("[data-video-cover]"), function (trigger) {
-      var song = trigger.closest("li");
-      var link = song && song.querySelector(".concert-program__listen[data-video]");
-      if (link && validId.test(link.getAttribute("data-video"))) bind(trigger, link);
+      if (validId.test(link.getAttribute("data-video"))) bind(link);
     });
     steps.forEach(function (button) {
       button.addEventListener("click", function () {
@@ -439,6 +453,7 @@
   updateStatus();
   setupTabs();
   setupNavigation();
+  setupCast();
   setupCoverDialog();
   setupVideoDialog();
   setupGuestbook();

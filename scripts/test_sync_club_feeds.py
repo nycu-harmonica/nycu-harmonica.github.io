@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""sync_club_feeds.py 的離線自測。"""
+
+from datetime import date
+
+import sync_club_feeds as feeds
+
+TODAY = date(2026, 12, 23)
+
+
+def calendar(*events: str) -> str:
+    body = "".join(f"BEGIN:VEVENT\r\nUID:{index}\r\n{event}\r\nEND:VEVENT\r\n" for index, event in enumerate(events))
+    return f"BEGIN:VCALENDAR\r\n{body}END:VCALENDAR\r\n"
+
+
+def test_all_day_range_drops_past_and_cancelled() -> None:
+    result = feeds.upcoming(calendar(
+        "DTSTART;VALUE=DATE:20270104\r\nDTEND;VALUE=DATE:20270108\r\nSUMMARY:寒訓",
+        "DTSTART;VALUE=DATE:20261201\r\nDTEND;VALUE=DATE:20261202\r\nSUMMARY:已經過去",
+        "DTSTART;VALUE=DATE:20270105\r\nDTEND;VALUE=DATE:20270106\r\nSUMMARY:取消\r\nSTATUS:CANCELLED",
+    ), TODAY)
+    assert result["complete"]
+    assert result["events"] == [{"title": "寒訓", "start": "2027-01-04", "end": "2027-01-07", "all_day": True, "location": ""}]
+
+
+def test_utc_time_folding_and_escapes() -> None:
+    row = feeds.upcoming(calendar(
+        "DTSTART:20270113T113000Z\r\nDTEND:20270113T140000Z\r\nSUMMARY:音樂\r\n 會\r\nLOCATION:演藝廳\\, 1號\\n臺北",
+    ), TODAY)["events"][0]
+    assert row["title"] == "音樂會"
+    assert row["location"] == "演藝廳, 1號 臺北"
+    assert (row["start"], row["end"]) == ("2027-01-13T19:30:00+08:00", "2027-01-13T22:00:00+08:00")
+
+
+def test_weekly_rule_with_exception_and_moved_day() -> None:
+    zone = ";TZID=Asia/Taipei:"
+    weekly = f"DTSTART{zone}20261222T190000\r\nDTEND{zone}20261222T210000\r\nRRULE:FREQ=WEEKLY;UNTIL=20270119T155959Z;BYDAY=TU\r\nEXDATE{zone}20270105T190000\r\nSUMMARY:社課"
+    ics = calendar(weekly).replace("END:VCALENDAR", (
+        f"BEGIN:VEVENT\r\nUID:0\r\nRECURRENCE-ID{zone}20270112T190000\r\nDTSTART{zone}20270113T190000\r\nDTEND{zone}20270113T210000\r\nSUMMARY:社課\r\nEND:VEVENT\r\nEND:VCALENDAR"))
+    starts = [row["start"][:10] for row in feeds.upcoming(ics, TODAY)["events"]]
+    assert starts == ["2026-12-29", "2027-01-13", "2027-01-19"], starts
+
+
+def test_unsupported_rule_is_reported() -> None:
+    result = feeds.upcoming(calendar("DTSTART;VALUE=DATE:20270101\r\nRRULE:FREQ=MONTHLY\r\nSUMMARY:月會"), TODAY)
+    assert result == {"complete": False, "events": []}
+
+
+def test_discord_description_must_come_from_the_club() -> None:
+    assert feeds.guild_description({"guild": {"name": feeds.GUILD_NAME, "description": " 定期社課：週二 \n"}}) == {"description": "定期社課：週二"}
+    for guild in ({"name": "別的伺服器"}, {"name": feeds.GUILD_NAME, "description": "<b>x</b>"}):
+        try:
+            feeds.guild_description({"guild": guild})
+        except ValueError:
+            continue
+        raise AssertionError(guild)
+
+
+if __name__ == "__main__":
+    tests = [value for name, value in list(globals().items()) if name.startswith("test_")]
+    for test in tests:
+        test()
+    print(f"{len(tests)}/{len(tests)} passed")

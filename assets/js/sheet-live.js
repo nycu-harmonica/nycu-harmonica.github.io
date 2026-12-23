@@ -24,6 +24,11 @@
     '分類': 'category', '標籤': 'tags', '敘述': 'statement', '一句話': 'statement',
     '來源': 'source_label', '證據': 'evidence'
   };
+  // 編年史的篩選類型，要和 layouts/shortcodes/chronology-timeline.html 一致。
+  var CHRONOLOGY_KINDS = {
+    '演出': 'show', '曲目': 'show', '跨校': 'show', '活動': 'event', '社群': 'event',
+    '比賽': 'contest', '教學': 'class', '社課': 'class'
+  };
   var SPECS = {
     gallery_albums: {
       required: ['slug', 'title', 'date'],
@@ -517,6 +522,7 @@
     item.className = 'chronology-item';
     item.dataset.chronologyEvent = '';
     item.dataset.chronologyId = row.id;
+    item.dataset.kind = CHRONOLOGY_KINDS[row.category] || 'club';
 
     var timeBox = doc.createElement('div');
     timeBox.className = 'chronology-event-time';
@@ -611,8 +617,8 @@
     // 原本那筆已被移除時，焦點退到年代列，不掉回頁首。
     var target = restore && (doc.querySelector(restore) || (nav && nav.querySelector('a')));
     if (target) target.focus({ preventScroll: true });
-    // 年代標示由 site.js 依捲動位置更新。
-    global.dispatchEvent(new Event('scroll'));
+    // 篩選結果與年代標示由 chronology.js 重新套用。
+    doc.dispatchEvent(new Event('chronology:render'));
   }
 
   // 社史限時回報:表單回覆分頁的寬鬆讀取。只做展示消毒(純文字 + https 連結),
@@ -715,6 +721,8 @@
     doc.querySelectorAll('[data-sheet-status]').forEach(function (node) {
       if (mode !== 'live' && node.dataset.sheetMode === 'live') return;
       node.dataset.sheetMode = mode;
+      var retry = typeof node.querySelector === 'function' && node.querySelector('[data-sheet-retry]');
+      if (retry) retry.hidden = mode !== 'fallback';
       var target = (typeof node.querySelector === 'function' && node.querySelector('[data-status-text]')) || node;
       target.textContent = text(node.dataset.fallbackTime ? node.dataset.fallbackTime + ' ' : '');
     });
@@ -760,8 +768,12 @@
       lastAttempt = Date.now();
       try { await refreshSheetData({ document: doc, config: config }); } finally { inFlight = false; }
     }
-    setSheetStatus(doc, 'loading', function () { return '正在同步社團公開資料…'; });
-    run();
+    function begin() {
+      setSheetStatus(doc, 'loading', function () { return '正在同步社團公開資料…'; });
+      run();
+    }
+    begin();
+    doc.querySelectorAll('[data-sheet-retry]').forEach(function (button) { button.addEventListener('click', begin); });
     global.setInterval(run, config.refreshMs);
     doc.addEventListener('visibilitychange', function () {
       if (doc.visibilityState !== 'hidden' && Date.now() - lastAttempt > 10000) run();

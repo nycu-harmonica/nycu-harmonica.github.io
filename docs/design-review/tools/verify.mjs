@@ -67,6 +67,12 @@ const flows = {
     const track = page.locator('#donate-video-track');
     await track.scrollIntoViewIfNeeded();
     const controls = page.locator('[data-strip-controls="donate-video-track"]');
+    const rest = await track.evaluate((n) => n.scrollLeft);
+    await page.waitForTimeout(500);
+    check(await track.evaluate((n) => n.scrollLeft) === rest, 'strip rests until asked');
+    await controls.locator('[data-strip-toggle]').click();
+    await page.mouse.move(5, 5);
+    await track.evaluate(() => document.activeElement.blur());
     const first = await track.evaluate((n) => n.scrollLeft);
     await page.waitForTimeout(700);
     const moved = await track.evaluate((n) => n.scrollLeft);
@@ -89,8 +95,9 @@ const flows = {
     await close();
   },
   async 'calendar and donation form fail visibly, then recover'() {
-    for (const [path, selector] of [['/', '[data-calendar-embed]'], ['/donate/', '.donate-embed']]) {
+    for (const [path, selector, fold] of [['/', '[data-calendar-embed]', '[data-agenda-full] summary'], ['/donate/', '.donate-embed', '[data-donate-inline] summary']]) {
       const { page, close } = await open(path, { data: 'error' });
+      await page.locator(fold).click();
       const embed = page.locator(selector);
       await embed.scrollIntoViewIfNeeded();
       const failed = embed.locator('.embed-failed');
@@ -105,6 +112,7 @@ const flows = {
       check(await embed.locator('iframe').isVisible(), `${path} retry recovers`);
       await close();
       const good = await open(path);
+      await good.page.locator(fold).click();
       const ok = good.page.locator(selector);
       await ok.scrollIntoViewIfNeeded();
       await good.page.waitForTimeout(5200);
@@ -133,6 +141,46 @@ const flows = {
     const fallback = await open('/chronology/', { data: 'error' });
     check(await fallback.page.locator('.chronology-item').count() === live && await fallback.page.locator('[data-sheet-status]').getAttribute('data-sheet-mode') === 'fallback', 'chronology fallback keeps every record');
     await fallback.close();
+  },
+  async 'chronology: search and type filter narrow the list and recover'() {
+    const { page, close } = await open('/chronology/');
+    const shown = () => page.locator('[data-chronology-event]:not([hidden])').count();
+    const all = await shown();
+    await page.click('[data-kind="contest"]');
+    const contests = await shown();
+    await page.fill('[data-chronology-search]', '四重奏');
+    const both = await shown();
+    check(contests > 5 && contests < all && both > 0 && both < contests, 'chronology filter', `${all} ${contests} ${both}`);
+    check((await page.locator('[data-chronology-found]').innerText()).includes(String(both)), 'chronology filter count');
+    await page.fill('[data-chronology-search]', '不存在的活動');
+    check(await page.locator('[data-chronology-none]').isVisible(), 'chronology no match message');
+    await page.click('[data-chronology-reset]');
+    check(await shown() === all, 'chronology filter reset');
+    await close();
+  },
+  async 'agenda hides past events and explains an empty calendar'() {
+    const { page, close } = await open('/');
+    const before = await page.locator('[data-agenda-item]:visible').count();
+    await page.clock.setFixedTime(new Date('2027-01-14T12:00:00+08:00'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const after = await page.locator('[data-agenda-item]:visible').count();
+    check(before === 4 && after === 2, 'agenda drops past events', `${before} ${after}`);
+    await page.clock.setFixedTime(new Date('2028-01-01T12:00:00+08:00'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    check(await page.locator('[data-agenda-empty]').isVisible(), 'agenda empty message');
+    await close();
+  },
+  async 'chat stays usable at 320 px with doubled text'() {
+    const { page, close } = await open('/', { width: 320, height: 700 });
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    await page.click('#nav-toggle');
+    await page.click('#site-nav [data-agent-open]');
+    await page.locator('deep-chat:not([hidden])').waitFor();
+    await page.locator('[data-agent-question]').first().click();
+    await page.locator('#website-agent-sources a').first().waitFor({ timeout: 5000 });
+    const thread = await page.evaluate(() => { const r = document.querySelector('deep-chat').shadowRoot.querySelector('#messages').getBoundingClientRect(); const d = document.querySelector('#website-agent-dialog').getBoundingClientRect(); return Math.min(r.bottom, d.bottom) - Math.max(r.top, d.top); });
+    check(thread > 200, 'chat thread at large text', `${Math.round(thread)}px`);
+    await close();
   },
   async 'live refresh leaves unchanged records and focus alone'() {
     const { page, close } = await open('/chronology/', { delay: 700 });

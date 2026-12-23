@@ -17,13 +17,21 @@ const at = (page, selector) => page.locator(selector).first();
 const FLOWS = {
   'phone-menu': { path: '/', view: PHONE, run: async (page, mark) => { await mark('點開選單'); await page.click('#nav-toggle'); await page.waitForTimeout(700); await mark('點 × 收起'); await page.click('#nav-toggle'); await page.waitForTimeout(500); } },
   'video-strip': { path: '/', view: DESK, prepare: (page) => at(page, '#donate-video-track').scrollIntoViewIfNeeded(), run: async (page, mark) => {
-    await mark('放著不動（自動捲動）'); await page.waitForTimeout(1200);
+    await mark('放著不動'); await page.waitForTimeout(1200);
     const controls = at(page, '[data-strip-controls="donate-video-track"], #recent-videos');
     if (await controls.locator('[data-strip-step="1"]').count()) { await mark('按「往後」'); await controls.locator('[data-strip-step="1"]').click(); await page.waitForTimeout(1000); }
     await mark('點影片開播放視窗'); await page.locator('[data-video-id]:visible').nth(3).click(); await page.waitForTimeout(700); } },
   'chat': { path: '/', view: PHONE, delay: 1200, run: async (page, mark) => { await page.click('#nav-toggle'); await page.waitForTimeout(400); await mark('從選單點「詢問竹韻」'); await at(page, '#site-nav [data-agent-open]').click(); await page.waitForTimeout(1300); await mark('點「如何加入？」（回應延遲 1.2 秒）'); await at(page, '[data-agent-question]').click(); await page.waitForTimeout(2200); } },
-  'calendar-loading': { path: '/#calendar', view: PHONE, delay: 1500, run: async (page, mark) => { await mark('開頁（回應延遲 1.5 秒）'); await page.waitForTimeout(4200); }, early: true },
+  'calendar-loading': { path: '/#calendar', view: PHONE, delay: 1500, run: async (page, mark) => { const fold = page.locator('[data-agenda-full] summary'); if (await fold.count()) { await mark('展開完整行事曆（回應延遲 1.5 秒）'); await fold.click(); } else await mark('開頁（回應延遲 1.5 秒）'); await page.waitForTimeout(4200); } },
   'chronology-jump': { path: '/chronology/', view: PHONE, run: async (page, mark) => { const link = page.locator('[data-chronology-decades] a', { hasText: '1990' }); if (!await link.count()) return; await mark('點「1990」'); await link.click(); await page.waitForTimeout(1500); } },
+  'chronology-filter': { path: '/chronology/', view: PHONE, run: async (page, mark) => {
+    if (!await page.locator('[data-chronology-tools]').count()) return;
+    await mark('點「比賽」'); await page.click('[data-chronology-tools] [data-kind="contest"]'); await page.waitForTimeout(700);
+    await mark('在搜尋欄輸入「四重奏」'); await page.fill('[data-chronology-search]', '四重奏'); await page.waitForTimeout(700); } },
+  'concert-cast': { path: '/1151/#show-nycu', view: PHONE, prepare: (page) => at(page, '.concert-program__listen').scrollIntoViewIfNeeded(), run: async (page, mark) => {
+    if (!await page.locator('.concert-cast summary').count()) return;
+    await mark('點第 1 首的「名單」'); await at(page, '.concert-cast summary').click(); await page.waitForTimeout(700);
+    await mark('點「展開全部名單」'); await at(page, '.concert-program__toggle:visible').click(); await page.waitForTimeout(700); } },
   'discord-loading': { path: '/discord/', view: PHONE, delay: 1200, early: true, run: async (page, mark) => { await mark('開頁（回應延遲 1.2 秒）'); await page.waitForTimeout(2200); } },
   'concert-tabs': { path: '/1151/', view: PHONE, run: async (page, mark) => { await mark('從主視覺前往場次'); await at(page, '.concert-hero a[href="#show-nycu"], .concert-hero a[href="#shows"]').click(); await page.waitForTimeout(1300); await mark('切換到 12.08'); await page.click('#tab-nthu'); await page.waitForTimeout(700); } },
   'concert-player': { path: '/1151/', view: PHONE, prepare: (page) => at(page, '.concert-program__listen').scrollIntoViewIfNeeded(), run: async (page, mark) => { await mark('點曲名播放'); await at(page, '.concert-program__listen').click(); await page.waitForTimeout(700); await mark('按「下一首」'); await page.click('.concert-video-dialog__step[data-step="1"]'); await page.waitForTimeout(600); } },
@@ -33,7 +41,7 @@ const FLOWS = {
     await mark('用滑鼠點「進入全螢幕」，之後停手'); await page.click('[data-fullscreen-button]'); await page.waitForTimeout(3900);
     await mark('提示淡出後按 2 換曲'); await page.keyboard.press('2'); await page.waitForTimeout(1000);
     await mark('再移動滑鼠'); await page.mouse.move(700, 420); await page.waitForTimeout(700); } },
-  'chat-large-text': { path: '/', view: { width: 320, height: 700 }, delay: 1500, prepare: async (page) => { await page.addStyleTag({ content: 'html { font-size: 200%; }' }); await page.click('#nav-toggle'); await page.click('#site-nav [data-agent-open]'); await page.locator('deep-chat:not([hidden])').waitFor(); await page.waitForTimeout(500); }, run: async (page, mark) => { await mark('320 px 寬、文字放大 200%：點「如何加入？」'); await at(page, '[data-agent-question]').click(); await page.waitForTimeout(2700); } },
+  'chat-large-text': { path: '/', view: { width: 320, height: 700 }, delay: 1500, prepare: async (page) => { await page.addStyleTag({ content: 'html { font-size: 200% !important; }' }); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await page.click('#nav-toggle'); await page.click('#site-nav [data-agent-open]'); await page.locator('deep-chat:not([hidden])').waitFor(); await page.waitForTimeout(500); }, run: async (page, mark) => { await mark('320 px 寬、文字放大 200%：點「如何加入？」'); await at(page, '[data-agent-question]').click(); await page.waitForTimeout(2700); } },
   'screen-songs': { path: '/p/screen/', view: { width: 1280, height: 720 }, run: async (page, mark) => { await mark('按 1'); await page.keyboard.press('1'); await page.waitForTimeout(600); await mark('按 2'); await page.keyboard.press('2'); await page.waitForTimeout(600); await mark('放著不動（操作提示淡出）'); await page.waitForTimeout(3600); } },
 };
 

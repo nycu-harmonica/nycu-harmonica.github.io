@@ -11,6 +11,8 @@ export const SIZES = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1, maxHeight: 2400 },
   mobile: { width: 390, height: 844, deviceScaleFactor: 2, maxHeight: 1688, isMobile: true, hasTouch: true },
   tablet: { width: 820, height: 1180, deviceScaleFactor: 1, maxHeight: 1640, isMobile: true, hasTouch: true },
+  // Text enlarged to 200 % in the browser on the narrowest phone.
+  large: { width: 320, height: 700, deviceScaleFactor: 2, maxHeight: 1500, isMobile: true, hasTouch: true, textScale: 200 },
   screen: { width: 1920, height: 1080, deviceScaleFactor: 1, maxHeight: 1080 },
 };
 
@@ -20,17 +22,28 @@ const openAgent = [['clickIfVisible', 'body:has([data-agent-open]) #nav-toggle:v
 const askAgent = [...openAgent, ['click', '[data-agent-question]'], ['pause', '', 900]];
 const leaveMessage = [['fill', '[name=name]', '測試訪客'], ['fill', '[name=text]', '謝謝大家的演出！'], ['click', '.concert-guestbook__form button[type=submit]'], ['pause', '', 500]];
 
+// Versions with a built-in agenda keep the Google calendar and the form folded; open them first.
+const OPEN_CALENDAR = [['clickIfVisible', '[data-agenda-full] summary'], ['tour', '', 0]];
+const OPEN_FORM = [['clickIfVisible', '[data-donate-inline] summary'], ['tour', '', 0]];
+
 export const STATES = [
   // Home
   { id: 'home', path: '/', sizes: ALL },
   { id: 'home-dark', path: '/', theme: 'dark' },
-  { id: 'home-calendar', path: '/', anchor: '#calendar' },
-  { id: 'home-calendar-dark', path: '/', anchor: '#calendar', theme: 'dark' },
-  { id: 'home-loading', path: '/', anchor: '#calendar', data: 'loading' },
-  { id: 'home-error', path: '/', anchor: '#calendar', data: 'error' },
+  { id: 'home-calendar', path: '/', anchor: '#calendar', steps: OPEN_CALENDAR },
+  { id: 'home-calendar-dark', path: '/', anchor: '#calendar', theme: 'dark', steps: OPEN_CALENDAR },
+  { id: 'home-loading', path: '/', anchor: '#calendar', data: 'loading', steps: OPEN_CALENDAR },
+  { id: 'home-error', path: '/', anchor: '#calendar', data: 'error', steps: OPEN_CALENDAR },
   { id: 'home-empty', path: '/', anchor: '#calendar', data: 'empty' },
   { id: 'home-menu-open', path: '/', sizes: M, steps: [['click', '#nav-toggle']], viewportOnly: true },
   { id: 'home-video', path: '/', steps: [['click', '[data-video-id]']], viewportOnly: true },
+  // The narrowest phone with text at 200 %
+  { id: 'large-home', path: '/', sizes: ['large'] },
+  { id: 'large-participate', path: '/participate/', sizes: ['large'] },
+  { id: 'large-donate', path: '/donate/', anchor: '#donate-ways-title', sizes: ['large'] },
+  { id: 'large-chronology', path: '/chronology/', sizes: ['large'] },
+  { id: 'large-concert', path: '/1151/', anchor: '#shows', sizes: ['large'] },
+  { id: 'large-agent', path: '/', steps: askAgent, viewportOnly: true, sizes: ['large'] },
   // Q&A dialog (shared by every standard page)
   { id: 'agent-open', path: '/', steps: openAgent, viewportOnly: true },
   { id: 'agent-answer', path: '/', steps: askAgent, viewportOnly: true },
@@ -52,9 +65,9 @@ export const STATES = [
   { id: 'participate-dark', path: '/participate/', theme: 'dark', sizes: M },
   { id: 'donate', path: '/donate/', sizes: ALL },
   { id: 'donate-dark', path: '/donate/', theme: 'dark' },
-  { id: 'donate-form', path: '/donate/', anchor: '#donate-ways-title' },
-  { id: 'donate-form-dark', path: '/donate/', anchor: '#donate-ways-title', theme: 'dark', sizes: D },
-  { id: 'donate-form-error', path: '/donate/', anchor: '#donate-ways-title', data: 'error' },
+  { id: 'donate-form', path: '/donate/', anchor: '#donate-ways-title', steps: OPEN_FORM },
+  { id: 'donate-form-dark', path: '/donate/', anchor: '#donate-ways-title', theme: 'dark', sizes: D, steps: OPEN_FORM },
+  { id: 'donate-form-error', path: '/donate/', anchor: '#donate-ways-title', data: 'error', steps: OPEN_FORM },
   { id: 'donate-copied', path: '/donate/', anchor: '#donate-instruments', sizes: M, steps: [['click', '#donate-instruments [data-copy-email]']], viewportOnly: true },
   { id: 'finance', path: '/finance/' },
   { id: 'finance-dark', path: '/finance/', theme: 'dark', sizes: M },
@@ -115,6 +128,7 @@ export const BOARDS = {
   '20-concert-credits': ['concert-credits', 'concert-guestbook'],
   '21-concert-guestbook': ['concert-guestbook-loading', 'concert-guestbook-error', 'concert-guestbook-empty', 'concert-guestbook-sent', 'concert-guestbook-failed'],
   '22-screen': ['screen', 'screen-song'],
+  '23-large-text': ['large-home', 'large-participate', 'large-donate', 'large-chronology', 'large-concert', 'large-agent'],
 };
 
 // Fixed clock so "now", relative dates and the calendar agenda never drift.

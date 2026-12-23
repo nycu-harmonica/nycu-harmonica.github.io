@@ -146,6 +146,13 @@
     return { generatedAt: payload.generatedAt, source: source, items: items };
   }
 
+  // 卡片標題略過開頭的招呼語與表情符號；完整標題仍在 aria-label。
+  // 規則要和 layouts/partials/observe-update-preview.html 一致。
+  function shortTitle(title) {
+    var text = title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').replace(/^各位[^，！～]{0,16}[，！～]\s*/, '');
+    return text || title;
+  }
+
   function createUpdatePreview(doc, item) {
     var preview = doc.createElement('li');
     var link = doc.createElement('a');
@@ -168,7 +175,7 @@
     caption.className = 'observe-update-caption';
     var title = doc.createElement('span');
     title.className = 'observe-update-title';
-    title.textContent = item.title;
+    title.textContent = shortTitle(item.title);
     var date = doc.createElement('span');
     date.className = 'observe-update-date';
     date.textContent = item.postedAtLocal.slice(0, 10);

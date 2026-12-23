@@ -52,6 +52,7 @@ jobs:
           HUGO_ENVIRONMENT: production
         run: |
           python3 scripts/test_sync_observe.py
+          python3 scripts/test_sync_club_feeds.py
           node scripts/test_observe_updates.js
           node scripts/test_sheet_live.js
           node scripts/test_website_agent.js

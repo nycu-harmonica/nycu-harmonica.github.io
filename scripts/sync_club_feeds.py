@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""把社團公開的 Google 日曆與 Discord 伺服器說明整理成網站可直接顯示的快照。
+
+輸出（內容沒變就不改檔，避免無意義的 commit）：
+  data/generated/calendar_events.json  未來與進行中的活動：名稱、起訖、地點
+  data/generated/discord.json          伺服器說明原文（社團在 Discord 後台維護）
+
+只讀公開來源，不需要金鑰；不保存活動說明、與會者或連結。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "generated"
+CALENDAR_URL = "https://calendar.google.com/calendar/ical/bmhc1968%40gmail.com/public/basic.ics"
+INVITE_URL = "https://discord.com/api/v10/invites/uEQDCbnY8P?with_counts=false"
+GUILD_NAME = "陽明交大竹韻口琴社"
+TAIPEI = ZoneInfo("Asia/Taipei")
+HORIZON = timedelta(days=400)
+MAX_BYTES = 2_000_000
+WEEKDAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+
+
+def unescape(value: str) -> str:
+    text = re.sub(r"\\([,;\\nN])", lambda m: " " if m[1] in "nN" else m[1], value)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def parse_events(ics: str) -> list[dict[str, tuple[str, str]]]:
+    """每個 VEVENT 轉成 {欄位: (參數, 值)}；EXDATE 可重複，以逗號合併。"""
+    if "BEGIN:VCALENDAR" not in ics:
+        raise ValueError("不是 iCalendar 內容")
+    lines = re.sub(r"\r?\n[ \t]", "", ics).splitlines()
+    events, current = [], None
+    for line in lines:
+        if line == "BEGIN:VEVENT":
+            current = {}
+        elif line == "END:VEVENT":
+            events.append(current)
+            current = None
+        elif current is not None and ":" in line:
+            head, value = line.split(":", 1)
+            name, _, params = head.partition(";")
+            if name == "EXDATE" and name in current:
+                value = current[name][1] + "," + value
+            current[name] = (params, value)
+    return events
+
+
+def moment(params: str, value: str) -> date | datetime:
+    """整天活動回傳 date，其他一律換成臺灣時間的 datetime。"""
+    if "VALUE=DATE" in params and "DATE-TIME" not in params:
+        return datetime.strptime(value, "%Y%m%d").date()
+    if value.endswith("Z"):
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).astimezone(TAIPEI)
+    zone = re.search(r"TZID=([^;:]+)", params)
+    local = datetime.strptime(value, "%Y%m%dT%H%M%S")
+    return local.replace(tzinfo=ZoneInfo(zone[1]) if zone else TAIPEI).astimezone(TAIPEI)
+
+
+def day_of(value: date | datetime) -> date:
+    return value.date() if isinstance(value, datetime) else value
+
+
+def weekly_starts(event: dict, start: date | datetime, last_day: date) -> list | None:
+    """展開每週重複的活動；其他重複規則回傳 None，由呼叫端標記為不完整。"""
+    rule = dict(part.split("=", 1) for part in event["RRULE"][1].split(";"))
+    days = rule.get("BYDAY", WEEKDAYS[start.weekday()]).split(",")
+    if rule.get("FREQ") != "WEEKLY" or not set(days) <= set(WEEKDAYS):
+        return None
+    until = last_day
+    if "UNTIL" in rule:
+        kind = "VALUE=DATE" if len(rule["UNTIL"]) == 8 else ""
+        until = min(until, day_of(moment(kind, rule["UNTIL"])))
+    params, raw = event.get("EXDATE", ("", ""))
+    skipped = {day_of(moment(params, value)) for value in raw.split(",") if value}
+    remaining = int(rule.get("COUNT", 10_000))
+    week = start - timedelta(days=start.weekday())
+    starts = []
+    while day_of(week) <= until and remaining > 0:
+        for name in sorted(days, key=WEEKDAYS.index):
+            candidate = week + timedelta(days=WEEKDAYS.index(name))
+            if candidate < start or day_of(candidate) > until or remaining <= 0:
+                continue
+            remaining -= 1
+            if day_of(candidate) not in skipped:
+                starts.append(candidate)
+        week += timedelta(weeks=int(rule.get("INTERVAL", 1)))
+    return starts
+
+
+def upcoming(ics: str, today: date) -> dict:
+    events = parse_events(ics)
+    moved = {(e["UID"][1], day_of(moment(*e["RECURRENCE-ID"]))) for e in events if "RECURRENCE-ID" in e}
+    rows, complete = [], True
+    for event in events:
+        title = unescape(event.get("SUMMARY", ("", ""))[1])
+        if not title or "DTSTART" not in event or event.get("STATUS", ("", ""))[1] == "CANCELLED":
+            continue
+        start = moment(*event["DTSTART"])
+        end = moment(*event["DTEND"]) if "DTEND" in event else start
+        starts = [start]
+        if "RRULE" in event:
+            starts = weekly_starts(event, start, today + HORIZON)
+            if starts is None:
+                complete = False
+                continue
+            starts = [s for s in starts if (event["UID"][1], day_of(s)) not in moved]
+        for begin in starts:
+            finish = begin + (end - start)
+            all_day = not isinstance(begin, datetime)
+            # iCalendar 的整天活動結束日不含當天。
+            last = max(begin, finish - timedelta(days=1)) if all_day else finish
+            if day_of(last) < today or day_of(begin) > today + HORIZON:
+                continue
+            rows.append({
+                "title": title,
+                "start": begin.isoformat(),
+                "end": last.isoformat(),
+                "all_day": all_day,
+                "location": unescape(event.get("LOCATION", ("", ""))[1]),
+            })
+    rows.sort(key=lambda row: (row["start"], row["title"]))
+    return {"complete": complete, "events": rows}
+
+
+def guild_description(invite: dict) -> dict:
+    guild = invite.get("guild") or {}
+    if guild.get("name") != GUILD_NAME:
+        raise ValueError("Discord 邀請不屬於竹韻的伺服器")
+    text = re.sub(r"\s+", " ", str(guild.get("description") or "")).strip()
+    if len(text) > 300 or re.search(r"[<>]", text):
+        raise ValueError("Discord 說明內容不合理")
+    return {"description": text}
+
+
+def fetch(url: str) -> bytes:
+    with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as response:
+        body = response.read(MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise ValueError(f"回應過大：{url}")
+    return body
+
+
+def save(name: str, value: dict) -> None:
+    path = OUT / name
+    text = json.dumps(value, ensure_ascii=False, indent=2) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        print(f"{name}：沒有變更")
+        return
+    path.write_text(text, encoding="utf-8")
+    print(f"{name}：已更新")
+
+
+def main() -> int:
+    failed = False
+    jobs = {
+        "calendar_events.json": lambda: upcoming(fetch(CALENDAR_URL).decode("utf-8"), datetime.now(TAIPEI).date()),
+        "discord.json": lambda: guild_description(json.loads(fetch(INVITE_URL))),
+    }
+    for name, job in jobs.items():
+        # 一個來源失敗時保留它上次的快照，另一個照常更新。
+        try:
+            save(name, job())
+        except Exception as error:  # noqa: BLE001 - 網路與格式錯誤都保留舊檔
+            failed = True
+            print(f"{name}：保留上次的快照（{error}）", file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

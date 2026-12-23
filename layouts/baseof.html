@@ -32,7 +32,12 @@
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}{{ end }}
   {{ end }}
-  {{ if .IsHome }}{{ with resources.Get "js/observe-updates.js" | minify | fingerprint }}
+  {{ if .HasShortcode "chronology-timeline" }}{{ with resources.Get "js/chronology.js" | minify | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{ end }}{{ end }}
+  {{ if .IsHome }}{{ with resources.Get "js/agenda.js" | minify | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{ end }}{{ with resources.Get "js/observe-updates.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}{{ end }}
 </body>

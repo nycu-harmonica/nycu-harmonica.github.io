@@ -10,7 +10,12 @@
         <span class="brand-sub">陽明交大 · since 1968</span>
       </span>
     </a>
-    <a class="btn btn-primary btn-small header-donate" href="{{ $donateURL }}"{{ with $donateCurrent }} aria-current="{{ . }}"{{ end }}>支持竹韻</a>
+    {{- /* 手機頁首只放得下一顆按鈕：捐款相關頁放「支持竹韻」，其他頁放多數訪客要找的「加入社團」。 */}}
+    {{ if $donateCurrent -}}
+    <a class="btn btn-primary btn-small header-donate" href="{{ $donateURL }}" aria-current="{{ $donateCurrent }}">支持竹韻</a>
+    {{- else -}}
+    <a class="btn btn-primary btn-small header-donate" href="{{ "/participate/" | relURL }}"{{ if eq .RelPermalink ("/participate/" | relURL) }} aria-current="page"{{ end }}>加入社團</a>
+    {{- end }}
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟選單">
       <span class="nav-toggle-bar"></span>
       <span class="nav-toggle-bar"></span>

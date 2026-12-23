@@ -1,0 +1,33 @@
+{
+  "complete": true,
+  "events": [
+    {
+      "title": "清大口琴社 & 竹韻口琴社 全國賽寒訓",
+      "start": "2027-01-04",
+      "end": "2027-01-07",
+      "all_day": true,
+      "location": ""
+    },
+    {
+      "title": "[揪聽]《新境》Dr. Blue 口琴音樂會",
+      "start": "2027-01-13T19:30:00+08:00",
+      "end": "2027-01-13T22:00:00+08:00",
+      "all_day": false,
+      "location": "中正紀念堂演藝廳, No. 21號, Zhongshan S Rd, Dongmen Village, Zhongzheng District, Taipei City, Taiwan 100"
+    },
+    {
+      "title": "確認115學年度全國學生音樂比賽決賽賽程公告",
+      "start": "2027-01-15",
+      "end": "2027-01-15",
+      "all_day": true,
+      "location": "全國學生音樂比賽網站"
+    },
+    {
+      "title": "115學年度全國學生音樂比賽決賽口琴團體預定期間（待公告）",
+      "start": "2027-03-01",
+      "end": "2027-03-01",
+      "all_day": true,
+      "location": "待公告"
+    }
+  ]
+}

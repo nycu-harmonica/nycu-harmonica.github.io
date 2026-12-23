@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path('/tmp/bmhc-review')
-BRIEF = Path(__file__).resolve().parents[1] / '2026-12/brief-motion.md'
+BRIEF = Path(__file__).resolve().parents[1] / '2026-12/brief-large.md'
 
 
 REVIEWERS = ('claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.3-astra', 'gpt-6.2-sol')

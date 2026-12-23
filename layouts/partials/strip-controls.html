@@ -1,8 +1,8 @@
 {{- /* 橫向縮圖列的操作鈕；沒有 JavaScript 時不顯示，縮圖列仍可直接捲動。 */ -}}
 <div class="strip-controls" data-strip-controls="{{ .track }}" role="group" aria-label="{{ .label }}" hidden>
-  <button type="button" data-strip-toggle aria-label="暫停自動捲動">
-    <span data-strip-pause>{{ partial "icon.html" (dict "name" "pause") }}</span>
-    <span data-strip-play hidden>{{ partial "icon.html" (dict "name" "play") }}</span>
+  <button type="button" data-strip-toggle aria-label="開始自動捲動">
+    <span data-strip-pause hidden>{{ partial "icon.html" (dict "name" "pause") }}</span>
+    <span data-strip-play>{{ partial "icon.html" (dict "name" "play") }}</span>
   </button>
   <button type="button" data-strip-step="-1" aria-label="往前捲動">{{ partial "icon.html" (dict "name" "prev") }}</button>
   <button type="button" data-strip-step="1" aria-label="往後捲動">{{ partial "icon.html" (dict "name" "next") }}</button>

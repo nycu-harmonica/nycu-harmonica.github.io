@@ -1,0 +1,8 @@
+{{- /* 定期社課時間：取自社團 Discord 伺服器說明（scripts/sync_club_feeds.py 自動同步），不在網站裡另外手寫。
+     說明不是「定期社課：…」格式時回傳空字串，頁面改請讀者看公告。 */ -}}
+{{- $text := "" -}}
+{{- with site.Data.generated.discord -}}
+  {{- $plain := .description | replaceRE `\s*https?://\S+` "" | replaceRE `\s*@\s*` "，" -}}
+  {{- with findRESubmatch `^定期社課[:：]\s*(.+)$` $plain -}}{{- $text = index . 0 1 | strings.TrimSpace -}}{{- end -}}
+{{- end -}}
+{{- return $text -}}

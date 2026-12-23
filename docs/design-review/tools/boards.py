@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-WIDTHS = {'desktop': 900, 'mobile': 390, 'tablet': 560, 'screen': 1200}
+WIDTHS = {'desktop': 900, 'mobile': 390, 'tablet': 560, 'large': 320, 'screen': 1200}
 FONT = '/usr/share/fonts/noto-cjk/NotoSansCJK-Medium.ttc'
 GAP, LABEL, LIMIT = 20, 32, 1970  # viewers downscale anything above 2000 px
 

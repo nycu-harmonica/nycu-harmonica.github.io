@@ -88,6 +88,11 @@ export async function installRoutes(context, base, state) {
     return route.fulfill(state.agent === 'error' ? json({}, 503) : json(ANSWER));
   });
   if (state.agent === 'blocked') await context.route(/deepChat\.bundle/, (route) => route.abort());
+  // The agenda is built into the page; an empty calendar means no items there.
+  if (mode === 'empty') await context.route((url) => url.origin === new URL(base).origin && url.pathname === '/', async (route) => {
+    const response = await route.fetch();
+    return route.fulfill({ response, body: (await response.text()).replace(/<li data-agenda-item[\s\S]*?<\/li>/g, '') });
+  });
   // /join/ redirects to the Google Form at once. Serve the same HTML with only
   // the redirect removed so the interstitial stays on screen.
   await context.route(/\/join\/$/, async (route) => {

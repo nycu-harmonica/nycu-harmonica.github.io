@@ -30,8 +30,17 @@
 <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $events | jsonify | safeJS }}</script>
 {{ end }}
 
+{{/* 頓號跟著前一個姓名，避免換行後出現在行首。 */}}
+{{ define "concert-names" }}
+  {{- $names := . -}}
+  {{- range $i, $name := $names -}}
+    <span>{{ $name }}{{ if lt (add $i 1) (len $names) }}、{{ end }}</span>
+  {{- end -}}
+{{ end }}
+
 {{ define "main" }}
 {{- $concert := site.Data.concert1151 }}
+{{- $semesterAlbum := "https://photos.app.goo.gl/H3iChJbcMHpvtfay7" }}
 {{- $accounts := $concert.hosts | append $concert.guest_ensemble }}
 <header class="concert-hero" id="top">
   <div class="concert-hero__art" aria-hidden="true">
@@ -44,22 +53,28 @@
   <div class="concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
-    <p class="concert-lead"><strong>{{ time.Format "2006" (index $concert.events 0).date }} 演出回顧</strong>｜選場次看錄影與曲目</p>
+    <p class="concert-lead"><strong>{{ time.Format "2006" (index $concert.events 0).date }} 演出回顧</strong><span aria-hidden="true">｜</span>錄影、相簿與節目單</p>
     <nav class="concert-hero__cta" aria-label="演出回顧">
       {{- range $concert.events }}
       <a href="#show-{{ .id }}">
         <time datetime="{{ .date }}">{{ time.Format "1.02" .date }}</time>
-        <span>{{ .title }}</span>
+        <span class="concert-hero__venue">{{ .title }}</span>
+        <span class="concert-hero__act">{{ .act }}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
-        <span class="sr-only">看錄影與曲目</span>
+        <span class="sr-only">看錄影、相簿與節目單</span>
       </a>
       {{- end }}
     </nav>
-    {{- with $concert.poster }}
-    <a class="concert-download" id="poster" href="{{ . | relURL }}" download="{{ $concert.title }}海報.jpg">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下載海報
-    </a>
-    {{- end }}
+    <nav class="concert-links" aria-label="更多回顧">
+      <a href="{{ $semesterAlbum }}" target="_blank" rel="noopener">學期相簿 <span aria-hidden="true">↗</span></a>
+      {{ with $concert.credits }}<a href="#credits">製作名單</a>{{ end }}
+      {{ with $concert.guestbook }}<a href="#guestbook">留言板</a>{{ end }}
+      {{- with $concert.poster }}
+      <a class="concert-download" id="poster" href="{{ . | relURL }}" download="{{ $concert.title }}海報.jpg">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下載海報
+      </a>
+      {{- end }}
+    </nav>
   </div>
 </header>
 
@@ -67,7 +82,7 @@
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
     <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""><b>竹韻<span>首頁</span></b></a>
     <a href="#shows"><span>場次與</span>曲目</a>
-    <a href="#album" aria-label="學期回顧"><span>學期</span>回顧</a>
+    <a href="#album" aria-label="學期相簿"><span>學期</span>相簿</a>
     {{ with $concert.credits }}<a href="#credits"><span>製作</span>名單</a>{{ end }}
     <a href="#support">支持<span>竹韻</span></a>
     {{ with $concert.guestbook }}<a href="#guestbook">留言<span>板</span></a>{{ end }}
@@ -87,19 +102,14 @@
         {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
         {{- $end := time.AsTime (printf "%sT%s:00+08:00" .date .end) }}
         <div class="concert-show"{{ if .cancellation }} data-cancelled{{ end }} id="show-{{ .id }}" data-start="{{ $start.Format "2006-01-02T15:04:05-07:00" }}" data-end="{{ $end.Format "2006-01-02T15:04:05-07:00" }}">
-          <div class="concert-show__date">
-            <span class="concert-show__act">{{ .act }}</span>
-            <time datetime="{{ .date }}"><b>{{ $start.Format "1" }}<i>.</i>{{ $start.Format "02" }}</b><span>星期{{ .weekday }}</span></time>
-          </div>
+          {{- $albums := slice }}
+          {{- with .albums }}{{ $albums = . }}{{ else }}{{ with .album }}{{ $albums = slice . }}{{ end }}{{ end }}
           <div class="concert-show__body">
             {{- if not .cancellation }}
             <p class="concert-show__status"{{ if .hide_ended_status }} data-hide-ended-status{{ end }} hidden></p>
             {{- end }}
             <div class="concert-show__heading">
-              <h3>{{ .title }}</h3>
-              {{- if .program }}
-              <a class="concert-show__jump" href="#program-{{ .id }}">看曲目 <span aria-hidden="true">↓</span></a>
-              {{- end }}
+              <h3><time datetime="{{ .date }}">{{ $start.Format "1.02" }}（{{ .weekday }}）</time>{{ .title }}</h3>
               {{- with .cancellation }}
               <span class="concert-show__stamp">{{ . }}</span>
               {{- end }}
@@ -127,14 +137,119 @@
               <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" loading="lazy" fetchpriority="low" decoding="async">
               <span class="concert-play-mark" aria-hidden="true"></span>
             </span>
-            <strong>觀看整場錄影</strong>
+            <strong>整場錄影</strong>
           </a>
           {{- end }}
+          {{- with $albums }}<a class="concert-show__photos" href="#photos-{{ $e.id }}"><span class="sr-only">演出</span>相簿 <span aria-hidden="true">↓</span></a>{{ end }}
+          {{- if .program }}<a class="concert-show__jump" href="#program-{{ .id }}">曲目 <span aria-hidden="true">↓</span></a>{{ end }}
         </div>
-        {{- $albums := slice }}
-        {{- with .albums }}{{ $albums = . }}{{ else }}{{ with .album }}{{ $albums = slice . }}{{ end }}{{ end }}
+        <div class="concert-score">
+          {{- $unordered := .program_unordered }}
+          {{- $secondHalf := .program_second_half }}
+          {{- $intermissionMinutes := .intermission_minutes }}
+          {{- $playlist := "" }}{{ with .recording }}{{ $playlist = .playlist }}{{ end }}
+          {{- if or .program $playlist }}
+          <div class="concert-program__header" id="program-{{ .id }}" tabindex="-1">
+            <h3 class="concert-program__title">節目單{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
+            {{- if where ($secondHalf | default slice) "finale" true }}
+            <a class="concert-program__jump" href="#finale-{{ .id }}">壓軸 <span aria-hidden="true">↓</span></a>
+            {{- end }}
+            <button type="button" class="concert-program__toggle" hidden>展開全部名單</button>
+          </div>
+          {{- end }}
+          {{- with .program }}
+          {{- $halves := slice . }}
+          {{- with $secondHalf }}{{ $halves = $halves | append . }}{{ end }}
+          {{- if not $unordered }}
+          <details class="concert-index">
+            <summary>選曲號</summary>
+            <nav aria-label="{{ $e.act }}曲號">
+              {{- $n := 0 }}
+              {{- range $halves }}
+                {{- range . }}
+                  {{- if and (reflect.IsMap .) .pending }}{{ continue }}{{ end }}
+                  {{- $n = add $n 1 }}
+                  <a href="#song-{{ $e.id }}-{{ $n }}">{{ printf "%02d" $n }}</a>
+                {{- end }}
+              {{- end }}
+            </nav>
+          </details>
+          {{- end }}
+          {{- $number := 0 }}
+          {{- range $half, $songs := $halves }}
+          {{- if $half }}<p class="concert-program__intermission">中場休息{{ with $intermissionMinutes }}（{{ . }} 分鐘）{{ end }}</p>{{ end }}
+          <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}"{{ if $half }} start="{{ add $number 1 }}"{{ end }}>
+            {{- range $song := $songs }}
+            {{- $s := cond (reflect.IsMap $song) $song (dict "title" $song) }}
+            {{- if $s.pending }}
+            <li class="is-pending"><span class="concert-program__num" aria-hidden="true">…</span><div><h4>{{ $s.title }}</h4></div></li>
+            {{- continue }}
+            {{- end }}
+            <li{{ if $s.finale }} class="is-finale" id="finale-{{ $e.id }}" tabindex="-1"{{ end }}>
+              {{- if not $unordered }}{{ $number = add $number 1 }}{{ end }}
+              {{/* 調名、編號、稱謂與樂章之間保留不換行空格。 */}}
+              {{- $title := replaceRE `\b([A-G]) (Major|Minor)\b` "$1\u00a0$2" $s.title }}
+              {{- $title = replaceRE `\bin ([A-G])\b` "in\u00a0$1" $title }}
+              {{- $title = replaceRE `\b(No\.|[A-Z]\.|Mr\.|[IVX]+,) ` "$1\u00a0" $title }}
+              <h4{{ if not $unordered }} id="song-{{ $e.id }}-{{ $number }}" tabindex="-1"{{ end }}>
+                {{- if $s.youtube }}
+                <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ $s.youtube }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}">
+                {{- end }}
+                {{- if not $unordered }}<span class="concert-program__num">{{ printf "%02d" $number }}</span>{{ end }}
+                {{- if or $s.cover $s.youtube }}
+                {{- if $s.youtube }}
+                <span class="concert-program__cover">
+                {{- else }}
+                <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $s.title }}，{{ $s.cover.credit }}">
+                {{- end }}
+                  {{- with $s.cover }}
+                  <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
+                  {{- end }}
+                {{- if $s.youtube }}<span class="concert-play-mark" aria-hidden="true"></span></span>{{ else }}</a>{{ end }}
+                {{- end }}
+                <span class="concert-program__heading">
+                  {{- if $s.youtube }}<span class="sr-only">播放錄影，</span>{{ end }}
+                  {{- if $s.finale }}<span class="concert-program__tag">壓軸</span>{{ end }}{{ $title }}
+                  {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
+                </span>
+                {{- if $s.youtube }}</a>{{ end }}
+              </h4>
+              {{- if or $s.parts $s.performers $s.clubs $s.subtitle $s.note }}
+              <details class="concert-cast">
+                <summary><span class="sr-only">{{ $title }}，演出</span>名單</summary>
+                {{- with $s.subtitle }}<p>{{ . }}</p>{{ end }}
+                {{- with $s.note }}<p>{{ . }}</p>{{ end }}
+                {{- with $s.parts }}
+                <dl class="concert-program__parts">
+                  {{- range . }}
+                  <div><dt>{{ .part }}</dt><dd>{{ template "concert-names" .names }}</dd></div>
+                  {{- end }}
+                </dl>
+                {{- else }}{{ with $s.performers }}
+                <dl class="concert-program__parts">
+                  <div><dt>演出</dt><dd>{{ template "concert-names" . }}</dd></div>
+                </dl>
+                {{- end }}{{ end }}
+                {{- with $s.clubs }}
+                <div class="concert-program__logos">
+                  {{- range where $accounts "id" "in" . }}
+                  <span>{{ if ne .id $concert.guest_ensemble.id }}<img src="{{ .avatar | relURL }}" width="22" height="22" alt="" loading="lazy" decoding="async">{{ end }}{{ .name }}</span>
+                  {{- end }}
+                </div>
+                {{- end }}
+              </details>
+              {{- end }}
+            </li>
+            {{- end }}
+          </ol>
+          {{- end }}
+          {{- end }}
+          {{- with $playlist }}
+          <a class="concert-program__playlist" href="https://www.youtube.com/playlist?list={{ . }}" target="_blank" rel="noopener">單曲播放清單 <span aria-hidden="true">↗</span></a>
+          {{- end }}
+        </div>
         {{- with $albums }}
-        <div class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
+        <div id="photos-{{ $e.id }}" tabindex="-1" class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
           {{- range $album := . }}
           <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
             {{- with $album.cover }}
@@ -152,89 +267,6 @@
           </a>
           {{- end }}
         </div>
-        {{- end }}
-        {{- $unordered := .program_unordered }}
-        {{- $secondHalf := .program_second_half }}
-        {{- $intermissionMinutes := .intermission_minutes }}
-        {{- $playlist := "" }}{{ with .recording }}{{ $playlist = .playlist }}{{ end }}
-        {{- if or .program $playlist }}
-        <div class="concert-program__header" id="program-{{ .id }}" tabindex="-1">
-          <h3 class="concert-program__title">曲目{{ if $unordered }}<small>演出順序尚未公布</small>{{ end }}</h3>
-          {{- with $playlist }}
-          <a class="concert-program__playlist" href="https://www.youtube.com/playlist?list={{ . }}" target="_blank" rel="noopener">單曲播放清單 <span aria-hidden="true">↗</span></a>
-          {{- end }}
-        </div>
-        {{- end }}
-        {{- with .program }}
-        {{- $halves := slice . }}
-        {{- with $secondHalf }}{{ $halves = $halves | append . }}{{ end }}
-        {{- $number := 0 }}
-        {{- range $half, $songs := $halves }}
-        {{- if $half }}<p class="concert-program__intermission">中場休息{{ with $intermissionMinutes }}（{{ . }} 分鐘）{{ end }}</p>{{ end }}
-        <ol class="concert-program{{ if $unordered }} is-unordered{{ end }}"{{ if $half }} start="{{ add $number 1 }}"{{ end }}>
-          {{- range $song := $songs }}
-          {{- $s := cond (reflect.IsMap $song) $song (dict "title" $song) }}
-          {{- if $s.pending }}
-          <li class="is-pending"><span class="concert-program__num" aria-hidden="true">…</span><div><h4>{{ $s.title }}</h4></div></li>
-          {{- continue }}
-          {{- end }}
-          <li{{ if $s.finale }} class="is-finale"{{ end }}>
-            {{- if $unordered }}
-            <span class="concert-program__num" aria-hidden="true">・</span>
-            {{- else }}
-            {{- $number = add $number 1 }}
-            <span class="concert-program__num">{{ printf "%02d" $number }}</span>
-            {{- end }}
-            <div class="concert-program__entry">
-              {{- if or $s.cover $s.youtube }}
-              {{- if $s.youtube }}
-              {{/* 有錄影的曲目：點封面和點曲名一樣開啟播放視窗。 */}}
-              <a class="concert-program__cover" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video-cover aria-label="聆聽〈{{ $s.title }}〉">
-              {{- else }}
-              <a class="concert-program__cover" href="{{ $s.cover.url }}" data-cover-credit="{{ $s.cover.credit }}" aria-label="{{ $s.title }}，{{ $s.cover.credit }}">
-              {{- end }}
-                {{- with $s.cover }}
-                <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
-                {{- else }}
-                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 23V9l15-4v15M10 13l15-4"/><ellipse cx="7" cy="23" rx="3" ry="2.5"/><ellipse cx="22" cy="20" rx="3" ry="2.5"/></svg>
-                {{- end }}
-              </a>
-              {{- end }}
-              <div class="concert-program__heading">
-                {{- with $s.title }}
-                {{/* 調名、編號、稱謂與樂章之間保留不換行空格。 */}}
-                {{- $title := replaceRE `\b([A-G]) (Major|Minor)\b` "$1\u00a0$2" . }}
-                {{- $title = replaceRE `\bin ([A-G])\b` "in\u00a0$1" $title }}
-                {{- $title = replaceRE `\b(No\.|[A-Z]\.|Mr\.|[IVX]+,) ` "$1\u00a0" $title }}
-                <h4>
-                  {{- with $s.youtube }}
-                  <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ . }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ . }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}"><span class="concert-play-mark" aria-hidden="true"></span><span>{{ $title }}<span class="sr-only">，播放演出錄影</span></span></a>
-                  {{- else }}{{ $title }}{{ end }}
-                </h4>
-                {{- end }}
-                {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
-              </div>
-              {{- with $s.subtitle }}<p class="concert-program__subtitle">{{ . }}</p>{{ end }}
-              {{- with $s.note }}<p>{{ . }}</p>{{ end }}
-              {{- with $s.parts }}
-              <dl class="concert-program__parts">
-                {{- range . }}
-                <div><dt>{{ .part }}</dt><dd>{{ range $k, $n := .names }}{{ if $k }}、{{ end }}<span>{{ $n }}</span>{{ end }}</dd></div>
-                {{- end }}
-              </dl>
-              {{- else }}{{ with $s.performers }}<p class="concert-program__perf"><b>演出</b>{{ range $k, $n := . }}{{ if $k }}、{{ end }}<span>{{ $n }}</span>{{ end }}</p>{{ end }}{{ end }}
-              {{- with $s.clubs }}
-              <div class="concert-program__logos">
-                {{- range where $accounts "id" "in" . }}
-                <span>{{ if ne .id $concert.guest_ensemble.id }}<img src="{{ .avatar | relURL }}" width="22" height="22" alt="" loading="lazy" decoding="async">{{ end }}{{ .name }}</span>
-                {{- end }}
-              </div>
-              {{- end }}
-            </div>
-          </li>
-          {{- end }}
-        </ol>
-        {{- end }}
         {{- end }}
       </div>
       {{- end }}
@@ -266,7 +298,7 @@
   </dialog>
 
   <section class="concert-collage" id="album" aria-labelledby="album-title">
-    <a class="concert-collage__link" href="https://photos.app.goo.gl/H3iChJbcMHpvtfay7" target="_blank" rel="noopener" aria-labelledby="album-action">
+    <a class="concert-collage__link" href="{{ $semesterAlbum }}" target="_blank" rel="noopener" aria-labelledby="album-title album-action">
       <div class="concert-collage__photos" aria-hidden="true">
         {{- $largePhotos := slice "nth-ensemble" "stage-group" "studio" "lesson" "between-songs" "booth-prep" "stage-prep" "duet" }}
         {{- $smallPhotos := slice "program-prep" "soloist" "backstage" "auditorium" "stands" }}
@@ -294,7 +326,7 @@
         <h3>{{ .title }}</h3>
         <dl class="concert-staff__roles">
           {{- range .roles }}
-          <div><dt>{{ .role }}</dt><dd{{ if not .names }} class="is-pending"{{ end }}>{{ with .names }}{{ range $i, $n := . }}{{ if $i }}、{{ end }}<span>{{ $n }}</span>{{ end }}{{ else }}待定{{ end }}</dd></div>
+          <div><dt>{{ .role }}</dt><dd{{ if not .names }} class="is-pending"{{ end }}>{{ with .names }}{{ template "concert-names" . }}{{ else }}待定{{ end }}</dd></div>
           {{- end }}
         </dl>
       </section>
@@ -308,7 +340,7 @@
             <h4><span>{{ $start.Format "1.02" }}</span>{{ .title }}</h4>
             <dl>
               {{- range .staff }}
-              <div><dt>{{ .role }}</dt><dd{{ if not .names }} class="is-pending"{{ end }}>{{ with .names }}{{ range $i, $n := . }}{{ if $i }}、{{ end }}<span>{{ $n }}</span>{{ end }}{{ else }}待定{{ end }}</dd></div>
+              <div><dt>{{ .role }}</dt><dd{{ if not .names }} class="is-pending"{{ end }}>{{ with .names }}{{ template "concert-names" . }}{{ else }}待定{{ end }}</dd></div>
               {{- end }}
             </dl>
           </div>

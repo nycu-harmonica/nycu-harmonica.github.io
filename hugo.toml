@@ -78,6 +78,11 @@ pageRef = "/about"
 weight = 30
 
 [[menus.main]]
+name = "演出回顧"
+pageRef = "/1151"
+weight = 35
+
+[[menus.main]]
 name = "編年史"
 pageRef = "/chronology"
 weight = 40

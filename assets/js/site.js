@@ -1,5 +1,18 @@
 // 手機選單 + 相簿 lightbox(無相依套件)
 (function () {
+  // 文字放大後，固定列會吃掉大半個畫面：依「一屏放得下幾行字」調整版面，不只看像素寬度。
+  function fit() {
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    document.documentElement.classList.toggle('is-narrow', window.innerWidth < 17 * rem);
+    document.documentElement.classList.toggle('is-tight', window.innerWidth < 17 * rem || window.innerHeight < 27 * rem);
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  // 直接開啟帶錨點的網址時立刻就位；平滑捲動只用在之後的點擊。
+  window.addEventListener('load', function () {
+    window.setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 300);
+  });
+
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
   if (toggle && nav) {
@@ -150,38 +163,6 @@
       observer.observe(embed);
     } else watch();
   });
-
-  // 編年史跳年代：直接到位，不一路捲過幾十筆紀錄。
-  document.addEventListener('click', function (event) {
-    if (!event.target.closest('[data-chronology-decades] a')) return;
-    var root = document.documentElement;
-    root.style.scrollBehavior = 'auto';
-    window.setTimeout(function () { root.style.scrollBehavior = ''; }, 200);
-  });
-
-  // 編年史：捲動時標示目前所在的年代。年代列會隨即時資料重畫，所以每次都重新查詢。
-  if (document.querySelector('[data-chronology-decades]')) {
-    var decadeFrame = 0;
-    function markDecade() {
-      decadeFrame = 0;
-      var nav = document.querySelector('[data-chronology-decades]');
-      var current = null;
-      document.querySelectorAll('.chronology-decade').forEach(function (section) {
-        if (!current || section.getBoundingClientRect().top <= 160) current = section;
-      });
-      nav.querySelectorAll('a').forEach(function (link) {
-        var active = current && link.getAttribute('href') === '#' + current.id;
-        if (active && !link.hasAttribute('aria-current')) {
-          link.setAttribute('aria-current', 'true');
-          nav.scrollLeft = link.offsetLeft - nav.clientWidth / 2 + link.clientWidth / 2;
-        } else if (!active) link.removeAttribute('aria-current');
-      });
-    }
-    markDecade();
-    window.addEventListener('scroll', function () {
-      if (!decadeFrame) decadeFrame = window.requestAnimationFrame(markDecade);
-    }, { passive: true });
-  }
 
   // 限時區塊:過期(data-expires)就隱藏,不必等網站重新建置
   document.querySelectorAll('[data-expires]').forEach(function (el) {

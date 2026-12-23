@@ -7,15 +7,28 @@
   </div>
 </aside>
 {{ end }}{{ end }}
+{{- $kinds := dict "演出" "show" "曲目" "show" "跨校" "show" "活動" "event" "社群" "event" "比賽" "contest" "教學" "class" "社課" "class" -}}
 {{ $events := site.Data.generated.chronology_events | default (slice) }}
 {{ with site.Data.generated.last_sync }}{{ $synced := time.Format "2006/01/02" .updated_at }}
-<p class="data-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>目前顯示 {{ $synced }} 整理的 {{ len $events }} 筆紀錄</span><a href="#history-evidence">社史資料怎麼來的</a></p>
+<p class="data-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>目前顯示 {{ $synced }} 整理的 {{ len $events }} 筆紀錄</span><button class="link-button" type="button" data-sheet-retry hidden>重新讀取</button><a href="#history-evidence">社史資料怎麼來的</a></p>
 {{ end }}
 {{- /* 依年代分段；assets/js/sheet-live.js 讀到即時資料後會用同樣的結構重畫。 */ -}}
 {{ $sorted := sort $events "sort_date" "desc" }}
 {{ $decades := slice }}
 {{ range $sorted }}{{ $decades = $decades | append (substr .sort_date 0 3) }}{{ end }}
 {{ $decades = uniq $decades }}
+<div class="chronology-tools" data-chronology-tools hidden>
+  <label class="chronology-search"><span class="sr-only">搜尋編年史</span><input type="search" placeholder="搜尋紀錄" autocomplete="off" data-chronology-search></label>
+  <div class="chronology-kinds" role="group" aria-label="依類型篩選">
+    <button type="button" data-kind="" aria-pressed="true">全部</button>
+    <button type="button" data-kind="show" aria-pressed="false">演出</button>
+    <button type="button" data-kind="contest" aria-pressed="false">比賽</button>
+    <button type="button" data-kind="class" aria-pressed="false">教學</button>
+    <button type="button" data-kind="event" aria-pressed="false">活動</button>
+    <button type="button" data-kind="club" aria-pressed="false">社史</button>
+  </div>
+  <p class="chronology-found" role="status" data-chronology-found></p>
+</div>
 <div class="chronology-layout">
 <nav class="chronology-decades" aria-label="跳到年代" data-chronology-decades>
   {{- range $decade := $decades }}
@@ -29,7 +42,7 @@
     <section class="chronology-decade" id="decade-{{ $decade }}0" aria-labelledby="decade-{{ $decade }}0-title">
       <h2 id="decade-{{ $decade }}0-title">{{ $decade }}0 年代</h2>
       {{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}
-      <article class="chronology-item" data-chronology-event data-chronology-id="{{ .id }}">
+      <article class="chronology-item" data-chronology-event data-chronology-id="{{ .id }}" data-kind="{{ index $kinds .category | default "club" }}">
         <div class="chronology-event-time">
           <time datetime="{{ .sort_date }}" aria-label="{{ .date_label }}">
             <span class="chronology-date-main">{{ .date_main | default .date_label }}</span>
@@ -44,6 +57,10 @@
       {{ end }}{{ end }}
     </section>
     {{ end }}
+  </div>
+  <div class="chronology-none" data-chronology-none hidden>
+    <p><strong>找不到符合的紀錄</strong></p>
+    <button class="btn btn-small" type="button" data-chronology-reset>清除篩選</button>
   </div>
 </div>
 </div>

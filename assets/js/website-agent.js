@@ -122,7 +122,10 @@
       sources.appendChild(link);
     });
     thread.appendChild(sources);
-    thread.scrollTop = thread.scrollHeight;
+    // 從這一題的開頭讀起，不要一打開就停在長答案的結尾。
+    var asked = thread.querySelectorAll('.user-message-text');
+    var last = asked[asked.length - 1];
+    if (last) thread.scrollTop += last.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
   }
 
   function setWaiting(waiting) {
@@ -240,6 +243,8 @@
       '.deep-chat-loading-message-bubble { box-sizing: border-box; width: max-content !important; padding-left: 3.6rem !important; position: relative; }' +
       '.deep-chat-loading-message-bubble > * { position: absolute; left: 1.6rem; top: 50%; margin: 0 !important; transform: translateY(-50%); }' +
       '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); }' +
+      '@media (prefers-reduced-motion: reduce) { .deep-chat-loading-message-bubble *, .deep-chat-loading-message-bubble *::before, .deep-chat-loading-message-bubble *::after { animation: none !important; } }' +
+      '@media (max-width: 17rem) { .deep-chat-loading-message-bubble { width: auto !important; padding-left: 0.8rem !important; } .deep-chat-loading-message-bubble > * { display: none; } }' +
       '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
       '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
       '#website-agent-sources button { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +

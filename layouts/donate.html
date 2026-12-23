@@ -20,6 +20,53 @@
 </header>
 
 <div class="container section donate-details">
+  <section class="donate-choose" aria-labelledby="donate-ways-title">
+    <h2 id="donate-ways-title">支持方式</h2>
+    <div class="donate-cards">
+      <section class="donate-card donate-card-main" id="donate-form" aria-labelledby="way-money">
+        <h3 id="way-money">捐款</h3>
+        <ol>
+          <li>開啟捐款表單，查看匯款方式</li>
+          <li>完成匯款</li>
+          <li>回到同一份表單填寫資料，供社團確認</li>
+        </ol>
+        <div class="donate-card-actions">
+          <a class="btn btn-primary" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">開啟捐款表單<span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      {{ with $email }}
+      <section class="donate-card" id="donate-instruments" aria-labelledby="way-instrument">
+        <h3 id="way-instrument">捐贈口琴</h3>
+        <p>歡迎捐贈閒置的和弦、低音、半音階或複音口琴。來信可附琴種與照片，方便確認琴況和交接。</p>
+        {{ partial "donate-contact.html" . }}
+      </section>
+      <section class="donate-card" id="donate-partners" aria-labelledby="way-partner">
+        <h3 id="way-partner">合作機會</h3>
+        <p>歡迎來信洽談演出邀約、交流活動或贊助合作。</p>
+        {{ partial "donate-contact.html" . }}
+      </section>
+      {{ end }}
+    </div>
+    <details class="donate-inline" data-donate-inline>
+      <summary>直接在這一頁填寫捐款表單</summary>
+      <div class="donate-embed" data-embed>
+        <div class="donate-fallback">
+          <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入捐款表單…</span></p>
+          <div class="embed-failed" role="status">
+            <p class="embed-failed-title">捐款表單暫時載不出來</p>
+            <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">請重新載入，或在新分頁開啟。</span></p>
+            <div class="embed-failed-actions">
+              <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
+              <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
+            </div>
+            {{ with $email }}<p><span class="phrase">還是打不開？匯款方式或已匯款的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
+          </div>
+        </div>
+        <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
+      </div>
+    </details>
+  </section>
+
   <section class="donate-story" aria-labelledby="donate-story-title">
     <div>
       <h2 id="donate-story-title">復社後的第一個學期</h2>
@@ -42,8 +89,6 @@
     {{ end }}
   </section>
 
-  {{ partial "recent-videos.html" . }}
-
   {{ with site.GetPage "/finance" }}
   {{ $totals := partial "finance-totals.html" . }}
   <section class="donate-finance" aria-labelledby="donate-finance">
@@ -59,47 +104,7 @@
   </section>
   {{ end }}
 
-  <section aria-labelledby="donate-ways-title">
-    <h2 id="donate-ways-title">支持方式</h2>
-    <div class="donate-support" id="donate-form">
-      <div class="donate-side">
-        <div class="donate-intro">
-          <h3>捐款</h3>
-          <p>先在表單查看匯款方式，匯款後再回到同一份表單填寫資料，供社團確認。</p>
-          <a class="more-link" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟捐款表單<span aria-hidden="true">↗</span></a>
-        </div>
-        {{ if $email }}<p class="donate-skip"><a class="more-link" href="#donate-instruments">捐贈口琴<span aria-hidden="true">↓</span></a><a class="more-link" href="#donate-partners">合作機會<span aria-hidden="true">↓</span></a></p>{{ end }}
-        {{ with $email }}
-        <div class="donate-ways">
-          <div id="donate-instruments">
-            <h3>捐贈口琴</h3>
-            <p>歡迎捐贈閒置的和弦、低音、半音階或複音口琴。來信可附琴種與照片，方便確認琴況和交接。</p>
-            {{ partial "donate-contact.html" . }}
-          </div>
-          <div id="donate-partners">
-            <h3>合作機會</h3>
-            <p>歡迎來信洽談演出邀約、交流活動或贊助合作。</p>
-            {{ partial "donate-contact.html" . }}
-          </div>
-        </div>
-        {{ end }}
-      </div>
-      <div class="donate-embed" data-embed>
-        <div class="donate-fallback">
-          <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入捐款表單…</span></p>
-          <div class="embed-failed" role="status">
-            <p class="embed-failed-title">捐款表單暫時載不出來</p>
-            <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">請重新載入，或直接開啟表單。</span></p>
-            <div class="embed-failed-actions">
-              <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
-              <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
-            </div>
-            {{ with $email }}<p><span class="phrase">還是打不開？匯款方式或已匯款的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
-          </div>
-        </div>
-        <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
-      </div>
-    </div>
-  </section>
+
+  {{ partial "recent-videos.html" . }}
 </div>
 {{ end }}

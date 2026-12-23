@@ -1,21 +1,30 @@
 {{ define "main" }}
+{{ $schedule := partial "class-schedule.html" . }}
 {{ partial "page-head.html" . }}
 <div class="container section participate">
-  <section class="participate-steps" aria-labelledby="participate-steps">
-    <h2 id="participate-steps">想先試試看？三個步驟</h2>
-    {{ .Content }}
+  <section class="join-path" aria-labelledby="path-visit">
+    <p class="join-path-label">想先試試看</p>
+    <h2 id="path-visit">來旁聽一堂社課</h2>
+    <dl>
+      <div><dt>時間地點</dt><dd>{{ with $schedule }}<strong>{{ . }}</strong>{{ else }}<strong>以 Discord 公告為準</strong>{{ end }}</dd></div>
+      <div><dt>對象</dt><dd>零基礎也歡迎，不限本校學生</dd></div>
+      <div><dt>借琴</dt><dd>先在 Discord 詢問</dd></div>
+    </dl>
+    <p class="join-path-note">出發前請到 Discord 確認當週公告，社課異動會在那裡通知。</p>
+    <a class="btn btn-large" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
   </section>
-  <aside class="participate-card" aria-labelledby="participate-fees">
-    <div class="participate-card-body">
-      <h2 id="participate-fees">社費</h2>
-      <dl class="participate-fees">
-        {{ range .Params.fees }}<div><dt>{{ .label }}</dt><dd>{{ .amount }}</dd></div>{{ end }}
-      </dl>
-      <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單</a>
-      <a class="btn" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
-    </div>
-    <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" decoding="async">
-  </aside>
+  <section class="join-path join-path-main" aria-labelledby="path-join">
+    <p class="join-path-label">已經決定加入</p>
+    <h2 id="path-join">填寫入社表單</h2>
+    <dl>
+      {{ range .Params.fees }}<div><dt>{{ .label }}社費</dt><dd><strong>{{ .amount }}</strong></dd></div>{{ end }}
+    </dl>
+    <p class="join-path-note">填完後到 Discord 找大家，社課與借琴都在那裡聯絡。</p>
+    <a class="btn btn-primary btn-large" href="{{ "/join/" | relURL }}">填寫入社表單</a>
+  </section>
+  <figure class="participate-photo">
+    <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" loading="lazy" decoding="async">
+  </figure>
   <section class="participate-faq" aria-labelledby="participate-faq">
     <h2 id="participate-faq">常見問題</h2>
     <dl>

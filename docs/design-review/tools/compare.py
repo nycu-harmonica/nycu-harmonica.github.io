@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTHS = {'desktop': 1000, 'mobile': 390, 'tablet': 620, 'screen': 960}
+WIDTHS = {'desktop': 1000, 'mobile': 390, 'tablet': 620, 'large': 320, 'screen': 960}
 FONT = '/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc'
 GAP, LABEL = 16, 40
 

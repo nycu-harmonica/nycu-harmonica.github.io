@@ -1,4 +1,5 @@
 {{ define "main" }}
+{{ $schedule := partial "class-schedule.html" . }}
 <section class="hero">
   <div class="container hero-inner">
     <div class="hero-copy">
@@ -6,37 +7,40 @@
       <p class="hero-subtitle">從第一個音到登台合奏，零基礎也歡迎。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
-        <a class="btn btn-ghost btn-large" href="#calendar">查看行事曆</a>
+        <a class="btn btn-ghost btn-large" href="#calendar">接下來的活動</a>
       </div>
-      <dl class="hero-facts">
-        <div><dt>社課安排</dt><dd>時間與地點以 <a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準</dd></div>
-        <div><dt>參加資格</dt><dd>不限本校學生</dd></div>
-      </dl>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-      <img src="{{ "images/bamboo-hero-mark.webp" | relURL }}" width="960" height="960" alt="" fetchpriority="high" decoding="async">
-    </div>
+    <img class="hero-players" src="{{ "images/portal-welcome/four-harmonica-players-1600.webp" | relURL }}" width="1600" height="900" alt="四位社員吹奏半音階、和弦與低音口琴" fetchpriority="high" decoding="async">
   </div>
 </section>
 
-{{ partial "home-concert.html" . }}
+<div class="hero-facts-bar">
+  <dl class="container hero-facts">
+    <div>
+      <dt>定期社課</dt>
+      <dd>{{ with $schedule }}{{ . }}{{ else }}時間與地點以 Discord 公告為準{{ end }}<a href="{{ "discord/" | relURL }}">{{ if $schedule }}異動看公告{{ else }}看公告{{ end }}</a></dd>
+    </div>
+    <div>
+      <dt>參加資格</dt>
+      <dd>不限本校學生，可以先來旁聽<a href="{{ "/participate/" | relURL }}">怎麼加入</a></dd>
+    </div>
+  </dl>
+</div>
+
+<div class="container section home-now">
+  <section id="calendar" aria-labelledby="home-activities">
+    {{ partial "agenda.html" . }}
+  </section>
+  {{ partial "home-concert.html" . }}
+</div>
 
 <section class="section container home-about" id="join" aria-labelledby="home-about">
   <div>
     <h2 id="home-about">認識竹韻</h2>
     <div class="prose">{{ .Content }}</div>
     <a class="more-link" href="{{ "/about/" | relURL }}">社團介紹<span aria-hidden="true">→</span></a>
-    <div class="home-visit">
-      <h3>第一次來社課？</h3>
-      <p>歡迎先來旁聽。想借琴或確認當週上課時間，可以在 Discord 詢問。</p>
-      <a class="btn btn-small" href="{{ "/discord/" | relURL }}">加入 Discord</a>
-    </div>
   </div>
   <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" loading="lazy" decoding="async">
-</section>
-
-<section class="section container" id="calendar" aria-labelledby="home-activities">
-  {{ partial "calendar-embed.html" . }}
 </section>
 
 {{ partial "recent-videos.html" . }}

@@ -1,14 +1,12 @@
 {{ $concert := site.Data.concert1151 }}
 {{ with site.GetPage "/1151" }}
-  <section class="section container home-concert" aria-labelledby="home-concert-title">
-    <div class="home-concert-inner">
-      <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" decoding="async">
-      <div class="home-concert-copy">
-        <p class="home-concert-kicker">竹韻 × 清大口琴社聯合成發</p>
-        <h2 class="home-concert-title" id="home-concert-title">{{ $concert.title }}</h2>
-        <p>兩場演出的錄影、相簿與節目單</p>
-        <a class="btn btn-primary btn-small" href="{{ .RelPermalink }}">看演出回顧<span aria-hidden="true"> →</span></a>
-      </div>
-    </div>
-  </section>
+<section class="home-concert" aria-labelledby="home-concert-title">
+  <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" decoding="async">
+  <div class="home-concert-copy">
+    <p class="home-concert-kicker">演出回顧｜竹韻 × 清大口琴社</p>
+    <h2 class="home-concert-title" id="home-concert-title">{{ $concert.title }}</h2>
+    <p>兩場演出的錄影、相簿與節目單</p>
+    <a class="btn btn-primary btn-small" href="{{ .RelPermalink }}">看演出回顧<span aria-hidden="true">→</span></a>
+  </div>
+</section>
 {{ end }}

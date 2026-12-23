@@ -38,7 +38,7 @@ async function shoot(page, file, size, { anchor, viewportOnly }) {
     await page.setViewportSize({ width: size.width, height: Math.max(size.height, wanted) });
   }
   const calendar = await page.locator('[data-calendar-embed]').count();
-  await page.waitForTimeout(calendar ? 1500 : 500);
+  await page.waitForTimeout(calendar ? 1700 : 500);
   await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), await topOf());
   await page.waitForTimeout(400);
   await page.screenshot({ path: file });
@@ -58,6 +58,11 @@ async function capture(browser, state, sizeName) {
     page.on('pageerror', (error) => problems.push(`pageerror: ${error.message.split('\n')[0]}`));
     // The concert collage scatters photos at random; pin it so shots compare.
     await page.addInitScript(() => { let seed = 7; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; });
+    if (size.textScale) await page.addInitScript((scale) => {
+      const style = document.createElement('style');
+      style.textContent = `html { font-size: ${scale}% !important; }`;
+      new MutationObserver((_, observer) => { if (document.documentElement) { observer.disconnect(); document.documentElement.append(style); } }).observe(document, { childList: true });
+    }, size.textScale);
     await page.clock.setFixedTime(new Date(NOW));
     const loading = state.data === 'loading';
     await page.goto(base + state.path, { waitUntil: loading ? 'domcontentloaded' : 'load', timeout: 30000 }).catch((error) => problems.push(error.message.split('\n')[0]));
@@ -65,10 +70,15 @@ async function capture(browser, state, sizeName) {
     // The calendar gives up after 4.5 s in view, so loading shots skip the tour.
     if (!state.steps && !loading) await settle(page);
     for (const [action, selector, value] of state.steps || []) {
+      if (action === 'tour') { if (!loading) await settle(page); continue; }
       if (action === 'pause') { await page.waitForTimeout(value); continue; }
       const target = page.locator(selector).first();
       if (action === 'clickIfVisible' && await target.count() && !(await page.locator('dialog[open]').count())) await target.click({ timeout: 5000 });
-      if (action === 'click') await target.click({ timeout: 5000 });
+      if (action === 'click') {
+        // A control that cannot be reached is a finding: note it and shoot what the visitor sees.
+        const reached = await target.click({ timeout: 5000 }).then(() => true, () => false);
+        if (!reached) { problems.push(`could not click ${selector}`); break; }
+      }
       if (action === 'fill') await target.fill(value, { timeout: 5000 });
       if (action === 'wait') await target.waitFor({ timeout: 8000 });
       await page.waitForTimeout(250);

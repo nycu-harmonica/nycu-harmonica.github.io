@@ -27,7 +27,7 @@ EXTRA = {'毛哥EM': '攝影社員 A', '陳Q老師': '指導老師 A', '小E老�
 # A person named in the public chronology; read from the data so the name is not repeated here.
 CHRONOLOGY = re.compile(r'社課由(\w{3})指導')
 SUFFIX = re.compile(r'(老師|教授)$')
-PHOTO_DIRS = ('images/1151/collage', 'images/portal-history')
+PHOTO_DIRS = ('images/1151/collage', 'images/portal-history', 'images/portal-welcome')
 
 
 def collect(node, found):
@@ -71,7 +71,12 @@ def rename(path, names):
 
 
 def blur_faces(path):
-    image = cv2.cvtColor(np.array(Image.open(path).convert('RGB')), cv2.COLOR_RGB2BGR)
+    source = Image.open(path)
+    alpha = source.getchannel('A') if source.mode == 'RGBA' else None
+    if alpha is not None:  # detect on grey, keep the cut-out edge
+        backdrop = Image.new('RGBA', source.size, '#808080')
+        source = Image.alpha_composite(backdrop, source)
+    image = cv2.cvtColor(np.array(source.convert('RGB')), cv2.COLOR_RGB2BGR)
     height, width = image.shape[:2]
     boxes = []
     for scale in (1.0, 2.0) if max(width, height) < 1300 else (0.5, 1.0):
@@ -92,7 +97,10 @@ def blur_faces(path):
         mask = cv2.GaussianBlur(mask, (0, 0), max(1.0, (x1 - x0) / 18))[..., None]
         image[y0:y1, x0:x1] = (blurred * mask + patch * (1 - mask)).astype(np.uint8)
     if boxes:
-        Image.fromarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB)).save(path, quality=88)
+        result = Image.fromarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+        if alpha is not None:
+            result.putalpha(alpha)
+        result.save(path, quality=88)
     return len(boxes)
 
 
