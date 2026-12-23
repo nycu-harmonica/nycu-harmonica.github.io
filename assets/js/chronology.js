@@ -65,8 +65,9 @@
     var row = decades();
     // 手機：開頭用兩列列出所有年代，貼到頁首下方後縮成一列；空出來的高度補成外距，內容不會跳動。
     var phone = window.matchMedia('(max-width: 639px)').matches;
-    var stuck = phone && row.parentElement.getBoundingClientRect().top + 16 < document.querySelector('.site-header').offsetHeight;
-    if (stuck !== row.classList.contains('is-stuck')) {
+    var stuck = phone && getComputedStyle(row).position === 'sticky' && row.parentElement.getBoundingClientRect().top + 16 < document.querySelector('.site-header').offsetHeight;
+    var changed = stuck !== row.classList.contains('is-stuck');
+    if (changed) {
       var before = row.offsetHeight;
       row.style.marginBottom = '';
       row.classList.toggle('is-stuck', stuck);
@@ -74,7 +75,7 @@
     }
     row.querySelectorAll('a').forEach(function (link) {
       // 手機的年代列可以橫向捲動，讓目前的年代一直看得到。
-      if (current && link.getAttribute('href') === '#' + current.id && !link.hasAttribute('aria-current') && row.scrollWidth > row.clientWidth) {
+      if (current && link.getAttribute('href') === '#' + current.id && (changed || !link.hasAttribute('aria-current')) && row.scrollWidth > row.clientWidth) {
         row.scrollLeft += link.getBoundingClientRect().left - row.getBoundingClientRect().left - 20;
       }
       if (current && link.getAttribute('href') === '#' + current.id) link.setAttribute('aria-current', 'true');

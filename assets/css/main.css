@@ -209,10 +209,11 @@ p, li, dd { text-wrap: pretty; }
 @media (max-width: 1079px) {
   .site-nav { visibility: hidden; clip-path: inset(0 0 100%); transition: clip-path 0.18s ease-out, visibility 0s 0.18s; }
   .site-nav.open { visibility: visible; clip-path: inset(0); transition-delay: 0s; }
-  /* 遮罩是獨立一層，和選單用同一段時間與節奏，不會一個先到、一個先走。 */
-  .site-header::after { content: ""; position: absolute; z-index: -1; inset: 100% 0 auto; height: 100vh; background: rgba(4, 24, 31, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.18s ease-out; }
-  .site-header:has(.site-nav.open)::after { opacity: 1; }
 }
+/* 遮罩是獨立一層，和選單用同一段時間與節奏，不會一個先到、一個先走。
+   高度扣掉頁首，收起時也不會把很短的頁面撐出捲動空間；不限寬度，桌面放大文字改用摺疊選單時同樣有效。 */
+.site-header::after { content: ""; position: absolute; z-index: -1; inset: 100% 0 auto; height: calc(100vh - 100%); background: rgba(4, 24, 31, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.18s ease-out; }
+.site-header:has(.site-nav.open)::after { opacity: 1; }
 .site-nav {
   position: absolute;
   inset: 100% 0 auto;
@@ -853,7 +854,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .donate-inline:not([open])::details-content { display: none; }
 }
 /* 表單讀不到時，只留錯誤說明裡的那一組按鈕。 */
-.donate-card-main:has(.donate-embed.is-failed) .donate-card-actions > .btn { display: none; }
+.donate-card-main:has(.donate-inline[open] .donate-embed.is-failed) .donate-card-actions > .btn { display: none; }
 .donate-inline .donate-embed { margin-top: 0.4rem; }
 .donate-embed { position: relative; max-width: 46rem; margin-inline: auto; }
 .donate-fallback { position: absolute; inset: 0; padding: 4rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); }

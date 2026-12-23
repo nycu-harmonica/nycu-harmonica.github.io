@@ -42,7 +42,8 @@ async function layout(path) {
 }
 
 // Text printed over other text: compare the drawn lines of every visible text node with
-// its neighbours in the same block. Overflow checks miss this when the page itself fits.
+// the lines that follow it in the page (main content only, 120 lines ahead). Overflow
+// checks miss this when the page itself fits.
 async function overlaps(path, width) {
   const { page, close } = await open(path, { width, height: 900 });
   await page.waitForTimeout(500);
@@ -54,11 +55,10 @@ async function overlaps(path, width) {
       const style = getComputedStyle(host);
       if (style.visibility === 'hidden' || style.clipPath !== 'none' || Number(style.opacity) === 0) continue;
       const range = document.createRange(); range.selectNodeContents(node);
-      const block = host.closest('li, article, section, header, dl, p, div');
-      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) lines.push({ block, node, text: node.data.trim().slice(0, 18), l: r.left, r: r.right, t: r.top + r.height * 0.25, b: r.bottom - r.height * 0.25 });
+      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) lines.push({ node, text: node.data.trim().slice(0, 18), l: r.left, r: r.right, t: r.top + r.height * 0.25, b: r.bottom - r.height * 0.25 });
     }
     const hits = new Set();
-    for (let i = 0; i < lines.length; i += 1) for (let j = i + 1; j < Math.min(lines.length, i + 40); j += 1) {
+    for (let i = 0; i < lines.length; i += 1) for (let j = i + 1; j < Math.min(lines.length, i + 120); j += 1) {
       const a = lines[i], c = lines[j];
       if (a.node === c.node) continue;
       if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1) hits.add(`${a.text} × ${c.text}`);
@@ -238,6 +238,36 @@ const flows = {
     await page.waitForTimeout(400);
     const seen = await page.evaluate(() => [document.querySelector('#decade-1980 h2').getBoundingClientRect().top, document.querySelector('[data-chronology-decades]').getBoundingClientRect().bottom]);
     check(seen[0] >= seen[1] - 1 && seen[0] < 300, 'decade jump lands below the row', seen.map(Math.round).join(' '));
+    await close();
+  },
+  async 'a failed donation form keeps a way to open it when folded'() {
+    const { page, close } = await open('/donate/', { data: 'error' });
+    const outer = page.locator('.donate-card-main .donate-card-actions > .btn');
+    await page.locator('[data-donate-inline] summary').click();
+    await page.locator('.donate-embed .embed-failed').waitFor({ state: 'visible' });
+    const open1 = await outer.isVisible();
+    await page.locator('[data-donate-inline] summary').click();
+    check(!open1 && await outer.isVisible(), 'donation button after folding', `${open1} ${await outer.isVisible()}`);
+    await close();
+  },
+  async 'the menu scrim covers the page and adds no scroll'() {
+    const short = await open('/no-such-page/', { width: 820, height: 1600 });
+    const extra = await short.page.evaluate(() => { const plain = document.documentElement.scrollHeight; const s = document.createElement('style'); s.textContent = '.site-header::after { display: none !important; }'; document.head.append(s); return plain - document.documentElement.scrollHeight; });
+    check(extra === 0, 'scrim adds no scroll', `${extra}px`);
+    await short.close();
+    const { page, close } = await open('/1151/', { width: 1280, height: 800 });
+    await page.addStyleTag({ content: 'html { font-size: 20px !important; }' });
+    await page.waitForTimeout(300);
+    await page.click('#nav-toggle');
+    await page.waitForTimeout(300);
+    check(await page.evaluate(() => getComputedStyle(document.querySelector('.site-header'), '::after').opacity) === '1', 'scrim on the folded desktop menu');
+    await close();
+  },
+  async 'a short window leaves the decade row alone'() {
+    const { page, close } = await open('/chronology/', { width: 500, height: 400 });
+    await page.evaluate(() => scrollTo({ top: document.querySelector('[data-chronology-decades]').getBoundingClientRect().top + scrollY - 20, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    check(!(await page.locator('[data-chronology-decades].is-stuck').count()), 'decade row in a short window');
     await close();
   },
   async 'every upcoming event offers a next step'() {
