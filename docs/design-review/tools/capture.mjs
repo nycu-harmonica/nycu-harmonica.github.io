@@ -73,7 +73,14 @@ async function capture(browser, state, sizeName) {
       if (action === 'tour') { if (!loading) await settle(page); continue; }
       if (action === 'pause') { await page.waitForTimeout(value); continue; }
       const target = page.locator(selector).first();
-      if (action === 'clickIfVisible' && await target.count() && !(await page.locator('dialog[open]').count())) await target.click({ timeout: 5000 });
+      if (action === 'clickIfVisible' && await target.count() && !(await page.locator('dialog[open]').count())) {
+        // On an overflowing page a fixed button can sit outside the visible screen until the
+        // visitor pans. Note that, then press the same button so the opened state still compares.
+        await target.click({ timeout: 5000 }).catch(async () => {
+          problems.push(`${selector} is outside the visible screen; pressed by script`);
+          await target.evaluate((node) => node.click());
+        });
+      }
       if (action === 'click') {
         // A control that cannot be reached is a finding: note it and shoot what the visitor sees.
         const reached = await target.click({ timeout: 5000 }).then(() => true, () => false);

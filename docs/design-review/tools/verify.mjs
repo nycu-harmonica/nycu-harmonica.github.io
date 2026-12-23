@@ -292,7 +292,7 @@ const jobs = [
   ...PAGES.flatMap((path) => ['light', 'dark'].map((theme) => () => axe(path, theme))),
   ...Object.entries(flows).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))),
 ];
-await Promise.all(Array.from({ length: 8 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job().catch((error) => failures.push(error.message.split('\n')[0])); }));
+await Promise.all(Array.from({ length: Number(process.env.WORKERS || 8) }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job().catch((error) => failures.push(error.message.split('\n')[0])); }));
 await browser.close();
 console.log(`${passed} passed, ${failures.length} failed`);
 for (const failure of failures) console.log(' ✗', failure);

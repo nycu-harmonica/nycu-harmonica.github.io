@@ -149,6 +149,7 @@
     var latest = messages[messages.length - 1];
     if (suggestions) suggestions.hidden = true;
     if (clear) clear.hidden = false;
+    dialog.classList.remove('is-fresh');
     if (!latest || latest.role !== 'user') {
       await signals.onResponse({ error: '請輸入 1 到 500 個字的問題。' });
       return;
@@ -327,6 +328,7 @@
       if (typeof chat.clearMessages === 'function') chat.clearMessages();
       setSources([]);
       clear.hidden = true;
+      dialog.classList.add('is-fresh');
       if (suggestions) suggestions.hidden = false;
       if (typeof chat.focusInput === 'function') chat.focusInput();
     });

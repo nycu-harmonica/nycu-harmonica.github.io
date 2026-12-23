@@ -1193,6 +1193,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .website-agent-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); max-height: none; margin: auto 0.5rem 0.5rem; }
 }
 
+/* 還沒開始對話時視窗只有需要的高度，建議問題和輸入框靠在一起；送出第一題後才展開。 */
+@media (min-height: 520px) {
+  html:not(.is-tight) .website-agent-dialog.is-fresh:not(:has(.website-agent-help:not([hidden]))) { container-type: inline-size; height: fit-content; }
+  html:not(.is-tight) .website-agent-dialog.is-fresh:not(:has(.website-agent-help:not([hidden]))) .website-agent-chat-stage { flex: none; height: 5.5rem; min-height: 0; }
+}
+
 /* 文字放大或畫面很矮時：標頭收成一行、提醒縮短，把高度留給對話，內容再多也能捲動。 */
 @container agent (max-height: 30rem) {
   .website-agent-header { padding: 0.25rem 0.5rem 0.25rem 0.9rem; }
