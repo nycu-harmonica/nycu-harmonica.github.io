@@ -24,7 +24,7 @@ def main():
     row = {'round': number, 'set': record['set'], 'briefSha256': record['briefSha256'], 'reviews': {}}
     for reviewer in ('claude-opus-5-6', 'claude-sonnet-5-6', 'gpt-6.3-astra', 'gpt-6.2-sol'):
         archived = RESULTS / f'r{number}-{reviewer}.md'
-        if 'folders' in record and not (Path(record['folders'][reviewer]) / 'review.md').exists():
+        if 'folders' in record and not (reviewer in record['folders'] and (Path(record['folders'][reviewer]) / 'review.md').exists()):
             continue
         if 'folders' in record:
             archived.write_text((Path(record['folders'][reviewer]) / 'review.md').read_text())
