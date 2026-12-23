@@ -1514,7 +1514,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight :is(.chronology-decades, .chronology-jump) { margin-inline: 0; padding-inline: 0; }
 .is-tight.is-narrow .chronology-decades { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(3.4rem, 1fr)); }
 .is-tight.is-narrow .prose .chronology-decades a { padding-inline: 0; }
-.is-tight.is-narrow .chronology-jump:not([hidden]) + .chronology-decades { display: none; }
+@media (max-width: 639px) { .is-tight.is-narrow .chronology-jump:not([hidden]) + .chronology-decades { display: none; } }
 .is-tight.is-narrow .finance-breakdown h2 { flex-wrap: wrap; }
 .is-tight.is-narrow .finance-list dd { grid-template-columns: auto auto; column-gap: 0.75rem; }
 .is-tight.is-narrow .donate-contact, .is-tight.is-narrow .donate-contact :is(a, span) { min-width: 0; max-width: 100%; }

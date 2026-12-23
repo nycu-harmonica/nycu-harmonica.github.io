@@ -127,7 +127,7 @@ def for_visitors(title: str, location: str) -> dict:
     if time_open:
         row["tentative"] = True
         # 只說「時間」待公告時日期是確定的；其他寫法連日期都只是佔位。
-        if not re.search(r"時間|時段", subject):
+        if not re.search(r"時間|時段", subject) or re.search(r"日期|期間", subject):
             row["undated"] = True
     if time_open or place_open:
         state = "待確認" if location == "待確認" and not time_open else "待公告"
@@ -239,7 +239,7 @@ def upcoming(ics: str, today: date) -> dict:
             # 日期未定的活動留到那個月結束，不在佔位日隔天就消失。
             shown_until = day_of(last)
             if row.get("undated"):
-                shown_until = (day_of(begin).replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+                shown_until = (day_of(last).replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
             if shown_until < year_start or day_of(begin) > today + HORIZON:
                 continue
             if not all_day:

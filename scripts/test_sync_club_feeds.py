@@ -134,7 +134,10 @@ def test_tentative_placeholder_is_never_listed_as_held() -> None:
     # 日期未定：到月底前都還列著，之後消失，也不算辦過。
     assert len(feeds.upcoming(ics, date(2027, 3, 31))["events"]) == 1
     assert feeds.upcoming(ics, date(2027, 4, 1)) == {"complete": True, "events": [], "held": []}
+    span = calendar("DTSTART;VALUE=DATE:20270224\r\nDTEND;VALUE=DATE:20270316\r\nSUMMARY:決賽預定期間（待公告）")
+    assert len(feeds.upcoming(span, date(2027, 3, 10))["events"]) == 1 and not feeds.upcoming(span, date(2027, 4, 1))["events"]
     assert "undated" not in feeds.for_visitors("成果發表（時間待公告）", "")
+    assert feeds.for_visitors("成果發表（日期、時間待公告）", "")["undated"]
 
 
 def test_term_end_is_recorded_even_when_discord_is_down() -> None:

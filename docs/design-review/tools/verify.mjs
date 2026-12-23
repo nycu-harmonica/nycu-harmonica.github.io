@@ -244,6 +244,14 @@ const flows = {
     await jump.selectOption('decade-2010');
     await page.waitForTimeout(200);
     check(await jump.evaluate((n) => n === document.activeElement), 'choosing a decade keeps focus on the select');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '24px'; });
+    await page.waitForTimeout(200);
+    // At this size the decade control is folded behind the filter button.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.click('[data-chronology-more]');
+    const steps = [];
+    for (const decade of ['2000', '1990', '1980']) { await jump.selectOption(`decade-${decade}`); await page.waitForTimeout(250); steps.push(await jump.inputValue()); }
+    check(steps.join() === 'decade-2000,decade-1990,decade-1980', 'select keeps the chosen decade at larger text', steps.join(' '));
     await close();
   },
   async 'syncing the chronology does not move the page on a phone'() {
@@ -273,6 +281,12 @@ const flows = {
     await large.page.click('[data-chronology-more]');
     check(await large.page.locator('[data-chronology-jump]').isVisible() && !(await large.page.locator('[data-chronology-decades]').isVisible()), 'one decade control at large text');
     await large.close();
+    const huge = await open('/chronology/', { width: 660, height: 900 });
+    await huge.page.evaluate(() => { document.documentElement.style.fontSize = '40px'; });
+    await huge.page.waitForTimeout(300);
+    if (await huge.page.locator('[data-chronology-more]').isVisible()) await huge.page.click('[data-chronology-more]');
+    check(await huge.page.locator('[data-chronology-jump]:visible, [data-chronology-decades]:visible').count() === 1, 'one decade control at very large text');
+    await huge.close();
   },
   async 'an event without a date shows no day'() {
     const { page, close } = await open('/');

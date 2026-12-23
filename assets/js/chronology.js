@@ -63,7 +63,9 @@
     frame = 0;
     var current = null;
     root.querySelectorAll('.chronology-decade:not([hidden])').forEach(function (section) {
-      if (!current || section.getBoundingClientRect().top <= 200) current = section;
+      // 門檻跟著跳轉的停留位置走，文字放大後也不會認成上一個年代。
+      var line = Math.max(200, parseFloat(getComputedStyle(section).scrollMarginTop) + 24);
+      if (!current || section.getBoundingClientRect().top <= line) current = section;
     });
     decades().querySelectorAll('a').forEach(function (link) {
       if (current && link.getAttribute('href') === '#' + current.id) link.setAttribute('aria-current', 'true');
