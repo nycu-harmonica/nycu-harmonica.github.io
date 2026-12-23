@@ -269,7 +269,7 @@
     var request;
     var seen = new Set(); // 已經顯示過的留言編號
     var sent = [];
-    var waiting = "留言已送出，正等待自動檢查。";
+    var waiting = "留言已送出，通過自動檢查後會公開。";
     var dateFormat = new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 
     function item(message, reply) {
@@ -304,7 +304,7 @@
       li.querySelector(".concert-guestbook__meta").append(label);
       var hint = document.createElement("p");
       hint.className = "concert-guestbook__hint";
-      hint.textContent = "通過留言板的自動檢查後，這則留言就會在這裡公開。";
+      hint.textContent = "這是你剛送出的內容。稍後可重新整理頁面，確認留言是否已公開。";
       li.append(hint);
       sent.unshift({ message: message, element: li, at: Date.now(), seen: new Set(seen) });
       list.prepend(li);
@@ -402,7 +402,29 @@
   }
 
   function setupNavigation() {
-    var links = Array.from(document.querySelectorAll('.concert-nav a[href^="#"]:not([href="#top"])'));
+    var nav = document.querySelector(".concert-nav");
+    var toggle = nav.querySelector(".concert-nav__toggle");
+    var menu = nav.querySelector(".concert-nav__sections");
+    var links = Array.from(menu.querySelectorAll("a"));
+    function closeMenu() {
+      toggle.setAttribute("aria-expanded", "false");
+    }
+    toggle.hidden = false;
+    toggle.addEventListener("click", function () {
+      toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+    });
+    nav.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (!toggle.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("focusin", function (event) {
+      if (!menu.contains(event.target) && event.target !== toggle) closeMenu();
+    });
     var sections = links.map(function (link) { return document.querySelector(link.hash); });
     var active;
     function update() {

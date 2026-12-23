@@ -81,11 +81,15 @@
 <main id="main">
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
     <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""><b>竹韻<span>首頁</span></b></a>
-    <a href="#shows"><span>場次與</span>曲目</a>
-    <a href="#album" aria-label="學期相簿"><span>學期</span>相簿</a>
-    {{ with $concert.credits }}<a href="#credits"><span>製作</span>名單</a>{{ end }}
-    <a href="#support">支持<span>竹韻</span></a>
-    {{ with $concert.guestbook }}<a href="#guestbook">留言<span>板</span></a>{{ end }}
+    <button class="concert-nav__toggle" hidden aria-controls="concert-sections" aria-expanded="false"><span>段落</span>導覽</button>
+    <div id="concert-sections" class="concert-nav__sections">
+      <a href="#shows">場次與曲目</a>
+      <a href="#album">學期相簿</a>
+      {{ with $concert.credits }}<a href="#credits">製作名單</a>{{ end }}
+      <a href="#support">支持竹韻</a>
+      {{ with $concert.guestbook }}<a href="#guestbook">留言板</a>{{ end }}
+    </div>
+    <a class="concert-nav__join" href="{{ "/participate/" | relURL }}">加入社團</a>
     <a class="concert-nav__edge" href="#top" aria-label="回頂端"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><b><span>回</span>頂端</b></a>
   </nav>
   <section class="concert-shows" id="shows" aria-labelledby="shows-title">
@@ -140,8 +144,7 @@
             <strong>整場錄影</strong>
           </a>
           {{- end }}
-          {{- with $albums }}<a class="concert-show__photos" href="#photos-{{ $e.id }}"><span class="sr-only">演出</span>相簿 <span aria-hidden="true">↓</span></a>{{ end }}
-          {{- if .program }}<a class="concert-show__jump" href="#program-{{ .id }}">曲目 <span aria-hidden="true">↓</span></a>{{ end }}
+          {{- with $albums }}<a class="concert-show__photos" href="#photos-{{ $e.id }}">本場相簿 <span aria-hidden="true">↓</span></a>{{ end }}
         </div>
         <div class="concert-score">
           {{- $unordered := .program_unordered }}
@@ -191,6 +194,11 @@
               {{- $title := replaceRE `\b([A-G]) (Major|Minor)\b` "$1\u00a0$2" $s.title }}
               {{- $title = replaceRE `\bin ([A-G])\b` "in\u00a0$1" $title }}
               {{- $title = replaceRE `\b(No\.|[A-Z]\.|Mr\.|[IVX]+,) ` "$1\u00a0" $title }}
+              {{/* 雙語曲名優先在中英交界處換行。 */}}
+              {{- if findRE `^\p{Han}+ [A-Za-z]` $title }}
+                {{- $words := split $title " " }}
+                {{- $title = printf "%s %s" (index $words 0) (delimit (after 1 $words) "\u00a0") }}
+              {{- end }}
               <h4{{ if not $unordered }} id="song-{{ $e.id }}-{{ $number }}" tabindex="-1"{{ end }}>
                 {{- if $s.youtube }}
                 <a class="concert-program__listen" href="https://www.youtube.com/watch?v={{ $s.youtube }}{{ with $playlist }}&amp;list={{ . }}{{ end }}" target="_blank" rel="noopener" data-video="{{ $s.youtube }}" data-video-title="{{ $title }}" data-video-position="{{ $start.Format "1.02" }} {{ $e.act }}">
@@ -204,6 +212,8 @@
                 {{- end }}
                   {{- with $s.cover }}
                   <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
+                  {{- else }}
+                  <img class="concert-program__poster" src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" loading="lazy" decoding="async">
                   {{- end }}
                 {{- if $s.youtube }}<span class="concert-play-mark" aria-hidden="true"></span></span>{{ else }}</a>{{ end }}
                 {{- end }}
