@@ -32,7 +32,7 @@ def main():
         metas = {mode: json.loads((f / 'frames.json').read_text()) for mode, f in folders.items()}
         rows = []
         for step, mark in enumerate(metas['normal']['marks']):
-            ends = [m['marks'][step + 1]['t'] if step + 1 < len(m['marks']) else m['frames'][-1] + 400 for m in metas.values()]
+            ends = [m['marks'][step + 1]['t'] if step + 1 < len(m['marks']) else max(m['end'], m['frames'][-1] + 400) for m in metas.values()]
             span = min(end - m['marks'][step]['t'] for end, m in zip(ends, metas.values()))
             times = [t for t in TIMES if t <= span]
             for mode, label in (('normal', '一般'), ('reduced', '減少動態')):

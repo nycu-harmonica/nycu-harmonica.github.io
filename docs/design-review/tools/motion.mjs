@@ -28,14 +28,21 @@ const FLOWS = {
   'concert-tabs': { path: '/1151/', view: PHONE, run: async (page, mark) => { await mark('從主視覺前往場次'); await at(page, '.concert-hero a[href="#show-nycu"], .concert-hero a[href="#shows"]').click(); await page.waitForTimeout(1300); await mark('切換到 12.08'); await page.click('#tab-nthu'); await page.waitForTimeout(700); } },
   'concert-player': { path: '/1151/', view: PHONE, prepare: (page) => at(page, '.concert-program__listen').scrollIntoViewIfNeeded(), run: async (page, mark) => { await mark('點曲名播放'); await at(page, '.concert-program__listen').click(); await page.waitForTimeout(700); await mark('按「下一首」'); await page.click('.concert-video-dialog__step[data-step="1"]'); await page.waitForTimeout(600); } },
   'guestbook-send': { path: '/1151/#guestbook', view: PHONE, delay: 1000, prepare: async (page) => { await page.waitForTimeout(1200); await page.fill('[name=name]', '測試訪客'); await page.fill('[name=text]', '謝謝大家的演出！'); }, run: async (page, mark) => { await mark('送出留言（回應延遲 1 秒）'); await page.click('.concert-guestbook__form button[type=submit]'); await page.waitForTimeout(2600); } },
+  'screen-fullscreen': { path: '/p/screen/', view: { width: 1280, height: 720 }, run: async (page, mark) => {
+    await mark('移動滑鼠，操作提示出現'); await page.mouse.move(400, 300); await page.waitForTimeout(700);
+    await mark('用滑鼠點「進入全螢幕」，之後停手'); await page.click('[data-fullscreen-button]'); await page.waitForTimeout(3900);
+    await mark('提示淡出後按 2 換曲'); await page.keyboard.press('2'); await page.waitForTimeout(1000);
+    await mark('再移動滑鼠'); await page.mouse.move(700, 420); await page.waitForTimeout(700); } },
+  'chat-large-text': { path: '/', view: { width: 320, height: 700 }, delay: 1500, prepare: async (page) => { await page.addStyleTag({ content: 'html { font-size: 200%; }' }); await page.click('#nav-toggle'); await page.click('#site-nav [data-agent-open]'); await page.locator('deep-chat:not([hidden])').waitFor(); await page.waitForTimeout(500); }, run: async (page, mark) => { await mark('320 px 寬、文字放大 200%：點「如何加入？」'); await at(page, '[data-agent-question]').click(); await page.waitForTimeout(2700); } },
   'screen-songs': { path: '/p/screen/', view: { width: 1280, height: 720 }, run: async (page, mark) => { await mark('按 1'); await page.keyboard.press('1'); await page.waitForTimeout(600); await mark('按 2'); await page.keyboard.press('2'); await page.waitForTimeout(600); await mark('放著不動（操作提示淡出）'); await page.waitForTimeout(3600); } },
 };
 
-const browser = await chromium.launch();
+// Headless fullscreen takes the size of the virtual screen, so give it the flow's own.
+const browser = await chromium.launch({ args: ['--screen-info={1280x720}'] });
 async function record(name, flow, mode) {
   const dir = join(out, `${name}--${mode}`);
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-  const context = await browser.newContext({ viewport: flow.view, locale: 'zh-TW', timezoneId: 'Asia/Taipei', colorScheme: 'light', reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference', hasTouch: flow.view.width < 500 });
+  const context = await browser.newContext({ viewport: flow.view, screen: flow.view, locale: 'zh-TW', timezoneId: 'Asia/Taipei', colorScheme: 'light', reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference', hasTouch: flow.view.width < 500 });
   await installRoutes(context, base, { data: 'normal', agent: 'ok', submit: 'ok', delay: flow.delay });
   const page = await context.newPage();
   page.setDefaultTimeout(6000);
@@ -49,12 +56,13 @@ async function record(name, flow, mode) {
   // The first input after a mark (or the first paintable document) sets its time.
   page.on('console', (message) => { if (message.text() === 'review-input' && pending) { pending.t = Date.now(); pending = null; } });
   page.on('domcontentloaded', () => { if (flow.early && marks[0]) marks[0].t = Date.now(); });
-  await page.addInitScript(() => ['pointerdown', 'keydown'].forEach((type) => addEventListener(type, () => console.debug('review-input'), true)));
+  await page.addInitScript(() => ['pointerdown', 'pointermove', 'keydown'].forEach((type) => addEventListener(type, () => console.debug('review-input'), true)));
   if (flow.early) { await start(); await Promise.all([page.goto(base + flow.path, { waitUntil: 'commit' }), flow.run(page, mark)]); }
   else { await page.goto(base + flow.path, { waitUntil: 'load' }); await page.waitForTimeout(700); if (flow.prepare) { await flow.prepare(page); await page.waitForTimeout(500); } await start(); await page.waitForTimeout(150); await flow.run(page, mark); }
+  const end = Date.now();
   await cdp.send('Page.stopScreencast').catch(() => {});
   frames.forEach((frame, index) => writeFileSync(join(dir, `${String(index).padStart(4, '0')}.jpg`), Buffer.from(frame.data, 'base64')));
-  writeFileSync(join(dir, 'frames.json'), JSON.stringify({ name, mode, marks, frames: frames.map((frame) => frame.t) }));
+  writeFileSync(join(dir, 'frames.json'), JSON.stringify({ name, mode, end, marks, frames: frames.map((frame) => frame.t) }));
   await context.close();
   return `${name}--${mode}: ${frames.length} frames`;
 }
