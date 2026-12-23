@@ -38,16 +38,21 @@
   {{- end -}}
 {{ end }}
 
+{{/* 單位名稱的空格標示可換行的位置。 */}}
+{{ define "concert-organization" }}
+  <strong>{{ range $i, $part := split . " " }}{{ if $i }}<wbr>{{ end }}{{ $part }}{{ end }}</strong>
+{{ end }}
+
 {{ define "main" }}
 {{- $concert := site.Data.concert1151 }}
 {{- $semesterAlbum := "https://photos.app.goo.gl/H3iChJbcMHpvtfay7" }}
 {{- $accounts := $concert.hosts | append $concert.guest_ensemble }}
+{{ partial "header.html" . }}
 <div class="concert-hero" id="top">
-  {{ partial "header.html" . }}
   <div class="concert-hero__art" aria-hidden="true">
     <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" fetchpriority="high" decoding="async">
   </div>
-  <div class="concert-hero__copy">
+  <div class="container concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
     <p class="concert-kicker">
       {{- $names := split (index $concert.kicker 0) " × " }}
@@ -81,21 +86,17 @@
 
 <main id="main">
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
-    <a class="concert-nav__edge" href="{{ site.Home.RelPermalink }}" aria-label="竹韻首頁"><img src="{{ "images/bamboo-logo.webp" | relURL }}" width="28" height="28" alt=""><b>竹韻<span>首頁</span></b></a>
-    <button class="concert-nav__toggle" hidden aria-controls="concert-sections" aria-expanded="false"><span>段落</span>導覽</button>
-    <div id="concert-sections" class="concert-nav__sections">
-      <a href="#shows">場次與曲目</a>
-      <a href="#album">學期相簿</a>
-      {{ with $concert.credits }}<a href="#credits">製作名單</a>{{ end }}
-      <a href="#support">支持竹韻</a>
+    <div class="container concert-nav__sections">
+      <a href="#shows" aria-label="場次與曲目"><span>場次與</span>曲目</a>
+      <a href="#album" aria-label="學期相簿"><span>學期</span>相簿</a>
+      {{ with $concert.credits }}<a href="#credits" aria-label="製作名單"><span class="concert-nav__detail">製作</span>名單</a>{{ end }}
+      <a href="#support" aria-label="支持竹韻">支持<span>竹韻</span></a>
       {{ with $concert.guestbook }}<a href="#guestbook">留言板</a>{{ end }}
-      <a class="concert-nav__compact-join" href="{{ "/participate/" | relURL }}">加入社團</a>
+      <a href="#top" aria-label="回頂端"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><span>回頂端</span></a>
     </div>
-    <a class="concert-nav__join" href="{{ "/participate/" | relURL }}">加入社團</a>
-    <a class="concert-nav__edge" href="#top" aria-label="回頂端"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><b><span>回</span>頂端</b></a>
   </nav>
   <section class="concert-shows" id="shows" aria-labelledby="shows-title">
-    <div class="concert-wrap">
+    <div class="container concert-wrap">
       <h2 class="sr-only" id="shows-title">場次與曲目</h2>
       <div class="concert-tabs" role="navigation" aria-label="選擇場次">
         {{- range $i, $e := $concert.events }}
@@ -133,7 +134,11 @@
               {{- end }}
               <div>
                 <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="sr-only">地點</span></dt>
-                <dd>{{ .location }}</dd>
+                <dd>{{- /* 校名、校區、場館及樓層各自完整換行，保留原始地點文字。 */ -}}
+                  {{- range $i, $part := split (replaceRE `(陽明交大|光復校區|活動中心)` "$1|" .location) "|" -}}
+                    {{- if $i }}<wbr>{{ end }}{{ replaceRE `(\d+F) ` "$1\u00a0" $part }}
+                  {{- end -}}
+                </dd>
               </div>
             </dl>
           </div>
@@ -294,20 +299,21 @@
     <div class="concert-video-dialog__head">
       <img class="concert-video-dialog__cover" alt="" hidden>
       <div class="concert-video-dialog__titles" aria-live="polite" aria-atomic="true">
-        <p id="concert-video-position" hidden></p>
+        <p class="concert-video-dialog__show" hidden></p>
         <h2 id="concert-video-title"></h2>
         <p class="concert-video-dialog__by" hidden></p>
       </div>
-      <form method="dialog"><button class="concert-video-dialog__close" aria-label="關閉影片">×</button></form>
+      <form method="dialog"><button class="concert-video-dialog__close" aria-label="關閉影片" autofocus>×</button></form>
     </div>
     <div class="concert-video-dialog__stage">
       <div class="concert-video-dialog__player"></div>
       <p class="concert-video-dialog__loading" role="status"></p>
     </div>
     <div class="concert-video-dialog__foot">
-      <button type="button" class="concert-video-dialog__step" data-step="-1"><span><span aria-hidden="true">‹</span> 上一首</span><span>已是第一首</span></button>
+      <button type="button" class="concert-video-dialog__step" data-step="-1">{{ partial "icon.html" (dict "name" "prev") }}上一首</button>
+      <span id="concert-video-position" role="status"></span>
+      <button type="button" class="concert-video-dialog__step" data-step="1">下一首{{ partial "icon.html" (dict "name" "next") }}</button>
       <a class="concert-video-dialog__external" target="_blank" rel="noopener">在 YouTube 開啟 <span aria-hidden="true">↗</span></a>
-      <button type="button" class="concert-video-dialog__step" data-step="1"><span>下一首 <span aria-hidden="true">›</span></span><span>已是最後一首</span></button>
     </div>
   </dialog>
 
@@ -331,7 +337,7 @@
 
   {{- with $concert.credits }}
   <section class="concert-staff" id="credits" aria-labelledby="credits-title">
-    <div class="concert-wrap">
+    <div class="container concert-wrap">
       <div class="concert-heading">
         <h2 id="credits-title">製作名單</h2>
       </div>
@@ -407,7 +413,12 @@
           {{- range . }}
           {{- $shows := slice }}
           {{- range $id := .shows }}{{ range where $concert.events "id" $id }}{{ $shows = $shows | append (printf "%s %s" ((time.AsTime .date).Format "1.02") .title) }}{{ end }}{{ end }}
-          <li>{{ with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}<strong>{{ .name }}</strong>{{ if .url }}</a>{{ end }}{{ with $shows }}<span>{{ delimit . "、" }}</span>{{ end }}</li>
+          <li>
+            {{- with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end -}}
+            {{ template "concert-organization" (replace .name "大學校友總會" "大學 校友總會") }}
+            {{- if .url }}</a>{{ end -}}
+            {{- with $shows }}<span>{{ delimit . "、" }}</span>{{ end }}
+          </li>
           {{- end }}
         </ul>
       </section>
@@ -420,7 +431,7 @@
           {{- range . }}
           <li>
             {{- with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end -}}
-            <strong>{{ range $k, $part := split .name " " }}{{ if $k }}<wbr>{{ end }}{{ $part }}{{ end }}</strong>
+            {{ template "concert-organization" .name }}
             {{- if .url }}</a>{{ end -}}
           </li>
           {{- end }}
@@ -438,7 +449,7 @@
   </section>
   {{- end }}
   <section class="concert-support" id="support" aria-labelledby="support-title">
-    <div class="concert-wrap concert-support__inner">
+    <div class="container concert-wrap concert-support__inner">
       <h2 id="support-title">支持竹韻的下一場演出</h2>
       <p>喜歡這場演出嗎？<wbr>歡迎支持<wbr>陽明交大<wbr>竹韻口琴社。<wbr>捐款能幫我們<wbr>添購社課與<wbr>演出用的<wbr>口琴和設備，<wbr>讓更多同學<wbr>有琴可練、<wbr>有機會上台。</p>
       <div class="concert-support__actions">
@@ -451,16 +462,16 @@
   {{- with $concert.guestbook }}
   {{/* 留言板：表單直接送到 Guestbooks，留言由 concert.js 用 Guestbooks 的公開 API 載入。 */}}
   <section class="concert-guestbook" id="guestbook" aria-labelledby="guestbook-title">
-    <div class="concert-wrap concert-guestbook__inner" data-guestbook="{{ . }}">
+    <div class="container concert-wrap concert-guestbook__inner" data-guestbook="{{ . }}">
       <h2 id="guestbook-title">留言板</h2>
       <p class="concert-guestbook__privacy" id="guestbook-privacy">名字和留言<wbr>都會公開，<wbr>歡迎用暱稱。</p>
       <form class="concert-guestbook__form" action="https://guestbooks.meadow.cafe/guestbook/{{ . }}/submit" method="post">
         <label class="concert-guestbook__field">
-          <span>名字<small>必填，最多 40 字</small></span>
+          <span>名字<small>必填，<wbr>最多&nbsp;40&nbsp;字</small></span>
           <input type="text" name="name" maxlength="40" autocomplete="nickname" aria-describedby="guestbook-privacy" required>
         </label>
         <label class="concert-guestbook__field">
-          <span>留言<small>必填，最多 1,000 字</small></span>
+          <span>留言<small>必填，<wbr>最多&nbsp;1,000&nbsp;字</small></span>
           <textarea name="text" rows="4" maxlength="1000" required></textarea>
         </label>
         <div class="concert-guestbook__actions">

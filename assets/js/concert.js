@@ -168,6 +168,7 @@
     var dialog = document.querySelector(".concert-video-dialog");
     if (!dialog || typeof dialog.showModal !== "function") return;
     var heading = dialog.querySelector("h2");
+    var show = dialog.querySelector(".concert-video-dialog__show");
     var position = dialog.querySelector("#concert-video-position");
     var cover = dialog.querySelector(".concert-video-dialog__cover");
     var by = dialog.querySelector(".concert-video-dialog__by");
@@ -184,11 +185,10 @@
       index = i;
       var link = queue[i];
       external.href = link.href;
-      position.textContent = link.getAttribute("data-video-position") || "";
-      if (position.textContent && !link.closest(".is-unordered")) {
-        position.textContent += "・第 " + (i + 1) + "／" + queue.length + " 首";
-      }
-      position.hidden = !position.textContent;
+      show.textContent = link.getAttribute("data-video-position") || "";
+      show.hidden = !show.textContent;
+      position.hidden = queue.length < 2 || !!link.closest(".is-unordered");
+      position.textContent = position.hidden ? "" : (i + 1) + "／" + queue.length;
       heading.textContent = link.getAttribute("data-video-title");
       var song = link.closest("li");
       var art = song && song.querySelector(".concert-program__cover img");
@@ -368,7 +368,7 @@
         .catch(function () {
           if (controller !== request) return;
           note.classList.add("is-error");
-          note.textContent = "暫時無法載入留言。";
+          note.textContent = "暫時無法載入留言。你仍可用上方表單嘗試送出留言。";
           more.textContent = "重新載入留言";
           more.hidden = false;
         })
@@ -415,43 +415,52 @@
 
   function setupNavigation() {
     var nav = document.querySelector(".concert-nav");
-    var toggle = nav.querySelector(".concert-nav__toggle");
-    var menu = nav.querySelector(".concert-nav__sections");
-    var links = Array.from(menu.querySelectorAll('a[href^="#"]'));
-    function closeMenu() {
-      toggle.setAttribute("aria-expanded", "false");
+    var header = document.querySelector(".site-header");
+    var toggle = header.querySelector(".nav-toggle");
+    var links = Array.from(nav.querySelectorAll('a:not([href="#top"])'));
+    var sections = links.map(function (link) { return document.querySelector(link.hash); });
+    var active;
+    var offset;
+
+    function update() {
+      var current;
+      sections.forEach(function (section, i) {
+        if (section.getBoundingClientRect().top <= offset + 16) current = links[i];
+      });
+      if (active === current) return;
+      if (active) active.removeAttribute("aria-current");
+      active = current;
+      if (active) active.setAttribute("aria-current", "location");
     }
-    toggle.hidden = false;
-    toggle.addEventListener("click", function () {
-      toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
-    });
-    nav.addEventListener("keydown", function (event) {
+
+    // 以實際列高留出錨點和鍵盤焦點的空間。文字放大或段落連結換行時，只固定主選單。
+    function measure() {
+      var height = header.offsetHeight;
+      document.body.style.setProperty("--header-height", height + "px");
+      nav.classList.toggle("is-static", height > 68 || nav.offsetHeight > 48);
+      offset = getComputedStyle(header).position === "sticky" ? height : 0;
+      if (getComputedStyle(nav).position === "sticky") offset += nav.offsetHeight;
+      document.body.style.setProperty("--nav-offset", offset + "px");
+      update();
+    }
+    // 桌面放大文字後也可能改用漢堡選單。
+    header.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        closeMenu();
+        toggle.click();
         toggle.focus();
       }
     });
-    document.addEventListener("click", function (event) {
-      if (!toggle.contains(event.target)) closeMenu();
+    header.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !header.contains(event.relatedTarget) && toggle.getAttribute("aria-expanded") === "true") toggle.click();
     });
-    document.addEventListener("focusin", function (event) {
-      if (!menu.contains(event.target) && event.target !== toggle) closeMenu();
-    });
-    var sections = links.map(function (link) { return document.querySelector(link.hash); });
-    var active;
-    function update() {
-      var index = 0;
-      sections.forEach(function (section, i) {
-        if (section.getBoundingClientRect().top <= 80) index = i;
-      });
-      if (active === links[index]) return;
-      if (active) active.removeAttribute("aria-current");
-      active = links[index];
-      active.setAttribute("aria-current", "location");
+    measure();
+    if ("ResizeObserver" in window) {
+      var observer = new ResizeObserver(measure);
+      observer.observe(header);
+      observer.observe(nav);
     }
-    update();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", measure);
   }
 
   // 捲動到區塊時淡入。
