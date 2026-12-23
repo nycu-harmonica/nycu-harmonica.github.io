@@ -50,6 +50,12 @@
           if (index && cjk.test(word) && /[\u4e00-\u9fff、，。；：！？）》」]$/.test(words[index - 1])) out.append(document.createElement('wbr'));
           out.append(word);
         });
+        // 直接放在 flex／grid 裡的文字包成一個項目，換行點才不會把它拆成好幾格。
+        if (/flex|grid/.test(getComputedStyle(node.parentNode).display)) {
+          var holder = document.createElement('span');
+          holder.append(out);
+          out = holder;
+        }
         node.replaceWith(out);
       });
     });

@@ -38,9 +38,9 @@ jobs:
             git push origin HEAD:main
           fi
 
-          # GITHUB_TOKEN 的 push 不會觸發部署。改看目前版本有沒有部署紀錄，而不是這次有沒有新內容：
+          # GITHUB_TOKEN 的 push 不會觸發部署。改看目前版本有沒有部署成功或正在部署，而不是這次有沒有新內容：
           # 上次推送後若沒能啟動部署，下次執行（排程或手動重跑）會補上。
-          runs=$(gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD)" --repo "$GITHUB_REPOSITORY" --json databaseId --jq length)
+          runs=$(gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD)" --repo "$GITHUB_REPOSITORY" --json status,conclusion --jq '[.[] | select(.status != "completed" or .conclusion == "success")] | length')
           if [ "$runs" -gt 0 ]; then
             exit 0
           fi

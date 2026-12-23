@@ -601,7 +601,9 @@
     var next = events.map(function (row) {
       return [row.id, CHRONOLOGY_KINDS[row.category] || 'club', row.sort_date, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
     });
-    if (shown.join('\n\n') === next.join('\n\n')) return;
+    // site.js 會把數字和單位之間換成不換行空格，比對時視為相同。
+    var same = function (rows) { return rows.join('\n\n').replace(/\u00a0/g, ' '); };
+    if (same(shown) === same(next)) return;
     var focused = doc.activeElement;
     var focusedItem = focused && list.contains(focused) && focused.closest('[data-chronology-event]');
     var focusedDecade = focused && focused.closest && focused.closest('[data-chronology-decades] a');

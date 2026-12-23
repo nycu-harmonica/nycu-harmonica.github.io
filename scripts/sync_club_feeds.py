@@ -75,6 +75,9 @@ def moment(params: str, value: str) -> date | datetime:
 
 # 幹部自己看的待辦與籌備事項：訪客不能參加，不列在首頁清單（完整行事曆仍看得到）。
 REMINDER = re.compile(r"^確認|截止|會議(?!中心|廳|室)|討論|開戶|郵局|幹部|幹訓|場勘|[彩綵]排|預備期|音響課")
+# 標題同時寫明是社課、音樂會等訪客能參加的活動時照常列出；「確認…」「…截止」一律是待辦。
+OPEN_TO_VISITORS = re.compile(r"社課|音樂會|相見歡|開放")
+ALWAYS_REMINDER = re.compile(r"^確認|截止")
 
 
 # Google 地圖帶入的英文場館名改用中文；地址相同才列入（縣政九路 146 號＝新竹縣政府文化局）。
@@ -86,16 +89,28 @@ def for_visitors(title: str, location: str) -> dict:
     venue = location.split(", ")[0]
     location = VENUES.get(venue, location)
     row = {"title": title, "location": location}
-    if REMINDER.search(title):
+    if REMINDER.search(title) and not (OPEN_TO_VISITORS.search(title) and not ALWAYS_REMINDER.search(title)):
         row["reminder"] = True
+    notes = []
     tag = re.match(r"^\[揪聽\]\s*", title)
     if tag:
-        row["title"], row["note"] = title[tag.end():], "揪團聆聽"
+        row["title"] = title[tag.end():]
+        notes.append("揪團聆聽")
+    # 「（待公告）」指時間未定；「（地點待公告）」只有地點未定，時間照常顯示。
+    pending = re.search(r"\s*[（(]([^（）()]*)待公告[）)]", row["title"])
+    if pending:
+        row["title"] = row["title"].replace(pending[0], "")
+    time_open = bool(pending) and not (pending[1] and "地點" in pending[1] and "時間" not in pending[1])
+    place_open = location in ("待公告", "待確認") or bool(pending and "地點" in pending[1])
     if location in ("待公告", "待確認"):
-        row.update(note="地點" + location, location="")
-    if "待公告" in title:
-        row["title"] = re.sub(r"\s*[（(]待公告[）)]", "", row["title"])
-        row.update(note="時間" + row.get("note", "待公告"), tentative=True)
+        row["location"] = ""
+    if time_open:
+        row["tentative"] = True
+    if time_open or place_open:
+        state = "待確認" if location == "待確認" and not time_open else "待公告"
+        notes.append(("時間" if time_open else "") + ("地點" if place_open else "") + state)
+    if notes:
+        row["note"] = "・".join(notes)
     # 中文和英數之間留空格，和網站其他文字一致。
     row["title"] = re.sub(r"(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])", " ", row["title"])
     return row
@@ -151,7 +166,8 @@ def held_this_year(rows: list[dict]) -> list[dict]:
     """這學年已經辦過的活動，新的在前；同月同名的活動併成一筆，列出每一天。"""
     held: dict[tuple, dict] = {}
     for row in sorted(rows, key=lambda row: row["start"], reverse=True):
-        if row.get("reminder"):
+        # 時間未定的佔位活動過了日期也不代表辦過。
+        if row.get("reminder") or row.get("tentative"):
             continue
         key = (row["start"][:7], row["title"], row["location"])
         entry = held.setdefault(key, {"month": key[0], "title": key[1], "location": key[2], "days": []})
@@ -225,6 +241,18 @@ def fetch(url: str) -> bytes:
     return body
 
 
+def discord_snapshot() -> dict:
+    current = class_hours_current((ROOT / "data/class_schedule.yaml").read_text(encoding="utf-8"), datetime.now(TAIPEI))
+    try:
+        return {**guild_description(json.loads(fetch(INVITE_URL))), "class_hours_current": current}
+    except Exception:
+        # Discord 讀不到時保留說明，但學期是否結束和 Discord 無關，照樣更新。
+        path = OUT / "discord.json"
+        if path.exists():
+            save("discord.json", {**json.loads(path.read_text(encoding="utf-8")), "class_hours_current": current})
+        raise
+
+
 def save(name: str, value: dict) -> None:
     path = OUT / name
     text = json.dumps(value, ensure_ascii=False, indent=2) + "\n"
@@ -239,10 +267,7 @@ def main() -> int:
     failed = False
     jobs = {
         "calendar_events.json": lambda: upcoming(fetch(CALENDAR_URL).decode("utf-8"), datetime.now(TAIPEI).date()),
-        "discord.json": lambda: {
-            **guild_description(json.loads(fetch(INVITE_URL))),
-            "class_hours_current": class_hours_current((ROOT / "data/class_schedule.yaml").read_text(encoding="utf-8"), datetime.now(TAIPEI)),
-        },
+        "discord.json": discord_snapshot,
     }
     for name, job in jobs.items():
         # 一個來源失敗時保留它上次的快照，另一個照常更新。

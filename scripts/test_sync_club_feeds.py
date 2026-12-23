@@ -103,6 +103,33 @@ def test_unsupported_rule_is_reported() -> None:
     assert result == {"complete": False, "events": [], "held": []}
 
 
+def test_notes_and_open_events() -> None:
+    assert feeds.for_visitors("[揪聽]星夜音樂會（待公告）", "") == {"title": "星夜音樂會", "location": "", "tentative": True, "note": "揪團聆聽・時間待公告"}
+    assert feeds.for_visitors("成果發表（地點待公告）", "") == {"title": "成果發表", "location": "", "note": "地點待公告"}
+    assert "reminder" not in feeds.for_visitors("竹韻x清大口琴社聯合社課/成發討論", "Discord")
+    assert feeds.for_visitors("確認社課場地", "")["reminder"] and feeds.for_visitors("音樂會報名截止", "")["reminder"]
+
+
+def test_tentative_placeholder_is_never_listed_as_held() -> None:
+    ics = calendar("DTSTART;VALUE=DATE:20270301\r\nSUMMARY:決賽預定期間（待公告）\r\nLOCATION:待公告")
+    assert feeds.upcoming(ics, date(2027, 2, 1))["events"][0]["note"] == "時間地點待公告"
+    assert feeds.upcoming(ics, date(2027, 3, 2))["held"] == []
+
+
+def test_term_end_is_recorded_even_when_discord_is_down() -> None:
+    saved = []
+    keep = feeds.fetch, feeds.save, feeds.class_hours_current
+    def down(_url): raise OSError("down")
+    feeds.fetch, feeds.save, feeds.class_hours_current = down, lambda name, value: saved.append((name, value)), lambda *_: False
+    try:
+        feeds.discord_snapshot()
+    except OSError:
+        pass
+    finally:
+        feeds.fetch, feeds.save, feeds.class_hours_current = keep
+    assert saved[0][0] == "discord.json" and saved[0][1]["class_hours_current"] is False and saved[0][1]["description"]
+
+
 def test_class_hours_expire_with_the_term() -> None:
     source = "text: 每週二\nuntil: 2027-01-31T23:59:59+08:00\n"
     assert feeds.class_hours_current(source, datetime(2026, 12, 23, tzinfo=feeds.TAIPEI))
