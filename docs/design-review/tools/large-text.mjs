@@ -40,7 +40,7 @@ async function check(path) {
     }
     return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, sticky: Math.round(Math.max(0, ...bars.map((r) => r.bottom))), cut: [...new Set(cut)].slice(0, 8), thin: [...new Set(thin)].slice(0, 8) };
   });
-  const bad = report.overflow > 0 || report.sticky > 200 || report.cut.length || report.thin.length;
+  const bad = report.overflow > 0 || report.sticky > 100 || report.cut.length || report.thin.length;
   if (bad) failed += 1;
   console.log(bad ? '✗' : 'ok', path, bad ? JSON.stringify(report) : `sticky ${report.sticky}px`);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));

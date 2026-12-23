@@ -86,7 +86,8 @@
 .concert-page .brand-sub { color: var(--gold); }
 .concert-hero { scroll-margin-top: var(--header-height); }
 @container (width < 38rem) {
-  .concert-page :is(.header-inner, .brand) { min-height: 4rem; }
+  /* 和其他頁同高；文字放大時不跟著變高，固定列才不會吃掉畫面。 */
+  .concert-page :is(.header-inner, .brand) { min-height: min(4rem, 64px); }
 }
 @container (width < 23rem) {
   .concert-page .brand { gap: 6px; }
