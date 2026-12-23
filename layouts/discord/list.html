@@ -59,7 +59,7 @@
         <button class="btn discord-copy-button" type="button" data-copy-invite data-invite-url="{{ $inviteURL }}" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></svg>
           <span>複製邀請連結</span>
-          <span class="discord-copied">✓ 已複製邀請連結</span>
+          <span class="discord-copied">{{ partial "icon.html" (dict "name" "check") }}已複製邀請連結</span>
         </button>
       </div>
       <p class="discord-copy-status" role="status" data-copy-status></p>

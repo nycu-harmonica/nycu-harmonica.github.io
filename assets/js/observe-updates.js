@@ -203,6 +203,8 @@
   // 狀態列分成 loading / live / fallback 三種；訪客永遠看得到目前畫面是哪一份資料。
   function setStatus(status, mode, text) {
     status.dataset.observeMode = mode;
+    var retry = typeof status.querySelector === 'function' ? status.querySelector('[data-observe-retry]') : null;
+    if (retry) retry.hidden = mode !== 'fallback';
     var target = typeof status.querySelector === 'function' ? status.querySelector('[data-status-text]') : null;
     (target || status).textContent = text;
   }
@@ -260,7 +262,11 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ObserveUpdates = api;
   if (global.document) {
-    var start = function () { refreshObserveUpdates(); };
+    var start = function () {
+      refreshObserveUpdates();
+      var retry = global.document.querySelector('[data-observe-retry]');
+      if (retry) retry.addEventListener('click', function () { refreshObserveUpdates(); });
+    };
     if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', start);
     else start();
   }

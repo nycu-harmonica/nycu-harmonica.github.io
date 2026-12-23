@@ -14,7 +14,7 @@ from pathlib import Path
 import cv2
 from PIL import Image, ImageDraw, ImageFont
 
-TIMES = [0, 50, 100, 160, 240, 400, 900, 1600, 2600, 3500]
+TIMES = [0, 50, 100, 160, 240, 400, 900, 1600, 2600, 3500, 4800]
 FONT = '/usr/share/fonts/noto-cjk/NotoSansCJK-Medium.ttc'
 
 

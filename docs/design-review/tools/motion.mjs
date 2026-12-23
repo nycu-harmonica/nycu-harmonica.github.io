@@ -22,7 +22,7 @@ const FLOWS = {
     if (await controls.locator('[data-strip-step="1"]').count()) { await mark('按「往後」'); await controls.locator('[data-strip-step="1"]').click(); await page.waitForTimeout(1000); }
     await mark('點影片開播放視窗'); await page.locator('[data-video-id]:visible').nth(3).click(); await page.waitForTimeout(700); } },
   'chat': { path: '/', view: PHONE, delay: 1200, run: async (page, mark) => { await page.click('#nav-toggle'); await page.waitForTimeout(400); await mark('從選單點「詢問竹韻」'); await at(page, '#site-nav [data-agent-open]').click(); await page.waitForTimeout(1300); await mark('點「如何加入？」（回應延遲 1.2 秒）'); await at(page, '[data-agent-question]').click(); await page.waitForTimeout(2200); } },
-  'calendar-loading': { path: '/#calendar', view: PHONE, delay: 1500, run: async (page, mark) => { const fold = page.locator('[data-agenda-full] summary'); if (await fold.count()) { await mark('展開完整行事曆（回應延遲 1.5 秒）'); await fold.click(); } else await mark('開頁（回應延遲 1.5 秒）'); await page.waitForTimeout(4200); } },
+  'calendar-loading': { path: '/#calendar', view: PHONE, delay: 1500, run: async (page, mark) => { const fold = page.locator('[data-agenda-full] summary'); if (await fold.count()) { await mark('展開完整行事曆（回應延遲 1.5 秒）'); await fold.click(); } else await mark('開頁（回應延遲 1.5 秒）'); await page.waitForTimeout(5400); } },
   'chronology-jump': { path: '/chronology/', view: PHONE, run: async (page, mark) => { const link = page.locator('[data-chronology-decades] a', { hasText: '1990' }); if (!await link.count()) return; await mark('點「1990」'); await link.click(); await page.waitForTimeout(1500); } },
   'chronology-filter': { path: '/chronology/', view: PHONE, run: async (page, mark) => {
     if (!await page.locator('[data-chronology-tools]').count()) return;

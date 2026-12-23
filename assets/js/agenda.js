@@ -16,8 +16,9 @@
       var from = Date.parse(item.dataset.from);
       var until = Date.parse(item.dataset.until);
       var ended = until < now;
-      item.hidden = ended;
       if (!ended) left += 1;
+      // 首頁只列最近六項，其餘在完整行事曆。
+      item.hidden = ended || left > 6;
       item.classList.toggle('is-now', !ended && from <= now);
       if (from > now) next = Math.min(next, from);
       else if (!ended) next = Math.min(next, until);

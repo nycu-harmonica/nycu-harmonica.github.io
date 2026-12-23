@@ -60,7 +60,7 @@
     {{ end }}{{ end }}
   {{ end }}{{ end }}
   <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
-    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
+    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span><button class="link-button" type="button" data-observe-retry hidden>重新讀取</button>
   </p>
   <div id="observe-updates-grid" data-observe-mode="fallback">
     <ul class="thumbnail-strip observe-update-strip" id="observe-update-track" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>

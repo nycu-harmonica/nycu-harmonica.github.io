@@ -45,7 +45,7 @@
     <section class="chronology-decade" id="decade-{{ $decade }}0" aria-labelledby="decade-{{ $decade }}0-title">
       <h2 id="decade-{{ $decade }}0-title">{{ $decade }}0 年代</h2>
       {{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}
-      {{- $statement := .statement }}
+      {{- $note := false }}{{ if in .statement "預定" }}{{ $note = index $notes .id }}{{ end }}
       <article class="chronology-item" data-chronology-event data-chronology-id="{{ .id }}" data-kind="{{ index $kinds .category | default "club" }}">
         <div class="chronology-event-time">
           <time datetime="{{ .sort_date }}" aria-label="{{ .date_label }}">
@@ -54,9 +54,9 @@
           </time>
         </div>
         <div class="chronology-event-body">
-          <p class="chronology-event-statement">{{ .statement }}</p>
+          <p class="chronology-event-statement">{{ with $note }}{{ .statement }}{{ else }}{{ .statement }}{{ end }}</p>
           <a class="chronology-source" href="{{ .source_url }}" target="_blank" rel="noopener">{{ .source_label | replaceRE "^Hermes " "" | replaceRE "^Club Portal$" "陽明交大 Club Portal" }}</a>
-          {{- with index $notes .id }}{{ if in $statement "預定" }}<a class="chronology-after" href="{{ .url }}">{{ .text }}</a>{{ end }}{{ end }}
+          {{- with $note }}<a class="chronology-after" href="{{ .url }}">{{ .text }}</a>{{ end }}
         </div>
       </article>
       {{ end }}{{ end }}

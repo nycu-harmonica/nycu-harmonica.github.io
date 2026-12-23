@@ -554,11 +554,29 @@
     source.rel = 'noopener';
     source.textContent = row.source_label;
     body.append(statement, source);
+    if (row.after) {
+      var after = doc.createElement('a');
+      after.className = 'chronology-after';
+      after.setAttribute('href', row.after.url);
+      after.textContent = row.after.text;
+      body.append(after);
+    }
     item.append(timeBox, body);
     return item;
   }
 
+  // 和靜態版一樣，活動前寫的「預定」改用社團已公開的結果（data/chronology_notes.yaml）。
+  function withOutcomes(doc, events) {
+    var notes = {};
+    try { notes = JSON.parse(doc.querySelector('[data-chronology-notes]').textContent) || {}; } catch (_error) { return events; }
+    return events.map(function (row) {
+      var note = notes[row.id];
+      return note && row.statement.indexOf('預定') !== -1 ? Object.assign({}, row, { statement: note.statement, after: note }) : row;
+    });
+  }
+
   function renderChronology(doc, events) {
+    events = withOutcomes(doc, events);
     var root = doc.querySelector('[data-sheet-chronology]');
     if (!root) return;
     var list = root.querySelector('[data-sheet-chronology-list]');
@@ -734,7 +752,7 @@
     return function (time) {
       var shown = '先顯示 ' + time + '整理的備份資料';
       if (error && error.reason === 'network') return '暫時連不上最新資料，' + shown;
-      return '試算表這次沒有提供可用的紀錄，' + shown;
+      return '這次沒有讀到新的紀錄，' + shown;
     };
   }
 

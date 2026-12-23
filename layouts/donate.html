@@ -26,13 +26,12 @@
       <section class="donate-card donate-card-main" id="donate-form" aria-labelledby="way-money">
         <h3 id="way-money">捐款</h3>
         <ol>
-          <li>開啟捐款表單，查看匯款方式</li>
+          <li>打開表單，查看匯款方式</li>
           <li>完成匯款</li>
-          <li>回到同一份表單填寫資料，供社團確認</li>
+          <li>回到表單填寫資料，供社團確認</li>
         </ol>
         <div class="donate-card-actions">
-          <a class="btn btn-primary" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">開啟捐款表單<span aria-hidden="true">↗</span></a>
-        </div>
+          <a class="btn btn-primary" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁打開表單<span aria-hidden="true">↗</span></a>
         <details class="donate-inline" data-donate-inline>
           <summary><span class="when-closed">在這一頁填寫</span><span class="when-open">收合表單</span></summary>
           <div class="donate-embed" data-embed>
@@ -45,12 +44,13 @@
                   <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
                   <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
                 </div>
-                {{ with $email }}<p><span class="phrase">還是打不開？匯款方式或已匯款的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
+                {{ with $email }}<p><span class="phrase">還是打不開？</span><span class="phrase">匯款方式或匯款後的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
               </div>
             </div>
             <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
           </div>
         </details>
+        </div>
       </section>
       {{ with $email }}
       <section class="donate-card" id="donate-instruments" aria-labelledby="way-instrument">

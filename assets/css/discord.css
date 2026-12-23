@@ -167,7 +167,7 @@
 .discord-copy-button .discord-copied { display: none; }
 .discord-copy-button.is-copied { border-color: var(--success); background: var(--surface-2); color: var(--success); }
 .discord-copy-button.is-copied > :not(.discord-copied) { display: none; }
-.discord-copy-button.is-copied .discord-copied { display: inline; }
+.discord-copy-button.is-copied .discord-copied { display: inline-flex; align-items: center; gap: 0.45rem; }
 .discord-copy-status {
   margin: 0;
   color: var(--heading);

@@ -25,7 +25,11 @@
     <dl>
       {{ range .Params.fees }}<div><dt>{{ .label }}社費</dt><dd><strong>{{ .amount }}</strong></dd></div>{{ end }}
     </dl>
-    <p class="join-path-note">填完後到 Discord 找大家，社課與借琴都在那裡聯絡。</p>
+    <ol class="join-steps">
+      <li><span><strong>填寫入社表單</strong>，約一分鐘</span></li>
+      <li><span><strong>加入 Discord</strong>，接收社課通知、詢問借琴</span></li>
+      <li><span><strong>來上社課</strong>{{ with $schedule }}，{{ index (split . "，") 0 }}{{ end }}</span></li>
+    </ol>
     <a class="btn btn-primary btn-large" href="{{ "/join/" | relURL }}">填寫入社表單</a>
   </section>
   <figure class="participate-photo">
