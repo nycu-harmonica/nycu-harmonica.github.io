@@ -1616,5 +1616,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "1f6f0f7e6892cab32a9a5bf45ce73afd249106a3"
+ },
+ {
+  "round": "16",
+  "set": "r16",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 8.9,
+     "字體排印": 8.5,
+     "色彩": 8.9,
+     "間距與版面": 8.5,
+     "一致性": 8.5,
+     "資訊密度": 8.3,
+     "導覽": 8.8,
+     "狀態與回饋": 9.2,
+     "響應式": 8.9,
+     "文案": 8.6,
+     "無障礙": 8.7,
+     "動畫與轉場": 8.6
+    },
+    "issues": [
+     "home 的三則近期活動沒有詳情或參加方式，揪團聆聽與寒訓缺少下一步",
+     "home 與 participate 只寫每週二社課，是否照常上課要另到 Discord 確認",
+     "donate 頁面看不到匯款資訊，捐款要進出同一份表單兩次",
+     "concert-shows 每列的播放與展開只靠小圖示區分，序號蓋住封面下半",
+     "participate 常見問題三題都重複同頁已有的內容",
+     "日期在 home、chronology、concert、donate 有四種寫法",
+     "discord-loading 減少動態版開頁時卡片補上人數與按鈕，造成位移",
+     "首頁影片視窗等待時全黑，演出頁則有載入文字",
+     "影片縮圖已有曲名，下方又重複一次",
+     "chronology 桌機左欄大片留白，來源連結比事件醒目",
+     "discord 的三項說明用了近似連結的樣式",
+     "concert 手機頁首較矮，選曲號的展開圖示與全站不同",
+     "concert 手機版節目單按鈕間距與頁內導覽內距過小",
+     "home-calendar 已過活動直接沿用日曆原文，標點與寫法不一致",
+     "home 平板兩欄資訊基線不齊、連結位置不同"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "97bbc6068ca275b9423bf524d7a02fe0e7fc70c8"
  }
 ]
