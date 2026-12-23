@@ -8,7 +8,7 @@ import { installRoutes } from './mocks.mjs';
 import { SIZES, STATES, NOW } from './states.mjs';
 
 const [base, out, filter = ''] = process.argv.slice(2);
-const WORKERS = Number(process.env.WORKERS || 8);
+const WORKERS = Math.max(1, Number.parseInt(process.env.WORKERS, 10) || 8);
 
 async function settle(page) {
   // Visit the whole page once so lazy images and frames load.

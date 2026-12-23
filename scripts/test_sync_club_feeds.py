@@ -50,9 +50,23 @@ def test_weekly_rule_expands_in_its_own_time_zone() -> None:
     assert [row["start"] for row in rows] == ["2026-12-30T10:00:00+08:00"], rows
 
 
+def test_repeats_keep_the_first_length_across_daylight_saving() -> None:
+    zone = ";TZID=America/Los_Angeles:"
+    # 2027-03-14 02:00 撥快一小時，01:30–03:30 實際只有一小時。
+    rows = feeds.upcoming(calendar(
+        f"DTSTART{zone}20270314T013000\r\nDTEND{zone}20270314T033000\r\nRRULE:FREQ=WEEKLY;COUNT=2\r\nSUMMARY:線上練習",
+    ), TODAY)["events"]
+    assert [(row["start"][5:16], row["end"][11:16]) for row in rows] == [("03-14T17:30", "18:30"), ("03-21T16:30", "17:30")], rows
+
+
+def test_calendar_markers_inside_text_are_not_structure() -> None:
+    rows = feeds.upcoming(calendar("DTSTART;VALUE=DATE:20270104\r\nSUMMARY:寒訓\r\nDESCRIPTION:BEGIN:VEVENT\r\nBEGIN:VALARM\r\nSUMMARY:提醒\r\nEND:VALARM"), TODAY)["events"]
+    assert [row["title"] for row in rows] == ["寒訓"], rows
+
+
 def test_truncated_download_is_rejected() -> None:
     whole = calendar("DTSTART;VALUE=DATE:20270104\r\nSUMMARY:寒訓")
-    for broken in (whole[: len(whole) // 2], whole.replace("END:VEVENT\r\n", ""), "<html>"):
+    for broken in (whole[: len(whole) // 2], whole.replace("END:VEVENT\r\n", ""), "<html>", "", "BEGIN:VCALENDAR\r\nX-WR-CALNAME:END:VCALENDAR", "BEGIN:VCALENDAR\r\nX-WR-CALNAME:END:VCALENDAR\r\n"):
         try:
             feeds.upcoming(broken, TODAY)
         except ValueError:

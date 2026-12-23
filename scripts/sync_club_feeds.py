@@ -36,23 +36,29 @@ def unescape(value: str) -> str:
 
 def parse_events(ics: str) -> list[dict[str, tuple[str, str]]]:
     """每個 VEVENT 轉成 {欄位: (參數, 值)}；EXDATE 可重複，以逗號合併。"""
-    # 下載中斷時也可能有開頭，所以一定要看到完整的結尾。
-    if not ics.startswith("BEGIN:VCALENDAR") or not ics.rstrip().endswith("END:VCALENDAR") or ics.count("BEGIN:VEVENT") != ics.count("END:VEVENT"):
+    # 下載中斷時也可能有開頭，所以逐行核對每一層都有收尾；只認整行，活動文字裡出現相同字樣不算。
+    lines = re.split(r"\r?\n", re.sub(r"\r?\n[ \t]", "", ics).rstrip("\r\n"))
+    if lines[0] != "BEGIN:VCALENDAR" or lines[-1] != "END:VCALENDAR":
         raise ValueError("iCalendar 內容不完整")
-    lines = re.sub(r"\r?\n[ \t]", "", ics).splitlines()
-    events, current = [], None
+    events, current, opened = [], {}, []
     for line in lines:
-        if line == "BEGIN:VEVENT":
-            current = {}
-        elif line == "END:VEVENT":
-            events.append(current)
-            current = None
-        elif current is not None and ":" in line:
+        if line.startswith("BEGIN:"):
+            opened.append(line[6:])
+            if opened[-1] == "VEVENT":
+                current = {}
+        elif line.startswith("END:"):
+            if not opened or opened.pop() != line[4:]:
+                raise ValueError("iCalendar 內容不完整")
+            if line == "END:VEVENT":
+                events.append(current)
+        elif opened and opened[-1] == "VEVENT" and ":" in line:
             head, value = line.split(":", 1)
             name, _, params = head.partition(";")
             if name == "EXDATE" and name in current:
                 value = current[name][1] + "," + value
             current[name] = (params, value)
+    if opened:
+        raise ValueError("iCalendar 內容不完整")
     return events
 
 
@@ -65,6 +71,13 @@ def moment(params: str, value: str) -> date | datetime:
     zone = re.search(r"TZID=([^;:]+)", params)
     local = datetime.strptime(value, "%Y%m%dT%H%M%S")
     return local.replace(tzinfo=ZoneInfo(zone[1]) if zone else TAIPEI)
+
+
+def finish_of(begin: date | datetime, start: date | datetime, end: date | datetime) -> date | datetime:
+    """每一次都和第一次一樣長；時間用 UTC 相減，跨夏令時間才不會多或少一小時。"""
+    if not isinstance(begin, datetime):
+        return begin + (end - start)
+    return begin.astimezone(timezone.utc) + (end.astimezone(timezone.utc) - start.astimezone(timezone.utc))
 
 
 def day_of(value: date | datetime) -> date:
@@ -124,7 +137,7 @@ def upcoming(ics: str, today: date) -> dict:
                 continue
             starts = [s for s in starts if (event["UID"][1], day_of(s)) not in moved]
         for begin in starts:
-            finish = begin + (end - start)
+            finish = finish_of(begin, start, end)
             all_day = not isinstance(begin, datetime)
             # iCalendar 的整天活動結束日不含當天。
             last = max(begin, finish - timedelta(days=1)) if all_day else finish

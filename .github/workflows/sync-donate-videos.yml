@@ -29,17 +29,21 @@ jobs:
           python3 scripts/sync_donate_videos.py || echo "::warning::YouTube sync failed"
           python3 scripts/sync_club_feeds.py || echo "::warning::Calendar or Discord sync failed"
           files="data/donate_videos.json data/generated/calendar_events.json data/generated/discord.json"
-          if git diff --quiet -- $files; then
-            exit 0
+          if ! git diff --quiet -- $files; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- $files
+            git commit -m "Refresh public club feeds"
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- $files
-          git commit -m "Refresh public club feeds"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          # GITHUB_TOKEN 的 push 不會觸發部署；偶發失敗時重試，否則要等下次內容變更才會上線。
+          # GITHUB_TOKEN 的 push 不會觸發部署。改看目前版本有沒有部署紀錄，而不是這次有沒有新內容：
+          # 上次推送後若沒能啟動部署，下次執行（排程或手動重跑）會補上。
+          runs=$(gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD)" --repo "$GITHUB_REPOSITORY" --json databaseId --jq length)
+          if [ "$runs" -gt 0 ]; then
+            exit 0
+          fi
           for attempt in 1 2 3; do
             gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY" && exit 0
             sleep 20
