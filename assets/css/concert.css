@@ -453,7 +453,8 @@
   .concert-nav__sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .concert-nav a { min-height: 1.75rem; }
 }
-.concert-nav.is-static { position: relative; top: auto; }
+/* 不固定時，下緣接上場次區的底色，和切換鈕之間留一段空白。 */
+.concert-nav.is-static { position: relative; top: auto; border-bottom: 1rem solid #f1c49e; }
 @media (scripting: none), (max-height: 30em) {
   .concert-page { --nav-offset: 0px; }
   .concert-page .site-header, .concert-nav { position: relative; top: auto; }
@@ -1271,7 +1272,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 .concert-guestbook__field :is(input, textarea):focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
 .concert-guestbook__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .concert-guestbook .concert-button { border: 0; background: var(--gold); font-family: inherit; cursor: pointer; }
-.concert-guestbook .concert-button:disabled { opacity: 0.6; cursor: progress; }
+.concert-guestbook .concert-button:disabled { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); cursor: progress; }
 .concert-guestbook .concert-button:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 .concert-guestbook__status { flex: 1 1 12rem; color: var(--gold); font-size: 0.9375rem; font-weight: 600; }
 .concert-guestbook__status.is-error { color: #ffb3c4; }

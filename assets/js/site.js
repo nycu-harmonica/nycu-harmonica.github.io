@@ -147,6 +147,18 @@
     });
   });
 
+  // 展開行事曆或表單時，內容常落在畫面下緣之外：捲到展開鈕貼近頁首，載入提示一定看得到。
+  document.querySelectorAll('[data-agenda-full], [data-agenda-past], [data-donate-inline]').forEach(function (fold) {
+    fold.querySelector('summary').addEventListener('click', function () {
+      if (fold.open) return;
+      window.setTimeout(function () {
+        var content = fold.querySelector('summary').nextElementSibling;
+        if (!fold.open || content.getBoundingClientRect().top < window.innerHeight * 0.45) return;
+        content.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      }, 0);
+    });
+  });
+
   // Google 日曆與表單嵌入：跨網域 iframe 無法得知內容是否成功，所以另外確認連不連得上 Google。
   // 兩個 Google 網域都連不上才收起 iframe，換成可以操作的說明；只有其中一個被擋時內容照常顯示。
   document.querySelectorAll('[data-embed]').forEach(function (embed) {

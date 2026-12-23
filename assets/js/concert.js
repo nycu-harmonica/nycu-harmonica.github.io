@@ -382,12 +382,14 @@
         });
     }
 
+    var label = button.textContent;
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (button.disabled) return;
       button.disabled = true;
       status.classList.remove("is-error");
-      status.textContent = "正在送出…";
+      button.textContent = "送出中…";
+      status.textContent = "請稍候";
       var posted = new FormData(form);
       fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: posted })
         .then(function (response) {
@@ -405,7 +407,10 @@
           status.classList.add("is-error");
           status.textContent = "⚠ 留言未送出，請再試一次。";
         })
-        .then(function () { button.disabled = false; });
+        .then(function () {
+          button.disabled = false;
+          button.textContent = label;
+        });
     });
     form.addEventListener("input", function () {
       if (!button.disabled) status.textContent = "";

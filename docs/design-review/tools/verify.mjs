@@ -270,6 +270,18 @@ const flows = {
     check(!(await page.locator('[data-chronology-decades].is-stuck').count()), 'decade row in a short window');
     await close();
   },
+  async 'opening the calendar brings its loading state into view'() {
+    const { page, close } = await open('/', { delay: 1500 });
+    await page.locator('[data-agenda-full] summary').click();
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => { const hint = document.querySelector('.calendar-loading').getBoundingClientRect(), fold = document.querySelector('[data-agenda-full] summary').getBoundingClientRect(), header = document.querySelector('.site-header').getBoundingClientRect().bottom; return { hint: [Math.round(hint.top), Math.round(hint.bottom)], fold: Math.round(fold.top), header: Math.round(header) }; });
+    check(seen.hint[0] > seen.header && seen.hint[1] < 844 && seen.fold >= seen.header - 1, 'calendar loading in view', JSON.stringify(seen));
+    const at = await page.evaluate(() => scrollY);
+    await page.locator('[data-agenda-full] summary').click();
+    await page.waitForTimeout(200);
+    check(Math.abs(await page.evaluate(() => scrollY) - at) < 2, 'closing the calendar does not scroll');
+    await close();
+  },
   async 'every upcoming event offers a next step'() {
     const { page, close } = await open('/');
     const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));

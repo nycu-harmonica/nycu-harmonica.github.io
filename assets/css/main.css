@@ -618,6 +618,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .is-failed iframe, .is-failed .calendar-loading { display: none; }
 .is-failed .embed-failed { display: grid; }
 .is-failed .calendar-fallback, .is-failed .donate-fallback { position: static; padding: 2.5rem 1.25rem; background: var(--surface-2); }
+/* 展開後捲到這裡時，上方留出頁首和展開鈕的高度。 */
+[data-agenda-full] > .calendar-note, .agenda-months, [data-donate-inline] > .donate-embed { scroll-margin-top: 8rem; }
 .calendar-note { margin: -0.5rem 0 1rem; color: var(--ink-soft); }
 .calendar-note a { text-decoration: underline; }
 
@@ -737,7 +739,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .donate-milestones li { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.6rem 1.1rem; padding-block: 0.7rem; border-top: 1px solid var(--line); }
 .donate-milestones time { color: var(--amber-ink); font-weight: 750; font-variant-numeric: tabular-nums; }
 .donate-milestones p { margin: 0; }
-.donate-dates { display: grid; }
+.donate-dates { display: grid; align-content: start; }
 .donate-milestones strong { display: block; color: var(--heading); }
 .donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-concert img { display: block; width: 100%; height: auto; }
@@ -883,7 +885,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
     .donate-card-main .donate-inline > summary { grid-column: 2; grid-row: 2; align-self: start; width: auto; justify-content: center; margin-top: 0.9rem; }
     .donate-card-main .donate-inline::details-content { grid-column: 1 / -1; grid-row: 3; margin-top: 1.5rem; }
   }
-  .donate-frame { height: 1740px; }
+  /* 桌面限制高度，表單在框內捲動，下面的捐琴與合作不會被推到很遠。 */
+  .donate-frame { height: 44rem; }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
@@ -1113,14 +1116,16 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose .chronology-found { margin: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .chronology-tools { gap: 0.6rem; }
-  .chronology-search { flex-basis: 100%; max-width: none; }
   .chronology-kinds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 0.35rem; }
   .chronology-kinds button { padding: 0; }
-  /* 筆數放在搜尋欄右側，不另佔一列，篩選時也不會推動下面的內容；讀取成功時不另外顯示狀態。 */
+  .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
+}
+/* 平板以下，筆數放進搜尋欄右側，不另佔一列，篩選時也不會推動下面的內容。 */
+@media (max-width: 899px) {
   .chronology-tools { position: relative; }
+  .chronology-search { flex-basis: 100%; max-width: none; }
   .chronology-search input { padding-right: 8rem; }
   .prose .chronology-found { position: absolute; top: 0; right: 1.1rem; line-height: 48px; font-size: 0.95rem; pointer-events: none; }
-  .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
 .chronology-more { display: none; }
 .is-tight.is-narrow .chronology-more { display: inline-flex; }
@@ -1183,9 +1188,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-event-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.55rem 0; }
 .prose .chronology-event-statement, .chronology-event-statement { display: block; margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.6; }
 .chronology-context { color: var(--ink-soft); font-size: 0.92rem; }
-.chronology-source { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 400; line-height: 1.4; }
+.chronology-source { display: inline-block; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 400; line-height: 1.4; }
 .prose a.chronology-source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-.chronology-source::after { content: "\00a0↗"; }
+/* 底線只畫在文字下，箭頭不加。 */
+.chronology-source::after { content: "\00a0↗"; display: inline-block; }
 .chronology-source:is(:hover, :focus-visible) { color: var(--link); text-decoration: underline; }
 @media (min-width: 700px) {
   /* 日期、敘述、來源各占固定一欄，來源一律從同一條線開始。 */
@@ -1272,7 +1278,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0.35rem 0.9rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   color: var(--heading);
   background: var(--surface);

@@ -42,7 +42,7 @@
     </dl>
     <a class="more-link" href="{{ "/about/" | relURL }}">關於竹韻<span aria-hidden="true">→</span></a>
   </div>
-  <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" loading="lazy" decoding="async">
+  <img src="{{ "images/1151/collage/nth-ensemble.webp" | relURL }}" width="580" height="342" alt="四人在戶外合奏口琴" loading="lazy" decoding="async">
 </section>
 
 {{ partial "recent-videos.html" . }}
@@ -65,7 +65,7 @@
     {{ end }}{{ end }}
   {{ end }}{{ end }}
   <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
-    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span><button class="link-button" type="button" data-observe-retry hidden>重新讀取</button>
+    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span><button class="link-button" type="button" data-observe-retry hidden>重新載入</button>
   </p>
   <div id="observe-updates-grid" data-observe-mode="fallback">
     <ul class="thumbnail-strip observe-update-strip" id="observe-update-track" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>

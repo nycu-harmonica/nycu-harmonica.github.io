@@ -68,7 +68,7 @@
 {{- end }}
 <details class="agenda-full" data-agenda-full>
   <summary><span class="when-closed">展開完整 Google 行事曆</span><span class="when-open">收合 Google 行事曆</span></summary>
-  <p class="calendar-note">活動清單每隔幾小時從社團的公開 Google 日曆同步{{ if not (default true $data.complete) }}，部分重複活動只列在完整行事曆{{ end }}。時間皆為臺灣時間。</p>
+  <p class="calendar-note">時間皆為臺灣時間。{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}</p>
   <div class="calendar-embed" data-calendar-embed data-embed>
     <div class="calendar-fallback">
       <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入 Google 日曆…</span></p>
