@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sync_club_feeds.py 的離線自測。"""
 
-from datetime import date
+from datetime import date, datetime
 
 import sync_club_feeds as feeds
 
@@ -40,6 +40,8 @@ def test_titles_are_split_for_visitors() -> None:
     assert feeds.for_visitors("115學年度決賽預定期間（待公告）", "待公告") == {
         "title": "115 學年度決賽預定期間", "location": "", "note": "時間地點待公告", "tentative": True}
     assert feeds.for_visitors("確認115學年度決賽賽程公告", "網站")["reminder"]
+    assert feeds.for_visitors("國際會議中心聯合演出", "").get("reminder") is None
+    assert feeds.for_visitors("成發會議", "")["reminder"]
     assert feeds.for_visitors("快閃", "待確認") == {"title": "快閃", "location": "", "note": "地點待確認"}
     assert "reminder" not in feeds.for_visitors("清大口琴社 & 竹韻口琴社 全國賽寒訓", "")
 
@@ -98,6 +100,13 @@ def test_truncated_download_is_rejected() -> None:
 def test_unsupported_rule_is_reported() -> None:
     result = feeds.upcoming(calendar("DTSTART;VALUE=DATE:20270101\r\nRRULE:FREQ=MONTHLY\r\nSUMMARY:月會"), TODAY)
     assert result == {"complete": False, "events": [], "held": []}
+
+
+def test_class_hours_expire_with_the_term() -> None:
+    source = "text: 每週二\nuntil: 2027-01-31T23:59:59+08:00\n"
+    assert feeds.class_hours_current(source, datetime(2026, 12, 23, tzinfo=feeds.TAIPEI))
+    assert not feeds.class_hours_current(source, datetime(2027, 2, 1, tzinfo=feeds.TAIPEI))
+    assert not feeds.class_hours_current("text: 每週二\n", datetime(2026, 12, 23, tzinfo=feeds.TAIPEI))
 
 
 def test_discord_description_must_come_from_the_club() -> None:

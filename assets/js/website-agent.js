@@ -157,7 +157,8 @@
 
   function holdHeight() {
     var stage = dialog.querySelector('.website-agent-chat-stage');
-    if (!suggestions || suggestions.hidden || !suggestions.offsetHeight) return;
+    if (!suggestions || suggestions.hidden) return;
+    if (!suggestions.offsetHeight) { suggestions.hidden = true; return; }
     // 送出問題時就把視窗展到一般回答放得下的高度，回答抵達時標題列與輸入框不再移位。
     var before = stage.offsetHeight + suggestions.offsetHeight;
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

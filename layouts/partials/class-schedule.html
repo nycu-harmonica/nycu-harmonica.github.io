@@ -7,7 +7,7 @@
   {{- with findRESubmatch `^定期社課[:：]\s*(.+)$` $plain -}}{{- $text = index . 0 1 | strings.TrimSpace -}}{{- end -}}
 {{- end -}}
 {{- with site.Data.class_schedule -}}
-  {{- if and (eq $text .matches) (now.Before (time.AsTime .until)) -}}{{- $text = .text -}}{{- end -}}
+  {{- if and (eq $text .matches) site.Data.generated.discord.class_hours_current (now.Before (time.AsTime .until)) -}}{{- $text = .text -}}{{- end -}}
 {{- end -}}
 {{- /* 時段「19:00–21:00」不拆成兩行。 */ -}}
 {{- return replace $text "–" "\u2060–\u2060" -}}

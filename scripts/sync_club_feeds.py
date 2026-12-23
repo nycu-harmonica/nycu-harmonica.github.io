@@ -74,7 +74,7 @@ def moment(params: str, value: str) -> date | datetime:
 
 
 # 幹部自己看的待辦與籌備事項：訪客不能參加，不列在首頁清單（完整行事曆仍看得到）。
-REMINDER = re.compile(r"^確認|截止|會議|討論|開戶|郵局|幹部|幹訓|場勘|[彩綵]排|預備期|音響課")
+REMINDER = re.compile(r"^確認|截止|會議(?!中心|廳|室)|討論|開戶|郵局|幹部|幹訓|場勘|[彩綵]排|預備期|音響課")
 
 
 def for_visitors(title: str, location: str) -> dict:
@@ -195,6 +195,12 @@ def upcoming(ics: str, today: date) -> dict:
     return {"complete": complete, "events": rows, "held": held_this_year(past)}
 
 
+def class_hours_current(source: str, now: datetime) -> bool:
+    """data/class_schedule.yaml 的時段是否還在學期內；過期那天快照會改變，網站因此重建並撤下時段。"""
+    until = re.search(r"^until:\s*(\S+)", source, re.M)
+    return bool(until) and now < datetime.fromisoformat(until[1])
+
+
 def guild_description(invite: dict) -> dict:
     guild = invite.get("guild") or {}
     if guild.get("name") != GUILD_NAME:
@@ -227,7 +233,10 @@ def main() -> int:
     failed = False
     jobs = {
         "calendar_events.json": lambda: upcoming(fetch(CALENDAR_URL).decode("utf-8"), datetime.now(TAIPEI).date()),
-        "discord.json": lambda: guild_description(json.loads(fetch(INVITE_URL))),
+        "discord.json": lambda: {
+            **guild_description(json.loads(fetch(INVITE_URL))),
+            "class_hours_current": class_hours_current((ROOT / "data/class_schedule.yaml").read_text(encoding="utf-8"), datetime.now(TAIPEI)),
+        },
     }
     for name, job in jobs.items():
         # 一個來源失敗時保留它上次的快照，另一個照常更新。
