@@ -426,11 +426,12 @@
     var lastY = window.scrollY;
     var canCollapse = false;
 
-    var holdUntil = Date.now() + 1500;
+    var holding = 0;
 
     // 主選單一直都在；往下讀時只收起段落列，上捲或跳到段落時回來。錨點一律預留兩列高度，短距離抖動不切換。
     function hold() {
-      holdUntil = Date.now() + 1200;
+      window.clearTimeout(holding);
+      holding = window.setTimeout(function () { holding = 0; lastY = window.scrollY; }, 1200);
       document.body.classList.remove("concert-bar-folded");
     }
     document.addEventListener("click", function (event) {
@@ -438,7 +439,7 @@
     });
     function onScroll() {
       var y = Math.max(0, window.scrollY);
-      if (Date.now() < holdUntil) lastY = y;
+      if (holding) lastY = y;
       if (canCollapse && Math.abs(y - lastY) >= 12) {
         var hide = y > lastY && sections[0].getBoundingClientRect().top <= offset && !nav.contains(document.activeElement);
         document.body.classList.toggle("concert-bar-folded", hide);
@@ -471,6 +472,7 @@
       document.body.style.setProperty("--nav-offset", offset + "px");
       update();
     }
+    hold();
     nav.addEventListener("focusin", function () {
       document.body.classList.remove("concert-bar-folded");
     });

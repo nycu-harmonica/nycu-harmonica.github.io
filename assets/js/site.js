@@ -17,7 +17,7 @@
 
   // 標題、按鈕這類短字句只在詞和詞之間換行，不把「賽寒訓」「表單」拆成兩半。
   // 斷詞器會把專有名詞切成單字，所以單字併回前一個詞；不支援的瀏覽器維持原本的換行。
-  var PHRASED = '.agenda h3, .agenda-months b, .donate-milestones p, .home-about-points dd, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .donate-hero h1, .donate-card li, .donate-card > p, .join-path h2, .join-path dd, .hero-facts dd, .section-head h2, .home-concert p, .about-page h3, .more-link, .embed-failed p, .join-path-note, .join-path li, .donate-inline summary span, .data-status a';
+  var PHRASED = '.agenda h3, .agenda-months b, .donate-milestones p, .home-about-points dd, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .donate-hero h1, .donate-card li, .donate-card > p, .join-path h2, .join-path dd, .hero-facts dd, .section-head h2, .home-concert p, .about-page h3, .more-link, .embed-failed p, .join-path-note, .join-path li, .donate-inline summary span, .data-status a, .chronology-source';
   function phrase(root) {
     if (!('Segmenter' in Intl) || !window.CSS || !CSS.supports('word-break', 'keep-all')) return;
     var segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
@@ -53,6 +53,7 @@
     });
   }
   phrase(document);
+  document.addEventListener('chronology:render', function () { phrase(document); });
 
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
@@ -150,7 +151,7 @@
     var slowTimer;
     var attempt = 0; // 按一次「重新載入」加一，舊的計時與確認結果就不再算數
     var shown = false;
-    var started = Date.now();
+    var started = performance.now();
 
     // 內容畫出來之前先讓說明留在畫面上，不讓空白的框閃過去。
     function reveal() {
@@ -168,7 +169,7 @@
     }
     function watch() {
       var current = attempt;
-      started = Date.now();
+      started = performance.now();
       if (!shown) slowTimer = window.setTimeout(function () {
         loading.textContent = '載入時間比較久，也可以用旁邊的連結直接開啟';
         embed.classList.remove('is-waiting');
@@ -186,7 +187,7 @@
     frame.addEventListener('load', function () {
       var current = attempt;
       // 外框載入花多久，內容大約也要那麼久：網路慢時多等一會，提示不會先消失、留下空白框。
-      var wait = Math.min(4000, Math.max(900, (Date.now() - started) * 1.4));
+      var wait = Math.min(4000, Math.max(900, (performance.now() - started) * 1.4));
       window.setTimeout(function () { if (current === attempt && !embed.classList.contains('is-failed')) reveal(); }, wait);
     });
     if (retry) retry.addEventListener('click', function () {
