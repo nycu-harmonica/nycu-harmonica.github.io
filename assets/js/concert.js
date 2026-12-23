@@ -173,6 +173,7 @@
     var by = dialog.querySelector(".concert-video-dialog__by");
     var external = dialog.querySelector(".concert-video-dialog__external");
     var player = dialog.querySelector(".concert-video-dialog__player");
+    var loading = dialog.querySelector(".concert-video-dialog__loading");
     var steps = Array.prototype.slice.call(dialog.querySelectorAll(".concert-video-dialog__step"));
     var validId = /^[A-Za-z0-9_-]{11}$/;
     var queue = [];
@@ -203,6 +204,12 @@
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       frame.allowFullscreen = true;
       frame.referrerPolicy = "strict-origin-when-cross-origin";
+      loading.textContent = "正在載入影片…";
+      frame.addEventListener("load", function () {
+        if (frame.parentNode !== player) return;
+        loading.textContent = "";
+        frame.classList.add("is-ready");
+      });
       player.replaceChildren(frame);
       steps.forEach(function (button) {
         var target = i + Number(button.getAttribute("data-step"));
@@ -241,6 +248,7 @@
     });
     dialog.addEventListener("close", function () {
       player.replaceChildren();
+      loading.textContent = "";
       if (opener) opener.focus({ preventScroll: true });
       opener = null;
     });
@@ -263,6 +271,7 @@
     var status = root.querySelector(".concert-guestbook__status");
     var box = root.querySelector(".concert-guestbook__messages");
     var note = root.querySelector(".concert-guestbook__note");
+    var skeleton = root.querySelector(".concert-guestbook__skeleton");
     var list = root.querySelector(".concert-guestbook__list");
     var more = root.querySelector(".concert-guestbook__more");
     var page = 1;
@@ -304,7 +313,8 @@
       li.querySelector(".concert-guestbook__meta").append(label);
       var hint = document.createElement("p");
       hint.className = "concert-guestbook__hint";
-      hint.textContent = "這是你剛送出的內容。稍後可重新整理頁面，確認留言是否已公開。";
+      hint.append("這是你", document.createElement("wbr"), "剛送出的內容。", document.createElement("wbr"),
+        "稍後可", document.createElement("wbr"), "重新整理頁面，", document.createElement("wbr"), "確認留言", document.createElement("wbr"), "是否已公開。");
       li.append(hint);
       sent.unshift({ message: message, element: li, at: Date.now(), seen: new Set(seen) });
       list.prepend(li);
@@ -325,6 +335,7 @@
       more.disabled = true;
       more.hidden = true;
       note.classList.remove("is-error");
+      skeleton.hidden = false;
       note.textContent = "正在載入留言…";
       fetch(host + "/api/v2/get-guestbook-messages/" + id + "?page=" + page + "&limit=20", { signal: controller.signal })
         .then(function (response) {
@@ -364,6 +375,7 @@
         .then(function () {
           clearTimeout(timeout);
           if (controller !== request) return;
+          skeleton.hidden = true;
           request = null;
           more.disabled = false;
         });
@@ -405,7 +417,7 @@
     var nav = document.querySelector(".concert-nav");
     var toggle = nav.querySelector(".concert-nav__toggle");
     var menu = nav.querySelector(".concert-nav__sections");
-    var links = Array.from(menu.querySelectorAll("a"));
+    var links = Array.from(menu.querySelectorAll('a[href^="#"]'));
     function closeMenu() {
       toggle.setAttribute("aria-expanded", "false");
     }

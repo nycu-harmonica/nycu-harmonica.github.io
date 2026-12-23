@@ -42,17 +42,18 @@
 {{- $concert := site.Data.concert1151 }}
 {{- $semesterAlbum := "https://photos.app.goo.gl/H3iChJbcMHpvtfay7" }}
 {{- $accounts := $concert.hosts | append $concert.guest_ensemble }}
-<header class="concert-hero" id="top">
+<div class="concert-hero" id="top">
+  {{ partial "header.html" . }}
   <div class="concert-hero__art" aria-hidden="true">
     <img src="{{ "images/1151/artwork.webp" | relURL }}" width="1400" height="1983" alt="" fetchpriority="high" decoding="async">
   </div>
-  <div class="concert-top">
-    <p>{{ range $i, $host := $concert.hosts }}{{ if $i }}<span aria-hidden="true"> × </span><span class="sr-only">與</span>{{ end }}<a href="{{ $host.url }}"{{ if not (hasPrefix $host.url site.BaseURL) }} target="_blank" rel="noopener"{{ end }}>{{ $host.name }}</a>{{ end }}</p>
-    <a class="concert-top__home" href="{{ site.Home.RelPermalink }}">竹韻首頁</a>
-  </div>
   <div class="concert-hero__copy">
     <h1 class="concert-title">{{ $concert.title }}</h1>
-    <p class="concert-kicker">{{ range $concert.kicker }}<span>{{ . }}</span>{{ end }}</p>
+    <p class="concert-kicker">
+      {{- $names := split (index $concert.kicker 0) " × " }}
+      <span>{{ range $i, $host := $concert.hosts }}{{ if $i }}<span aria-hidden="true"> × </span><span class="sr-only">與</span>{{ end }}<a href="{{ $host.url }}"{{ if not (hasPrefix $host.url site.BaseURL) }} target="_blank" rel="noopener"{{ end }}>{{ index $names $i }}</a>{{ end }}</span>
+      {{- range after 1 $concert.kicker }}<span>{{ . }}</span>{{ end }}
+    </p>
     <p class="concert-lead"><strong>{{ time.Format "2006" (index $concert.events 0).date }} 演出回顧</strong><span aria-hidden="true">｜</span>錄影、相簿與節目單</p>
     <nav class="concert-hero__cta" aria-label="演出回顧">
       {{- range $concert.events }}
@@ -76,7 +77,7 @@
       {{- end }}
     </nav>
   </div>
-</header>
+</div>
 
 <main id="main">
   <nav class="concert-nav" aria-label="音樂會頁面導覽">
@@ -88,6 +89,7 @@
       {{ with $concert.credits }}<a href="#credits">製作名單</a>{{ end }}
       <a href="#support">支持竹韻</a>
       {{ with $concert.guestbook }}<a href="#guestbook">留言板</a>{{ end }}
+      <a class="concert-nav__compact-join" href="{{ "/participate/" | relURL }}">加入社團</a>
     </div>
     <a class="concert-nav__join" href="{{ "/participate/" | relURL }}">加入社團</a>
     <a class="concert-nav__edge" href="#top" aria-label="回頂端"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><b><span>回</span>頂端</b></a>
@@ -144,8 +146,27 @@
             <strong>整場錄影</strong>
           </a>
           {{- end }}
-          {{- with $albums }}<a class="concert-show__photos" href="#photos-{{ $e.id }}">本場相簿 <span aria-hidden="true">↓</span></a>{{ end }}
         </div>
+        {{- with $albums }}
+        <div id="photos-{{ $e.id }}" tabindex="-1" class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
+          {{- range $album := . }}
+          <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
+            {{- with $album.cover }}
+            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" fetchpriority="low" decoding="async">
+            {{- end }}
+            <span class="concert-album__caption">
+              {{- with $album.label }}
+              <strong>{{ . }}</strong>
+              <small>攝影相簿</small>
+              {{- else }}
+              <strong>演出相簿</strong>
+              {{- end }}
+              <span class="concert-album__arrow" aria-hidden="true">↗</span>
+            </span>
+          </a>
+          {{- end }}
+        </div>
+        {{- end }}
         <div class="concert-score">
           {{- $unordered := .program_unordered }}
           {{- $secondHalf := .program_second_half }}
@@ -258,26 +279,6 @@
           <a class="concert-program__playlist" href="https://www.youtube.com/playlist?list={{ . }}" target="_blank" rel="noopener">單曲播放清單 <span aria-hidden="true">↗</span></a>
           {{- end }}
         </div>
-        {{- with $albums }}
-        <div id="photos-{{ $e.id }}" tabindex="-1" class="concert-albums{{ if gt (len .) 1 }} concert-albums--pair{{ end }}">
-          {{- range $album := . }}
-          <a class="concert-album" href="{{ $album.url }}" target="_blank" rel="noopener">
-            {{- with $album.cover }}
-            <img class="concert-album__photo" src="{{ . }}"{{ with $album.focus }} style="object-position: center {{ . }}"{{ end }} alt="" loading="lazy" fetchpriority="low" decoding="async">
-            {{- end }}
-            <span class="concert-album__caption">
-              {{- with $album.label }}
-              <strong>{{ . }}</strong>
-              <small>攝影相簿</small>
-              {{- else }}
-              <strong>演出相簿</strong>
-              {{- end }}
-              <span class="concert-album__arrow" aria-hidden="true">↗</span>
-            </span>
-          </a>
-          {{- end }}
-        </div>
-        {{- end }}
       </div>
       {{- end }}
     </div>
@@ -299,7 +300,10 @@
       </div>
       <form method="dialog"><button class="concert-video-dialog__close" aria-label="關閉影片">×</button></form>
     </div>
-    <div class="concert-video-dialog__player"></div>
+    <div class="concert-video-dialog__stage">
+      <div class="concert-video-dialog__player"></div>
+      <p class="concert-video-dialog__loading" role="status"></p>
+    </div>
     <div class="concert-video-dialog__foot">
       <button type="button" class="concert-video-dialog__step" data-step="-1"><span><span aria-hidden="true">‹</span> 上一首</span><span>已是第一首</span></button>
       <a class="concert-video-dialog__external" target="_blank" rel="noopener">在 YouTube 開啟 <span aria-hidden="true">↗</span></a>
@@ -436,7 +440,7 @@
   <section class="concert-support" id="support" aria-labelledby="support-title">
     <div class="concert-wrap concert-support__inner">
       <h2 id="support-title">支持竹韻的下一場演出</h2>
-      <p>喜歡這場演出嗎？歡迎支持<span class="nowrap">陽明交大竹韻口琴社。</span>捐款能幫我們添購社課與演出用的口琴和設備，<span class="nowrap">讓更多同學</span>有琴可練、有機會上台。</p>
+      <p>喜歡這場演出嗎？<wbr>歡迎支持<wbr>陽明交大<wbr>竹韻口琴社。<wbr>捐款能幫我們<wbr>添購社課與<wbr>演出用的<wbr>口琴和設備，<wbr>讓更多同學<wbr>有琴可練、<wbr>有機會上台。</p>
       <div class="concert-support__actions">
         <a class="concert-button" href="{{ "/donate/" | relURL }}">捐款支持竹韻</a>
         <a class="concert-support__accounts" href="{{ "/finance/" | relURL }}">查看公開帳務</a>
@@ -449,7 +453,7 @@
   <section class="concert-guestbook" id="guestbook" aria-labelledby="guestbook-title">
     <div class="concert-wrap concert-guestbook__inner" data-guestbook="{{ . }}">
       <h2 id="guestbook-title">留言板</h2>
-      <p class="concert-guestbook__privacy" id="guestbook-privacy">名字和留言都會公開，歡迎用暱稱。</p>
+      <p class="concert-guestbook__privacy" id="guestbook-privacy">名字和留言<wbr>都會公開，<wbr>歡迎用暱稱。</p>
       <form class="concert-guestbook__form" action="https://guestbooks.meadow.cafe/guestbook/{{ . }}/submit" method="post">
         <label class="concert-guestbook__field">
           <span>名字<small>必填，最多 40 字</small></span>
@@ -466,6 +470,7 @@
       </form>
       <div class="concert-guestbook__messages" hidden>
         <ol class="concert-guestbook__list"></ol>
+        <div class="concert-guestbook__skeleton" aria-hidden="true" hidden><span></span><span></span></div>
         <p class="concert-guestbook__note" role="status" aria-live="polite"></p>
         <button class="concert-guestbook__more" type="button" hidden>看更多留言</button>
       </div>
