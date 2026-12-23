@@ -13,6 +13,8 @@
     <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ replace (lang.FormatNumberCustom 0 $totals.net) "-" "−" }}</dd></div>
   </dl>
 
+  {{ if lt $totals.net 0 }}<p class="finance-note">支出比收入多 {{ lang.FormatNumberCustom 0 (sub 0 $totals.net) }} 元。{{ with site.Params.contactEmail }}對帳務有疑問，歡迎<a href="mailto:{{ . }}">來信</a>。{{ end }}</p>{{ end }}
+
   <div class="finance-breakdown">
     <section aria-labelledby="finance-expenses">
       <h2 id="finance-expenses">支出用途<small>占總支出</small></h2>

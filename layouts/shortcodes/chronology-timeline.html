@@ -11,7 +11,7 @@
 {{- $kinds := dict "演出" "show" "曲目" "show" "跨校" "show" "活動" "event" "社群" "event" "比賽" "contest" "教學" "class" "社課" "class" -}}
 {{ $events := site.Data.generated.chronology_events | default (slice) }}
 {{ with site.Data.generated.last_sync }}{{ $synced := time.Format "2006/01/02" .updated_at }}
-<p class="data-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>目前顯示 {{ $synced }} 整理的 {{ len $events }} 筆紀錄</span><button class="link-button" type="button" data-sheet-retry hidden>重新讀取</button><a href="#history-evidence">社史資料怎麼來的</a></p>
+<p class="data-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ $synced }} 整理的 {{ len $events }} 筆紀錄</span><button class="link-button" type="button" data-sheet-retry hidden>重新讀取</button></p>
 {{ end }}
 {{- /* 依年代分段；assets/js/sheet-live.js 讀到即時資料後會用同樣的結構重畫。 */ -}}
 {{ $sorted := sort $events "sort_date" "desc" }}

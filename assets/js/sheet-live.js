@@ -731,7 +731,7 @@
     renderAlbumPage(doc, data.gallery_albums);
     renderChronology(doc, data.chronology_events);
     setSheetStatus(doc, 'live', function () {
-      return '已讀取最新資料（' + formatTaipei(fetchedAt).slice(11, 16) + '）';
+      return '已是最新紀錄';
     });
   }
 

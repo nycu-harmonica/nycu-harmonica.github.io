@@ -121,7 +121,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 
 h1, h2, h3 { line-height: 1.3; letter-spacing: 0.01em; text-wrap: balance; }
-p, li { text-wrap: pretty; }
+p, li, dd { text-wrap: pretty; }
 .nowrap { white-space: nowrap; }
 /* 標題只在片段之間換行；片段本身太長時仍可換行。 */
 .phrase { display: inline-block; }
@@ -205,8 +205,12 @@ p, li { text-wrap: pretty; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
+/* 收起和展開用同一段時間，和選單鈕的圖示同步；收起後不能被點到或聚焦。 */
+@media (max-width: 1079px) {
+  .site-nav { visibility: hidden; box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0); clip-path: inset(0 -100vmax 100%); transition: clip-path 0.18s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.18s, visibility 0s 0.18s; }
+  .site-nav.open { visibility: visible; transition-delay: 0s; }
+}
 .site-nav {
-  display: none;
   position: absolute;
   inset: 100% 0 auto;
   max-height: calc(100dvh - 4rem);
@@ -214,7 +218,7 @@ p, li { text-wrap: pretty; }
   padding-inline: 1.25rem;
   background: var(--header-bg);
 }
-.site-nav.open { display: block; box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0.55); clip-path: inset(0 -100vmax -100vmax); }
+.site-nav.open { box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0.55); clip-path: inset(0 -100vmax -100vmax); }
 .site-nav ul {
   list-style: none;
   margin: 0;
@@ -592,6 +596,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 .page-hero h1 { margin: 0; color: var(--heading); font-size: clamp(1.7rem, 5.4vw, 2.6rem); line-height: 1.3; max-width: 46rem; }
 .page-parent { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: -0.75rem; font-weight: 700; }
+.page-lede a { text-decoration: underline; }
+@media (max-width: 639px) { .page-hero { padding: 1.35rem 0 1.25rem; } .page-hero .page-lede { margin-top: 0.4rem; } }
 .page-lede { margin: 0.75rem 0 0; max-width: 42rem; color: var(--ink-soft); font-size: 1.05rem; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 .page-grid { display: grid; gap: 1.5rem; padding-top: 2rem; }
@@ -780,8 +786,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 }
 .dialog-close:hover { background: var(--surface-2); border-color: var(--link); }
 .donate-video-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; max-height: calc(100dvh - 9rem); border: 0; border-radius: var(--radius-sm); background: #000; }
+.donate-video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
+.donate-video-controls .donate-video-external { margin: 0 0 0 auto; }
 .donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-weight: 700; text-decoration: underline; }
-.donate-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.donate-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 3rem; margin-top: 1rem; }
+/* 捐款是主要路徑；捐琴與合作只用分隔線，不和它一樣重。 */
+.donate-card:not(.donate-card-main) { padding: 1.25rem 0 0.5rem; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: none; }
 .donate-card { display: flex; flex-direction: column; align-items: flex-start; scroll-margin-top: 5rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-card-main { border: 2px solid var(--amber-400); }
 .donate-details .donate-card h3 { font-size: 1.3rem; }
@@ -793,7 +803,13 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 /* 同一份表單的兩種打開方式並排；選擇在這頁填寫時，表單展開成整列。 */
 .donate-inline summary { min-height: 44px; padding: 0.5rem 1.25rem 0.5rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; }
 .donate-inline[open] { flex-basis: 100%; }
-.donate-inline[open] summary { margin-bottom: 1rem; }
+/* 展開後按鈕留在原位，只有表單換到下一列。 */
+@supports selector(::details-content) {
+  .donate-inline, .donate-inline[open] { display: contents; }
+  .donate-inline::details-content { flex: 0 0 100%; min-width: 0; }
+  .donate-inline:not([open])::details-content { display: none; }
+}
+.donate-inline .donate-embed { margin-top: 0.4rem; }
 .donate-embed { position: relative; max-width: 46rem; margin-inline: auto; }
 .donate-fallback { position: absolute; inset: 0; padding: 4rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); }
 .donate-embed .calendar-loading { width: fit-content; margin-inline: auto; }
@@ -846,6 +862,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-totals dt { color: var(--ink-soft); font-size: 0.95rem; }
 .finance-totals dd { margin: 0.15rem 0 0; color: var(--heading); font-size: clamp(1.15rem, 4vw, 1.8rem); font-weight: 800; }
 .finance-totals .finance-negative { color: var(--amber-ink); }
+.finance-note { margin: 0.9rem 0 0; }
+.finance-page .finance-totals:has(+ .finance-note) { margin-bottom: 0; }
+.finance-note + .finance-breakdown { margin-top: 2rem; }
 .finance-breakdown { display: grid; gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
 .finance-support { margin-top: 1.75rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .finance-support h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
@@ -1060,6 +1079,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   grid-template-columns: var(--time) minmax(0, 1fr);
   column-gap: var(--gap);
 }
+.donate-milestones p { text-wrap: balance; }
+@media (max-width: 639px) { .section:has(.chronology-timeline) { padding-top: 1.1rem; } .prose:has(.chronology-timeline) > .data-status { margin-bottom: 0.6rem; } }
+.chronology-item[hidden] { display: none; }
 .chronology-item::before {
   content: "";
   position: absolute;
@@ -1093,8 +1115,11 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-source::after { content: "\00a0↗"; }
 .chronology-source:hover { color: var(--link); text-decoration: underline; }
 @media (min-width: 700px) {
-  /* 來源緊接在敘述後面，視線不必橫跨整列。 */
-  .chronology-event-body { flex-direction: row; flex-wrap: wrap; gap: 0 1.25rem; border-bottom: 1px solid var(--line); }
+  /* 日期、敘述、來源各占固定一欄，來源一律從同一條線開始。 */
+  .chronology-event-body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 0 1.5rem; border-bottom: 1px solid var(--line); }
+  .chronology-event-statement { grid-column: 1; grid-row: 1; }
+  .prose .chronology-after { grid-column: 1; grid-row: 2; justify-self: start; }
+  .chronology-source { grid-column: 2; grid-row: 1; justify-self: start; }
   .chronology-item:last-of-type .chronology-event-body { border-bottom: 0; }
   .chronology-source { flex: none; min-height: 1.6rem; padding-block: 0.05rem; }
 }
@@ -1316,6 +1341,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .footer-brand a { display: inline-flex; align-items: center; gap: 0.4rem; }
 .footer-col h2 { margin: 0 0 0.35rem; font-size: 0.9rem; color: #b9e0ea; letter-spacing: 0.1em; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; }
+@media (max-width: 639px) { .footer-inner { grid-template-columns: minmax(0, 1fr); } .footer-col ul, .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; } }
 .footer-col li a, .footer-links a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 .footer-links { display: grid; }
 .footer-bottom {
@@ -1353,8 +1379,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 /* 遮罩和視窗同時到位，不另外淡入。 */
 /* 選單底板和文字同時到位，只有遮罩淡入。 */
-@keyframes scrim-in { from { box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0); clip-path: inset(0 -100vmax 100% -100vmax); } to { clip-path: inset(0 -100vmax -100vmax); } }
-.site-nav.open { animation: scrim-in 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-failed .embed-failed { animation: fade-in 0.25s ease-out; }
 .btn:active, .strip-controls button:active, .dialog-close:active { transform: scale(0.97); }
 
@@ -1390,6 +1414,9 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }
 .is-tight.is-narrow :is(.section, .page-hero, .hero-copy) { padding-block: 1.25rem; }
 .is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section) { padding: 0.75rem; }
+.is-tight.is-narrow .hero-facts dd { font-size: 1rem; }
+.is-tight.is-narrow .join-path dd strong { font-size: 0.9rem; }
+.is-tight.is-narrow :is(.footer-col ul, .footer-links) { grid-template-columns: minmax(0, 1fr); }
 .is-tight.is-narrow .btn { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; overflow-wrap: normal; }
 .is-tight.is-narrow :not(h1) > .nowrap { white-space: normal; }
 .is-tight .chronology-decades { margin-inline: 0; padding-inline: 0; }

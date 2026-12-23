@@ -22,7 +22,6 @@
     if (!('Segmenter' in Intl) || !window.CSS || !CSS.supports('word-break', 'keep-all')) return;
     var segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
     var cjk = /^[\u4e00-\u9fff]+$/;
-    var narrow = document.documentElement.classList.contains('is-narrow');
     root.querySelectorAll(PHRASED).forEach(function (el) {
       if (el.classList.contains('is-phrased')) return;
       el.classList.add('is-phrased');
@@ -31,14 +30,19 @@
       while (walker.nextNode()) if (/[\u4e00-\u9fff]{3}/.test(walker.currentNode.data)) nodes.push(walker.currentNode);
       nodes.forEach(function (node) {
         var words = [];
-        // 放大到一行放不下整段時間時，才允許在「–」後面換行。
-        if (narrow) node.data = node.data.replace(/\u2060/g, '');
         Array.from(segmenter.segment(node.data)).forEach(function (part) {
           var word = part.segment;
           var last = words[words.length - 1];
           if (last && cjk.test(word) && cjk.test(last) && (word.length === 1 && last.length < 6 || last.length === 1)) words[words.length - 1] += word;
           else words.push(word);
         });
+        // 場地名稱不拆開。
+        words = words.reduce(function (all, word) {
+          var last = all[all.length - 1];
+          if (/^(活動|演藝)$/.test(last) && /^(中心|廳)/.test(word)) all[all.length - 1] += word;
+          else all.push(word);
+          return all;
+        }, []);
         var out = document.createDocumentFragment();
         words.forEach(function (word, index) {
           if (index && cjk.test(word) && /[\u4e00-\u9fff、，。；：！？）》」]$/.test(words[index - 1])) out.append(document.createElement('wbr'));

@@ -158,6 +158,22 @@ const flows = {
     check(await shown() === all, 'chronology filter reset');
     await close();
   },
+  async 'home videos step to the next and wrap around'() {
+    const { page, close } = await open('/');
+    await page.locator('#donate-video-track li:not([aria-hidden]) [data-video-id]').first().click();
+    const read = () => page.evaluate(() => [document.querySelector('[data-video-playing]').textContent, document.querySelector('[data-video-count]').textContent]);
+    const first = await read();
+    await page.click('[data-video-step="1"]');
+    const second = await read();
+    await page.click('[data-video-step="-1"]');
+    await page.click('[data-video-step="-1"]');
+    const last = await read();
+    const total = first[1].split('／')[1];
+    check(first[0] !== second[0] && second[1].startsWith('2／') && last[1] === `${total}／${total}`, 'home video steps', JSON.stringify([first, second, last]));
+    await page.keyboard.press('Escape');
+    check(!(await page.locator('[data-video-dialog]').isVisible()) && !(await page.locator('[data-video-player] iframe').count()), 'home video closes and stops');
+    await close();
+  },
   async 'agenda hides past events and explains an empty calendar'() {
     const { page, close } = await open('/');
     const before = await page.locator('[data-agenda-item]:visible').count();

@@ -24,7 +24,12 @@
       </form>
     </div>
     <div class="donate-video-player" data-video-player></div>
-    <a class="donate-video-external" target="_blank" rel="noopener" data-video-external>在 YouTube 開啟<span aria-hidden="true"> ↗</span></a>
+    <div class="donate-video-controls">
+      <button class="btn btn-small" type="button" data-video-step="-1">{{ partial "icon.html" (dict "name" "prev") }}上一首</button>
+      <span data-video-count role="status"></span>
+      <button class="btn btn-small" type="button" data-video-step="1">下一首{{ partial "icon.html" (dict "name" "next") }}</button>
+      <a class="donate-video-external" target="_blank" rel="noopener" data-video-external>在 YouTube 開啟<span aria-hidden="true"> ↗</span></a>
+    </div>
   </dialog>
 </section>
 {{ end }}
