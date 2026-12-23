@@ -141,10 +141,28 @@ def weekly_starts(event: dict, start: date | datetime, last_day: date) -> list |
     return starts
 
 
+def held_this_year(rows: list[dict]) -> list[dict]:
+    """這學年已經辦過的活動，新的在前；同月同名的活動併成一筆，列出每一天。"""
+    held: dict[tuple, dict] = {}
+    for row in sorted(rows, key=lambda row: row["start"], reverse=True):
+        if row.get("reminder"):
+            continue
+        key = (row["start"][:7], row["title"], row["location"])
+        entry = held.setdefault(key, {"month": key[0], "title": key[1], "location": key[2], "days": []})
+        # 剛好在午夜結束的活動，最後一天是前一天。
+        end = datetime.fromisoformat(row["end"])
+        if row["end"] > row["start"] and "T00:00" in row["end"]:
+            end -= timedelta(minutes=1)
+        entry["days"].insert(0, [row["start"][:10], end.date().isoformat()])
+    return list(held.values())
+
+
 def upcoming(ics: str, today: date) -> dict:
     events = parse_events(ics)
     moved = {(e["UID"][1], day_of(moment(*e["RECURRENCE-ID"]))) for e in events if "RECURRENCE-ID" in e}
-    rows, complete = [], True
+    rows, past, complete = [], [], True
+    # 學年從 8 月開始。
+    year_start = date(today.year if today.month >= 8 else today.year - 1, 8, 1)
     for event in events:
         title = unescape(event.get("SUMMARY", ("", ""))[1])
         if not title or "DTSTART" not in event or event.get("STATUS", ("", ""))[1] == "CANCELLED":
@@ -163,18 +181,18 @@ def upcoming(ics: str, today: date) -> dict:
             all_day = not isinstance(begin, datetime)
             # iCalendar 的整天活動結束日不含當天。
             last = max(begin, finish - timedelta(days=1)) if all_day else finish
-            if day_of(last) < today or day_of(begin) > today + HORIZON:
+            if day_of(last) < year_start or day_of(begin) > today + HORIZON:
                 continue
             if not all_day:
                 begin, last = begin.astimezone(TAIPEI), last.astimezone(TAIPEI)
-            rows.append({
+            (past if day_of(last) < today else rows).append({
                 **for_visitors(title, unescape(event.get("LOCATION", ("", ""))[1])),
                 "start": begin.isoformat(),
                 "end": last.isoformat(),
                 "all_day": all_day,
             })
     rows.sort(key=lambda row: (row["start"], row["title"]))
-    return {"complete": complete, "events": rows}
+    return {"complete": complete, "events": rows, "held": held_this_year(past)}
 
 
 def guild_description(invite: dict) -> dict:

@@ -367,6 +367,17 @@ p, li, dd { text-wrap: pretty; }
 .agenda-full summary::before, .donate-inline summary::before { content: ""; width: 0.55rem; height: 0.55rem; margin: 0 0.2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; }
 details:not([open]) > summary .when-open, details[open] > summary .when-closed { display: none; }
 .agenda-full[open] summary::before, .donate-inline[open] summary::before { transform: rotate(45deg); }
+.agenda-past + .agenda-full { margin-top: -0.75rem; }
+.agenda-months { display: grid; gap: 1.5rem 3rem; padding: 0.5rem 0 1.25rem; }
+.agenda-months section { break-inside: avoid; }
+@media (min-width: 960px) { .agenda-months { display: block; columns: 2; column-gap: 3rem; } .agenda-months section { margin-bottom: 1.5rem; } }
+.agenda-months h3 { margin: 0 0 0.3rem; color: var(--heading); font-size: 1.05rem; }
+.agenda-months ul { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+.agenda-months li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+.agenda-days { color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+.agenda-months b { font-weight: 650; }
+.agenda-months small { display: block; color: var(--ink-soft); font-size: 0.92rem; }
+.agenda-months .agenda-note { display: inline-block; margin-inline: 0.5rem 0; text-decoration: underline; }
 .agenda-full .calendar-note { margin: 0 0 0.75rem; }
 
 /* ---------- Sections ---------- */
@@ -501,6 +512,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 @keyframes status-pulse { 50% { opacity: 0.3; transform: scale(0.7); } }
 #observe-updates-grid[data-observe-mode="loading"] { opacity: 0.85; }
+.observe-status[data-observe-reason="empty"] > .data-status-dot { background: var(--ink-faint); }
+.observe-status[data-observe-reason="empty"] > .link-button { display: none; }
 
 /* ---------- 行事曆 ---------- */
 .calendar-embed {
@@ -634,6 +647,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 @media (min-width: 720px) { .participate-jump { display: none; } }
 .is-tight.is-narrow .participate-jump { grid-template-columns: minmax(0, 1fr); }
 .join-path dd a { text-decoration: underline; }
+.join-path-map { display: block; width: fit-content; }
+.join-path dd { text-wrap: wrap; }
 .participate h2 { scroll-margin-top: 6.5rem; }
 .participate h2 { margin: 0; color: var(--heading); font-size: clamp(1.4rem, 3vw, 1.75rem); }
 .join-path { display: flex; flex-direction: column; align-items: flex-start; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
@@ -789,7 +804,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-video-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-top: 0.75rem; font-variant-numeric: tabular-nums; }
 .donate-video-controls .donate-video-external { margin: 0 0 0 auto; }
 .donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-weight: 700; text-decoration: underline; }
-.donate-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 3rem; margin-top: 1rem; }
+.donate-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; margin-top: 1rem; }
 /* 捐款是主要路徑；捐琴與合作只用分隔線，不和它一樣重。 */
 .donate-card:not(.donate-card-main) { padding: 1.25rem 0 0.5rem; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; background: none; }
 .donate-card { display: flex; flex-direction: column; align-items: flex-start; scroll-margin-top: 5rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
@@ -937,13 +952,13 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .about-hero figcaption { margin-top: 0.45rem; color: var(--ink-soft); font-size: 0.9rem; }
 .about-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.5rem); }
 .about-page h2 { margin: 0 0 0.85rem; color: var(--heading); font-size: clamp(1.35rem, 3vw, 1.75rem); }
-.about-activities, .about-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+.about-activities, .about-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
 .about-activities > div { display: flex; flex-direction: column; align-items: flex-start; }
 .about-activities .more-link { margin-top: auto; }
 .about-activities > div, .about-actions > section {
   padding: clamp(1rem, 2.5vw, 1.5rem);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .about-activities p a { text-decoration: underline; }
@@ -1055,9 +1070,11 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 @media (max-width: 639px) {
   .chronology-tools { gap: 0.6rem; }
   .chronology-search { flex-basis: 100%; max-width: none; }
-  .chronology-kinds { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; gap: 0.35rem; }
+  .chronology-kinds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 0.35rem; }
   .chronology-kinds button { padding: 0; }
-  .prose .chronology-found:not([data-filtered]) { display: none; }
+  /* 筆數固定留一行，套用篩選時年代列不會被往下推；讀取成功時不另外顯示狀態。 */
+  .chronology-found { width: 100%; }
+  .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
 .chronology-more { display: none; }
 .is-tight.is-narrow .chronology-more { display: inline-flex; }
@@ -1066,7 +1083,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose .chronology-after::after { content: "\00a0→"; }
 .chronology-none { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .prose .chronology-none p { margin: 0 0 0.75rem; }
-.prose .chronology-decades a[data-empty] { border-style: dashed; background: transparent; color: var(--ink-soft); font-weight: 500; text-decoration: line-through; }
+.prose .chronology-decades a[data-empty] { border-style: dashed; background: transparent; color: var(--ink-soft); font-weight: 400; opacity: 0.75; }
 .chronology-decade:target h2 { animation: decade-found 1.4s ease-out; }
 @keyframes decade-found { from { background: var(--brand-100); box-shadow: 0 0 0 0.5rem var(--brand-100); } to { background: transparent; box-shadow: 0 0 0 0.5rem transparent; } }
 .chronology-timeline { margin: 0 0 2rem; --time: 9.5rem; --gap: 2rem; }
@@ -1106,6 +1123,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   border-radius: 50%;
   background: var(--bg);
 }
+.chronology-item.is-key::after { top: 1.15rem; left: calc(var(--time) + var(--gap) / 2 - 0.5rem); width: 1rem; height: 1rem; border-color: var(--amber-400); background: var(--amber-400); }
+/* 重要紀事：實心大節點、加粗的敘述，一路捲下來就抓得到五十多年的轉折。 */
+.chronology-item.is-key .chronology-event-statement { color: var(--heading); font-size: 1.12rem; font-weight: 750; }
+.chronology-item.is-key .chronology-event-body, .chronology-item.is-key .chronology-event-time { padding-top: 0.8rem; }
 .chronology-event-time { padding-top: 0.55rem; text-align: right; color: var(--heading); font-weight: 750; line-height: 1.6; }
 .chronology-event-time time { display: flex; flex-direction: column; align-items: flex-end; }
 .chronology-date-main { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -1400,6 +1421,8 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .finance-totals > div + div { border-inline-start: 0; border-top: 1px solid var(--line); }
 .is-tight.is-narrow .finance-list dd { justify-content: start; }
 .is-tight.is-narrow .chronology-item :is(.chronology-event-time, .chronology-source, .chronology-event-statement) { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
+.is-tight.is-narrow .chronology-item.is-key .chronology-event-statement { font-size: 1rem; }
+.is-tight.is-narrow .agenda-months li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .is-tight.is-narrow .chronology-kinds { display: flex; flex-wrap: wrap; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }

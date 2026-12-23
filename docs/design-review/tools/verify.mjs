@@ -175,6 +175,14 @@ const flows = {
     check(!(await page.locator('[data-video-dialog]').isVisible()) && !(await page.locator('[data-video-player] iframe').count()), 'home video closes and stops');
     await close();
   },
+  async 'chronology shows the highlights on their own, with live data too'() {
+    const { page, close } = await open('/chronology/');
+    await page.locator('[data-sheet-status][data-sheet-mode="live"]').waitFor({ state: 'attached' });
+    await page.click('[data-chronology-tools] [data-kind="key"]');
+    const shown = await page.locator('[data-chronology-event]:visible').count();
+    check(shown > 5 && shown === await page.locator('.chronology-item.is-key').count(), 'chronology highlights', String(shown));
+    await close();
+  },
   async 'agenda hides past events and explains an empty calendar'() {
     const { page, close } = await open('/');
     const before = await page.locator('[data-agenda-item]:visible').count();

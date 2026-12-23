@@ -34,6 +34,28 @@
   <a class="btn btn-small" href="{{ "discord/" | relURL }}">看 Discord 公告</a>
 </div>
 </div>
+{{- with $data.held }}
+<details class="agenda-full agenda-past" data-agenda-past>
+  <summary><span class="when-closed">看這學年已過的活動</span><span class="when-open">收合已過的活動</span></summary>
+  {{- $months := slice }}{{ range . }}{{ $months = $months | append .month }}{{ end }}
+  <div class="agenda-months">
+    {{- range $month := uniq $months }}
+    <section>
+      <h3>{{ (time.AsTime (printf "%s-01" $month)).Format "2006 年 1 月" }}</h3>
+      <ul>
+        {{- range where $data.held "month" $month }}
+        {{- $row := . }}
+        <li>
+          <span class="agenda-days">{{ range $i, $day := .days }}{{ if $i }}、{{ end }}{{ $from := time.AsTime (index $day 0) }}{{ $to := time.AsTime (index $day 1) }}<span class="nowrap">{{ $from.Format "1/2" }}{{ if ne (index $day 0) (index $day 1) }}–{{ $to.Format "1/2" }}{{ end }}</span>{{ end }}</span>
+          <span><b>{{ .title }}</b>{{ range site.Data.calendar_notes }}{{ if and (eq .title $row.title) (eq .day (index (index $row.days 0) 0)) }}<a class="agenda-note" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .text }}</a>{{ end }}{{ end }}{{ with index (split .location ", ") 0 }}{{ if not (in $row.title .) }}<small>{{ . }}</small>{{ end }}{{ end }}</span>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </div>
+</details>
+{{- end }}
 <details class="agenda-full" data-agenda-full>
   <summary><span class="when-closed">展開完整 Google 行事曆</span><span class="when-open">收合 Google 行事曆</span></summary>
   <p class="calendar-note">活動清單每隔幾小時從社團的公開 Google 日曆同步{{ if not (default true $data.complete) }}，部分重複活動只列在完整行事曆{{ end }}。時間皆為臺灣時間。</p>

@@ -22,7 +22,7 @@
     var shown = 0;
     items.forEach(function (item) {
       var text = item.textContent.toLowerCase();
-      var match = (!kind || item.dataset.kind === kind) && words.every(function (word) { return text.indexOf(word) !== -1; });
+      var match = (!kind || (kind === 'key' ? item.classList.contains('is-key') : item.dataset.kind === kind)) && words.every(function (word) { return text.indexOf(word) !== -1; });
       item.hidden = !match;
       if (match) shown += 1;
     });

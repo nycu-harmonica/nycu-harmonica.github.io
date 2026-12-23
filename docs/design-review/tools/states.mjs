@@ -23,6 +23,9 @@ const askAgent = [...openAgent, ['click', '[data-agent-question]'], ['pause', ''
 const leaveMessage = [['fill', '[name=name]', '測試訪客'], ['fill', '[name=text]', '謝謝大家的演出！'], ['click', '.concert-guestbook__form button[type=submit]'], ['pause', '', 500]];
 
 // Versions with a built-in agenda keep the Google calendar and the form folded; open them first.
+// home-calendar shows the site's own list of past events where there is one; the dark,
+// loading and error states open the Google view.
+const OPEN_LIST = [['clickIfVisible', 'body:has([data-agenda-past]) [data-agenda-past] summary'], ['clickIfVisible', 'body:not(:has([data-agenda-past])) [data-agenda-full] summary'], ['tour', '', 0]];
 const OPEN_CALENDAR = [['clickIfVisible', '[data-agenda-full] summary'], ['tour', '', 0]];
 const OPEN_FORM = [['clickIfVisible', '[data-donate-inline] summary'], ['tour', '', 0]];
 
@@ -30,7 +33,7 @@ export const STATES = [
   // Home
   { id: 'home', path: '/', sizes: ALL },
   { id: 'home-dark', path: '/', theme: 'dark' },
-  { id: 'home-calendar', path: '/', anchor: '#calendar', steps: OPEN_CALENDAR },
+  { id: 'home-calendar', path: '/', anchor: '#calendar', steps: OPEN_LIST },
   { id: 'home-calendar-dark', path: '/', anchor: '#calendar', theme: 'dark', steps: OPEN_CALENDAR },
   { id: 'home-loading', path: '/', anchor: '#calendar', data: 'loading', steps: OPEN_CALENDAR },
   { id: 'home-error', path: '/', anchor: '#calendar', data: 'error', steps: OPEN_CALENDAR },

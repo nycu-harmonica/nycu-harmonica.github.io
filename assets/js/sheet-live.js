@@ -520,7 +520,9 @@
 
   function createChronologyItem(doc, row) {
     var item = doc.createElement('article');
-    item.className = 'chronology-item';
+    var highlights = doc.querySelector && doc.querySelector('[data-highlights]');
+    var isKey = highlights && (' ' + highlights.dataset.highlights + ' ').indexOf(' ' + row.id + ' ') !== -1;
+    item.className = isKey ? 'chronology-item is-key' : 'chronology-item';
     item.dataset.chronologyEvent = '';
     item.dataset.chronologyId = row.id;
     item.dataset.kind = CHRONOLOGY_KINDS[row.category] || 'club';

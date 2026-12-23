@@ -158,12 +158,16 @@
   function holdHeight() {
     var stage = dialog.querySelector('.website-agent-chat-stage');
     if (!suggestions || suggestions.hidden || !suggestions.offsetHeight) return;
-    floor = stage.offsetHeight + suggestions.offsetHeight;
+    // 送出問題時就把視窗展到一般回答放得下的高度，回答抵達時標題列與輸入框不再移位。
+    var before = stage.offsetHeight + suggestions.offsetHeight;
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    floor = Math.max(before, 21 * rem);
     stage.style.transition = 'none';
-    dialog.style.setProperty('--stage', floor + 'px');
+    dialog.style.setProperty('--stage', before + 'px');
     suggestions.hidden = true;
     void stage.offsetHeight;
     stage.style.transition = '';
+    dialog.style.setProperty('--stage', floor + 'px');
   }
 
   function watchThread() {

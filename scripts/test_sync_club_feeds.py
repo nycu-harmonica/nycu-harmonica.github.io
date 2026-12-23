@@ -23,6 +23,18 @@ def test_all_day_range_drops_past_and_cancelled() -> None:
     assert result["events"] == [{"title": "寒訓", "start": "2027-01-04", "end": "2027-01-07", "all_day": True, "location": ""}]
 
 
+def test_held_events_cover_this_academic_year_only() -> None:
+    result = feeds.upcoming(calendar(
+        "DTSTART;VALUE=DATE:20260731\r\nSUMMARY:上學年",
+        "DTSTART;VALUE=DATE:20260901\r\nSUMMARY:團練",
+        "DTSTART;VALUE=DATE:20260903\r\nSUMMARY:團練",
+        "DTSTART;VALUE=DATE:20261204\r\nSUMMARY:成發",
+        "DTSTART;VALUE=DATE:20261203\r\nSUMMARY:幹部會議",
+    ), TODAY)
+    assert result["events"] == []
+    assert [(row["title"], [day[0] for day in row["days"]]) for row in result["held"]] == [("成發", ["2026-12-04"]), ("團練", ["2026-09-01", "2026-09-03"])], result["held"]
+
+
 def test_titles_are_split_for_visitors() -> None:
     assert feeds.for_visitors("[揪聽]《新境》音樂會", "演藝廳") == {"title": "《新境》音樂會", "location": "演藝廳", "note": "揪團聆聽"}
     assert feeds.for_visitors("115學年度決賽預定期間（待公告）", "待公告") == {
@@ -85,7 +97,7 @@ def test_truncated_download_is_rejected() -> None:
 
 def test_unsupported_rule_is_reported() -> None:
     result = feeds.upcoming(calendar("DTSTART;VALUE=DATE:20270101\r\nRRULE:FREQ=MONTHLY\r\nSUMMARY:月會"), TODAY)
-    assert result == {"complete": False, "events": []}
+    assert result == {"complete": False, "events": [], "held": []}
 
 
 def test_discord_description_must_come_from_the_club() -> None:

@@ -247,6 +247,8 @@
     } catch (error) {
       grid.dataset.observeMode = 'fallback';
       setStatus(status, 'fallback', fallbackText(status, error && error.reason));
+      // 沒有新貼文不是故障：不用警示色，也不請人重試。
+      status.dataset.observeReason = (error && error.reason) || 'failed';
       return false;
     } finally {
       clearTimer(timer);
