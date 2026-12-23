@@ -879,7 +879,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .donate-card-main { grid-column: 1 / -1; padding: 1.75rem 2rem; }
   .donate-card-main { padding: 1.75rem 2rem; }
   /* 三個步驟橫排，兩種開啟方式緊接在下面，卡片不留大片空白。 */
-  .donate-card-main ol { grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 1.5rem; width: 100%; }
+  .donate-card-main ol { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.6rem 1.5rem; width: 100%; }
   /* 桌面限制高度，表單在框內捲動，下面的捐琴與合作不會被推到很遠。 */
   .donate-frame { height: 44rem; }
 }
@@ -1134,9 +1134,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose .chronology-none p { margin: 0 0 0.75rem; }
 .prose .chronology-decades a[data-empty] { border-style: dashed; background: transparent; color: var(--ink-soft); font-weight: 500; }
 .chronology-decades a[data-empty] .chronology-decade-count { display: inline; }
-.chronology-decade:target h2 { animation: decade-found 1.4s ease-out; }
+.chronology-decade:is(:target, .is-found) h2 { animation: decade-found 1.4s ease-out; }
 /* 減少動態時底色直接出現、停留一下再直接消失，仍看得出跳到哪裡。 */
-@media (prefers-reduced-motion: reduce) { .chronology-decade:target h2 { animation: decade-found 1.4s step-end !important; } }
+@media (prefers-reduced-motion: reduce) { .chronology-decade:is(:target, .is-found) h2 { animation: decade-found 1.4s step-end !important; } }
 @keyframes decade-found { from { background: var(--brand-100); box-shadow: 0 0 0 0.5rem var(--brand-100); } to { background: transparent; box-shadow: 0 0 0 0.5rem transparent; } }
 .chronology-timeline { margin: 0 0 2rem; --time: 9.5rem; --gap: 2rem; }
 .link-button { flex: none; margin-left: 0.75rem; padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
@@ -1511,9 +1511,10 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow :is(.footer-col ul, .footer-links) { grid-template-columns: minmax(0, 1fr); }
 .is-tight.is-narrow .btn { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; overflow-wrap: normal; }
 .is-tight.is-narrow :not(h1) > .nowrap { white-space: normal; }
-.is-tight .chronology-decades { margin-inline: 0; padding-inline: 0; }
+.is-tight :is(.chronology-decades, .chronology-jump) { margin-inline: 0; padding-inline: 0; }
 .is-tight.is-narrow .chronology-decades { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(3.4rem, 1fr)); }
 .is-tight.is-narrow .prose .chronology-decades a { padding-inline: 0; }
+.is-tight.is-narrow .chronology-jump:not([hidden]) + .chronology-decades { display: none; }
 .is-tight.is-narrow .finance-breakdown h2 { flex-wrap: wrap; }
 .is-tight.is-narrow .finance-list dd { grid-template-columns: auto auto; column-gap: 0.75rem; }
 .is-tight.is-narrow .donate-contact, .is-tight.is-narrow .donate-contact :is(a, span) { min-width: 0; max-width: 100%; }

@@ -88,11 +88,11 @@
   jump.addEventListener('change', function () {
     var section = document.getElementById(jump.value);
     if (!section) return;
-    document.documentElement.style.scrollBehavior = 'auto';
-    // 同一個年代再選一次時網址不會變，直接捲過去。
-    if (window.location.hash === '#' + section.id) section.scrollIntoView();
-    else window.location.hash = section.id;
-    window.setTimeout(function () { document.documentElement.style.scrollBehavior = ''; }, 200);
+    // 不改網址錨點：焦點要留在選單上，用方向鍵逐項切換才不會中斷。標題提示改由 class 觸發。
+    section.scrollIntoView({ behavior: 'instant' });
+    window.history.replaceState(null, '', '#' + section.id);
+    section.classList.add('is-found');
+    window.setTimeout(function () { section.classList.remove('is-found'); }, 1500);
   });
   search.addEventListener('input', apply);
   kinds.forEach(function (button) { button.addEventListener('click', function () { choose(button.dataset.kind); }); });

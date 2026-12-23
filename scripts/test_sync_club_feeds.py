@@ -38,7 +38,7 @@ def test_held_events_cover_this_academic_year_only() -> None:
 def test_titles_are_split_for_visitors() -> None:
     assert feeds.for_visitors("[揪聽]《新境》音樂會", "演藝廳") == {"title": "《新境》音樂會", "location": "演藝廳", "note": "揪團聆聽"}
     assert feeds.for_visitors("115學年度決賽預定期間（待公告）", "待公告") == {
-        "title": "115 學年度決賽預定期間", "location": "", "note": "時間地點待公告", "tentative": True}
+        "title": "115 學年度決賽預定期間", "location": "", "note": "時間地點待公告", "tentative": True, "undated": True}
     assert feeds.for_visitors("確認115學年度決賽賽程公告", "網站")["reminder"]
     assert feeds.for_visitors("國際會議中心聯合演出", "").get("reminder") is None
     assert feeds.for_visitors("成發會議", "")["reminder"]
@@ -111,7 +111,7 @@ def test_titles_use_the_site_punctuation() -> None:
 
 
 def test_notes_and_open_events() -> None:
-    assert feeds.for_visitors("[揪聽]星夜音樂會（待公告）", "") == {"title": "星夜音樂會", "location": "", "tentative": True, "note": "揪團聆聽・時間待公告"}
+    assert feeds.for_visitors("[揪聽]星夜音樂會（待公告）", "") == {"title": "星夜音樂會", "location": "", "tentative": True, "undated": True, "note": "揪團聆聽・時間待公告"}
     assert feeds.for_visitors("成果發表（地點待公告）", "") == {"title": "成果發表", "location": "", "note": "地點待公告"}
     for title in ("成果發表（場地待公告）", "音樂會（曲目待公告）", "迎新茶會（詳情待公告）"):
         row = feeds.for_visitors(title, "")
@@ -131,7 +131,10 @@ def test_only_real_events_escape_the_reminder_words() -> None:
 def test_tentative_placeholder_is_never_listed_as_held() -> None:
     ics = calendar("DTSTART;VALUE=DATE:20270301\r\nSUMMARY:決賽預定期間（待公告）\r\nLOCATION:待公告")
     assert feeds.upcoming(ics, date(2027, 2, 1))["events"][0]["note"] == "時間地點待公告"
-    assert feeds.upcoming(ics, date(2027, 3, 2))["held"] == []
+    # 日期未定：到月底前都還列著，之後消失，也不算辦過。
+    assert len(feeds.upcoming(ics, date(2027, 3, 31))["events"]) == 1
+    assert feeds.upcoming(ics, date(2027, 4, 1)) == {"complete": True, "events": [], "held": []}
+    assert "undated" not in feeds.for_visitors("成果發表（時間待公告）", "")
 
 
 def test_term_end_is_recorded_even_when_discord_is_down() -> None:

@@ -239,6 +239,11 @@ const flows = {
     check(await jump.inputValue() === 'decade-2020', 'select follows scrolling');
     await page.fill('[data-chronology-search]', '四重奏');
     check(await jump.locator('option:disabled').count() > 0, 'empty decades cannot be chosen');
+    await page.fill('[data-chronology-search]', '');
+    await jump.focus();
+    await jump.selectOption('decade-2010');
+    await page.waitForTimeout(200);
+    check(await jump.evaluate((n) => n === document.activeElement), 'choosing a decade keeps focus on the select');
     await close();
   },
   async 'syncing the chronology does not move the page on a phone'() {
@@ -249,10 +254,36 @@ const flows = {
     check(String(loading) === String(live), 'chronology sync keeps its place', `${loading} ${live}`);
     await close();
   },
+  async 'larger default text keeps the donation steps and the decade select in place'() {
+    const donate = await open('/donate/', { width: 1024, height: 800 });
+    for (const size of [20, 24]) {
+      await donate.page.evaluate((size) => { document.documentElement.style.fontSize = `${size}px`; }, size);
+      await donate.page.waitForTimeout(200);
+      const over = await donate.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      check(over <= 0, `donation steps at ${size}px text`, `${over}px`);
+    }
+    await donate.close();
+    const short = await open('/chronology/', { width: 568, height: 320 });
+    const wide = await short.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(wide <= 0, 'decade select on a short screen', `${wide}px`);
+    await short.close();
+    const large = await open('/chronology/', { width: 320, height: 700 });
+    await large.page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await large.page.waitForTimeout(300);
+    await large.page.click('[data-chronology-more]');
+    check(await large.page.locator('[data-chronology-jump]').isVisible() && !(await large.page.locator('[data-chronology-decades]').isVisible()), 'one decade control at large text');
+    await large.close();
+  },
   async 'an event without a date shows no day'() {
     const { page, close } = await open('/');
     const text = await page.locator('[data-agenda-item]', { hasText: '時間地點待公告' }).locator('.agenda-date').innerText();
     check(text.replace(/\s+/g, '') === '2027年3月日期未定', 'undated event', text.replace(/\s+/g, ' '));
+    const row = page.locator('[data-agenda-item]', { hasText: '時間地點待公告' });
+    for (const [day, shown] of [['2027-03-01', true], ['2027-03-20', true], ['2027-04-01', false]]) {
+      await page.clock.setFixedTime(new Date(`${day}T12:00:00+08:00`));
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      check(await row.isVisible() === shown && !(await row.evaluate((n) => n.classList.contains('is-now'))), `undated event on ${day}`);
+    }
     await close();
   },
   async 'a failed donation form keeps a way to open it when folded'() {

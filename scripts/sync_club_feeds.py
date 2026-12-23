@@ -126,6 +126,9 @@ def for_visitors(title: str, location: str) -> dict:
         row["title"] = re.sub(r"\s*[（(][^（）()，,]*待公告[）)]|\s*[－—\-｜|]?\s*(?:時間|日期|地點|場地|場館)*待公告$", "", row["title"])
     if time_open:
         row["tentative"] = True
+        # 只說「時間」待公告時日期是確定的；其他寫法連日期都只是佔位。
+        if not re.search(r"時間|時段", subject):
+            row["undated"] = True
     if time_open or place_open:
         state = "待確認" if location == "待確認" and not time_open else "待公告"
         notes.append(("時間" if time_open else "") + ("地點" if place_open else "") + state)
@@ -232,12 +235,17 @@ def upcoming(ics: str, today: date) -> dict:
             all_day = not isinstance(begin, datetime)
             # iCalendar 的整天活動結束日不含當天。
             last = max(begin, finish - timedelta(days=1)) if all_day else finish
-            if day_of(last) < year_start or day_of(begin) > today + HORIZON:
+            row = for_visitors(title, unescape(event.get("LOCATION", ("", ""))[1]))
+            # 日期未定的活動留到那個月結束，不在佔位日隔天就消失。
+            shown_until = day_of(last)
+            if row.get("undated"):
+                shown_until = (day_of(begin).replace(day=1) + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+            if shown_until < year_start or day_of(begin) > today + HORIZON:
                 continue
             if not all_day:
                 begin, last = begin.astimezone(TAIPEI), last.astimezone(TAIPEI)
-            (past if day_of(last) < today else rows).append({
-                **for_visitors(title, unescape(event.get("LOCATION", ("", ""))[1])),
+            (past if shown_until < today else rows).append({
+                **row,
                 "start": begin.isoformat(),
                 "end": last.isoformat(),
                 "all_day": all_day,
