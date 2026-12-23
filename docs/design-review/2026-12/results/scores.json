@@ -1791,5 +1791,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "fd23e92a4efe05469dfc60a134891b1cda310f1a"
+ },
+ {
+  "round": "20",
+  "set": "r20",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.6,
+    "scores": {
+     "資訊層級": 8.7,
+     "字體排印": 8.5,
+     "色彩": 8.8,
+     "間距與版面": 8.4,
+     "一致性": 8.5,
+     "資訊密度": 8.3,
+     "導覽": 8.5,
+     "狀態與回饋": 9.2,
+     "響應式": 8.7,
+     "文案": 8.5,
+     "無障礙": 8.5,
+     "動畫與轉場": 8.6
+    },
+    "issues": [
+     "donate：主按鈕「看捐款方式」只帶到步驟，匯款方式仍要再開表單才看得到",
+     "finance：「占總支出／占總收入」標題落在金額欄上方，容易誤讀",
+     "home desktop：近期動態前五張有四張是同版型的竹夢初聲海報，資訊重複",
+     "chronology mobile：86 筆同樣間距連續排列，缺少輕重與收合",
+     "導覽列混合獨立頁面與頁內區塊，落點不易預期",
+     "home-calendar-dark mobile：內嵌 Google 日曆標題截斷，且與上方清單重複",
+     "公開畫面出現「待核」與內部待辦語氣的日曆項目",
+     "large-concert：節目單旁的膠囊按鈕內距過窄、擁擠",
+     "home desktop：三張活動卡的動作連結不在同一條線，底部留白不均",
+     "phone-menu：選單收起約 160ms 時文字與主視覺疊字",
+     "Discord 標題色、社群連結方角框、影片縮圖圓角與全站不一致",
+     "chronology mobile：同步完成後沒有「已是最新紀錄」提示",
+     "screen-song：目前曲目的醒目底色往左超出欄線",
+     "discord、chronology desktop：註記與來源連結約 14px，偏小偏淡"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "702d17e101c010e108d583a62946756c2368d3cd"
  }
 ]
