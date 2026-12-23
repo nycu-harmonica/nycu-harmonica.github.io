@@ -1526,6 +1526,8 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (max-width: 639px) { .is-tight.is-narrow .chronology-jump:not([hidden]) + .chronology-decades { display: none; } }
 .is-tight.is-narrow .finance-breakdown h2 { flex-wrap: wrap; }
 .is-tight.is-narrow .finance-list dd { grid-template-columns: auto auto; column-gap: 0.75rem; }
+/* 放大時數字靠左排，欄名也靠左、同樣順序，不撐寬版面。 */
+.is-tight.is-narrow .finance-breakdown h2 small { grid-template-columns: auto auto; column-gap: 0.75rem; text-align: left; }
 .is-tight.is-narrow .donate-contact, .is-tight.is-narrow .donate-contact :is(a, span) { min-width: 0; max-width: 100%; }
 .is-tight.is-narrow .donate-contact a span { word-break: break-all; }
 .is-tight.is-narrow .donate-contact__copy { min-width: 0; }

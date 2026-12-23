@@ -389,6 +389,14 @@ const flows = {
       await close();
     }
   },
+  async 'finance columns stay inside the page at doubled text'() {
+    const { page, close } = await open('/finance/', { width: 320, height: 700 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.waitForTimeout(300);
+    const [columns, totals, names, values] = await page.evaluate(() => [document.querySelector('.finance-breakdown section').getBoundingClientRect().right, document.querySelector('.finance-totals').getBoundingClientRect().right, document.querySelector('.finance-breakdown h2 small').getBoundingClientRect().left, document.querySelector('.finance-share').getBoundingClientRect().left]);
+    check(columns <= totals + 1 && Math.abs(names - values) <= 2, 'finance columns at doubled text', [columns, totals, names, values].map(Math.round).join(' '));
+    await close();
+  },
   async 'event actions line up along the bottom of the desktop cards'() {
     const { page, close } = await open('/', { width: 1440, height: 900 });
     const bottoms = await page.locator('[data-agenda-item]:visible .agenda-actions').evaluateAll((rows) => rows.map((n) => Math.round(n.getBoundingClientRect().bottom)));
