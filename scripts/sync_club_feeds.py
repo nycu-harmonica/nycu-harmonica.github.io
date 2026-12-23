@@ -75,9 +75,26 @@ def moment(params: str, value: str) -> date | datetime:
 
 # 幹部自己看的待辦與籌備事項：訪客不能參加，不列在首頁清單（完整行事曆仍看得到）。
 REMINDER = re.compile(r"^確認|截止|會議(?!中心|廳|室)|討論|開戶|郵局|幹部|幹訓|場勘|[彩綵]排|預備期|音響課")
-# 標題同時寫明是社課、音樂會等訪客能參加的活動時照常列出；「確認…」「…截止」一律是待辦。
-OPEN_TO_VISITORS = re.compile(r"社課|音樂會|相見歡|開放")
-ALWAYS_REMINDER = re.compile(r"^確認|截止")
+# 少數標題同時是訪客能參加的活動：只解除對應的那個字，其他待辦字眼照樣算數。
+OPEN_TO_VISITORS = [
+    (re.compile(r"社課\s*[/／、與和＋+]"), "討論"),  # 聯合社課/成發討論
+    (re.compile(r"[彩綵]排開放|開放[彩綵]排"), "排"),
+    (re.compile(r"相見歡$"), "幹部"),
+]
+
+
+def is_reminder(title: str) -> bool:
+    words = REMINDER.findall(title)
+    for opened, word in OPEN_TO_VISITORS:
+        if opened.search(title):
+            words = [found for found in words if not found.endswith(word)]
+    return bool(words)
+
+
+# 「待公告」說的是什麼還沒定。只有明講是地點、曲目這類，才當作時間已經確定。
+TIME_WORDS = re.compile(r"時間|日期|時段|期間")
+PLACE_WORDS = re.compile(r"地點|場地|場館")
+OTHER_WORDS = re.compile(r"(地點|場地|場館|曲目|名單|詳情|內容|票價|講者|報名方式)$")
 
 
 # Google 地圖帶入的英文場館名改用中文；地址相同才列入（縣政九路 146 號＝新竹縣政府文化局）。
@@ -89,26 +106,31 @@ def for_visitors(title: str, location: str) -> dict:
     venue = location.split(", ")[0]
     location = VENUES.get(venue, location)
     row = {"title": title, "location": location}
-    if REMINDER.search(title) and not (OPEN_TO_VISITORS.search(title) and not ALWAYS_REMINDER.search(title)):
+    if is_reminder(title):
         row["reminder"] = True
     notes = []
     tag = re.match(r"^\[揪聽\]\s*", title)
     if tag:
         row["title"] = title[tag.end():]
         notes.append("揪團聆聽")
-    # 「（待公告）」指時間未定；「（地點待公告）」只有地點未定，時間照常顯示。
-    pending = re.search(r"\s*[（(]([^（）()]*)待公告[）)]", row["title"])
-    if pending:
-        row["title"] = row["title"].replace(pending[0], "")
-    time_open = bool(pending) and not (pending[1] and "地點" in pending[1] and "時間" not in pending[1])
-    place_open = location in ("待公告", "待確認") or bool(pending and "地點" in pending[1])
-    if location in ("待公告", "待確認"):
+    unknown_place = location in ("待公告", "待確認")
+    if unknown_place:
         row["location"] = ""
+    pending = re.search(r"([^（）()｜|－—\-\s，,]*)待公告", title)
+    subject = pending[1] if pending else ""
+    other = OTHER_WORDS.search(subject)
+    time_open = bool(pending) and (bool(TIME_WORDS.search(subject)) or not other)
+    place_open = unknown_place or bool(PLACE_WORDS.search(subject))
+    if pending:
+        # 括號或句尾只有這句話時從標題拿掉，改用標籤顯示；還帶著其他資訊就保留原文。
+        row["title"] = re.sub(r"\s*[（(][^（）()，,]*待公告[）)]|\s*[－—\-｜|]?\s*(?:時間|日期|地點|場地|場館)*待公告$", "", row["title"])
     if time_open:
         row["tentative"] = True
     if time_open or place_open:
         state = "待確認" if location == "待確認" and not time_open else "待公告"
         notes.append(("時間" if time_open else "") + ("地點" if place_open else "") + state)
+    elif pending:
+        notes.append(other[1] + "待公告")
     if notes:
         row["note"] = "・".join(notes)
     # 中文和英數之間留空格，和網站其他文字一致。

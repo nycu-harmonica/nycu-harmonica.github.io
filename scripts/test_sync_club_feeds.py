@@ -106,8 +106,19 @@ def test_unsupported_rule_is_reported() -> None:
 def test_notes_and_open_events() -> None:
     assert feeds.for_visitors("[揪聽]星夜音樂會（待公告）", "") == {"title": "星夜音樂會", "location": "", "tentative": True, "note": "揪團聆聽・時間待公告"}
     assert feeds.for_visitors("成果發表（地點待公告）", "") == {"title": "成果發表", "location": "", "note": "地點待公告"}
-    assert "reminder" not in feeds.for_visitors("竹韻x清大口琴社聯合社課/成發討論", "Discord")
-    assert feeds.for_visitors("確認社課場地", "")["reminder"] and feeds.for_visitors("音樂會報名截止", "")["reminder"]
+    for title in ("成果發表（場地待公告）", "音樂會（曲目待公告）", "迎新茶會（詳情待公告）"):
+        row = feeds.for_visitors(title, "")
+        assert "tentative" not in row and row["note"].endswith("待公告") and "時間" not in row["note"], row
+    for title in ("決賽預定期間 待公告", "成果發表－時間待公告", "成果發表（時間待公告，地點清大）", "決賽（待公告）"):
+        assert feeds.for_visitors(title, "").get("tentative"), title
+
+
+def test_only_real_events_escape_the_reminder_words() -> None:
+    for title in ("竹韻x清大口琴社聯合社課/成發討論", "成果發表會彩排開放", "迎新｜幹部與新生相見歡", "國際會議中心聯合演出"):
+        assert not feeds.is_reminder(title), title
+    for title in ("期末音樂會彩排", "成果發表音樂會綵排", "音樂會籌備會議", "社課幹部會議", "相見歡籌備會議", "星夜音樂會場勘",
+                  "音樂會音控預備期", "社課場地討論", "社課音響課", "確認社課場地", "音樂會報名截止"):
+        assert feeds.is_reminder(title), title
 
 
 def test_tentative_placeholder_is_never_listed_as_held() -> None:
