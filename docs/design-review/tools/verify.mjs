@@ -300,6 +300,18 @@ const flows = {
     check(await page.locator('[name=agenda][open]').count() === 1, 'one agenda fold at a time');
     await close();
   },
+  async 'switching agenda folds on a phone follows the button'() {
+    // Without scroll anchoring (not every browser has it) the closing list pulls the button away.
+    const { page, close } = await open('/', { width: 390, height: 844 });
+    await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+    await page.locator('[data-agenda-past] summary').click();
+    await page.locator('[data-agenda-full] summary').scrollIntoViewIfNeeded();
+    await page.locator('[data-agenda-full] summary').click();
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => { const n = document.querySelector('[data-agenda-full] summary'); return [n.getBoundingClientRect().top, document.querySelector('.site-header').offsetHeight, n.nextElementSibling.getBoundingClientRect().top].map(Math.round); });
+    check(seen[0] >= seen[1] && seen[2] < 600, 'agenda fold after switching on a phone', seen.join(' '));
+    await close();
+  },
   async 'the concert section bar sticks again after the text shrinks back'() {
     const { page, close } = await open('/1151/');
     const pinned = () => page.evaluate(() => getComputedStyle(document.querySelector('.concert-nav')).position === 'sticky');

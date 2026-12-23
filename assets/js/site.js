@@ -155,7 +155,9 @@
         var button = fold.querySelector('summary');
         var content = button.nextElementSibling;
         var top = content.getBoundingClientRect().top;
-        if (!fold.open || top < window.innerHeight * 0.45) return;
+        // 另一區收合時按鈕可能被往上帶出畫面，所以按鈕也要還在頁首下方才不必捲。
+        var header = document.querySelector('.site-header').offsetHeight;
+        if (!fold.open || (button.getBoundingClientRect().top >= header && top < window.innerHeight * 0.45)) return;
         // 按鈕和內容隔得不遠就以按鈕為準，剛按的按鈕和鍵盤焦點都還在畫面上。
         var near = top - button.getBoundingClientRect().top < window.innerHeight * 0.4;
         (near ? button : content).scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
