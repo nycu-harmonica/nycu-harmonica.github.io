@@ -529,6 +529,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .calendar-embed.is-waiting .calendar-fallback::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 65%, transparent) 50%, transparent 70%) 150% 0 / 220% 100% no-repeat; animation: skeleton-sweep 1.6s ease-in-out infinite; }
 @keyframes skeleton-sweep { to { background-position: -60% 0; } }
 .calendar-embed .calendar-loading { z-index: 1; }
+[data-embed] .calendar-loading { transition: opacity 0.25s ease-out; }
+[data-embed].is-shown .calendar-loading { opacity: 0; }
 .calendar-loading-dot {
   width: 0.7rem;
   height: 0.7rem;
@@ -1342,7 +1344,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 
 /* site.js 在詞和詞之間加上換行點；太長的詞在很窄的畫面仍可斷開。 */
 .is-phrased { word-break: keep-all; overflow-wrap: anywhere; }
-.is-tight.is-narrow :is(li, dd, p, span).is-phrased { word-break: normal; }
 
 /* ---------- 進出場 ---------- */
 /* 只做短距離的淡入，讓人看得出東西從哪裡來；減少動態效果時一律關閉（見下方）。 */
@@ -1376,12 +1377,14 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .chronology-kinds { display: flex; flex-wrap: wrap; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
-.is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; word-break: keep-all; }
+.is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; }
 .is-tight.is-narrow .donate-inline summary { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; line-height: 1.4; }
 .is-tight.is-narrow .donate-inline { flex-basis: 100%; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li::before { width: 1.4rem; height: 1.4rem; font-size: 0.85rem; }
 .is-tight .chronology-list { margin-top: 0; }
 .is-tight.is-narrow .data-status { display: block; }
+.is-tight.is-narrow .data-status :is(a, .link-button) { display: block; min-height: 0; margin: 0.3rem 0 0; }
+.is-tight.is-narrow .prose .chronology-after { display: inline; }
 .is-tight.is-narrow .hero-title-line { font-size: min(1.75rem, 17vw); letter-spacing: 0; white-space: normal; }
 .is-tight.is-narrow :is(.page-hero h1, .about-hero h1, .donate-hero h1, .not-found h1) { font-size: 1.55rem; }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }

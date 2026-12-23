@@ -17,7 +17,7 @@
 
   // 標題、按鈕這類短字句只在詞和詞之間換行，不把「賽寒訓」「表單」拆成兩半。
   // 斷詞器會把專有名詞切成單字，所以單字併回前一個詞；不支援的瀏覽器維持原本的換行。
-  var PHRASED = '.agenda h3, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .donate-hero h1, .donate-card li, .join-path h2, .join-path dd, .hero-facts dd, .section-head h2, .home-concert p, .about-page h3, .more-link, .embed-failed p, .join-path-note, .join-path li';
+  var PHRASED = '.agenda h3, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .donate-hero h1, .donate-card li, .join-path h2, .join-path dd, .hero-facts dd, .section-head h2, .home-concert p, .about-page h3, .more-link, .embed-failed p, .join-path-note, .join-path li, .donate-inline summary span, .data-status a';
   function phrase(root) {
     if (!('Segmenter' in Intl) || !window.CSS || !CSS.supports('word-break', 'keep-all')) return;
     var segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
@@ -152,8 +152,10 @@
     function reveal() {
       shown = true;
       window.clearTimeout(slowTimer);
-      loadingBox.hidden = true;
+      // 提示和內容交疊淡換，中間不出現空框。
       embed.classList.remove('is-waiting');
+      embed.classList.add('is-shown');
+      window.setTimeout(function () { if (shown) loadingBox.hidden = true; }, 400);
     }
     function fail() {
       window.clearTimeout(slowTimer);
@@ -186,7 +188,7 @@
     if (retry) retry.addEventListener('click', function () {
       attempt += 1;
       shown = false;
-      embed.classList.remove('is-failed');
+      embed.classList.remove('is-failed', 'is-shown');
       embed.classList.add('is-waiting');
       loadingBox.hidden = false;
       loading.textContent = loadingText;
