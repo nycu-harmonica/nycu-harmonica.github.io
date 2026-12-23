@@ -12,6 +12,24 @@
   var kind = '';
   var frame = 0;
 
+  var more = tools.querySelector('[data-chronology-more]');
+  var notes = {};
+  try { notes = JSON.parse(document.querySelector('[data-chronology-notes]').textContent) || {}; } catch (error) { /* 沒有補充說明也照常顯示。 */ }
+
+  // 試算表即時資料重畫後，把「活動後來怎麼了」補回還寫著「預定」的那幾筆。
+  function annotate() {
+    Object.keys(notes).forEach(function (id) {
+      var item = root.querySelector('[data-chronology-id="' + id + '"]');
+      if (!item || item.querySelector('.chronology-after')) return;
+      if (item.querySelector('.chronology-event-statement').textContent.indexOf('預定') === -1) return;
+      var link = document.createElement('a');
+      link.className = 'chronology-after';
+      link.href = notes[id].url;
+      link.textContent = notes[id].text;
+      item.querySelector('.chronology-event-body').append(link);
+    });
+  }
+
   function decades() { return document.querySelector('[data-chronology-decades]'); }
 
   function apply() {
@@ -66,7 +84,13 @@
     choose('');
     search.focus();
   });
-  document.addEventListener('chronology:render', apply);
+  document.addEventListener('chronology:render', function () { annotate(); apply(); });
+  // 文字放大時類型與年代會佔滿好幾排，先收起來，第一筆紀錄就在畫面裡。
+  more.addEventListener('click', function () {
+    var open = more.getAttribute('aria-expanded') !== 'true';
+    more.setAttribute('aria-expanded', String(open));
+    document.querySelector('.page-body').classList.toggle('is-filtering', open);
+  });
   window.addEventListener('scroll', function () {
     if (!frame) frame = window.requestAnimationFrame(mark);
   }, { passive: true });
@@ -80,5 +104,6 @@
   });
 
   tools.hidden = false;
+  annotate();
   apply();
 })();

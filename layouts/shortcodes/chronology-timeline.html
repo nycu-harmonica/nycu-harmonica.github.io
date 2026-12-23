@@ -7,6 +7,7 @@
   </div>
 </aside>
 {{ end }}{{ end }}
+{{- $notes := site.Data.chronology_notes | default dict -}}
 {{- $kinds := dict "演出" "show" "曲目" "show" "跨校" "show" "活動" "event" "社群" "event" "比賽" "contest" "教學" "class" "社課" "class" -}}
 {{ $events := site.Data.generated.chronology_events | default (slice) }}
 {{ with site.Data.generated.last_sync }}{{ $synced := time.Format "2006/01/02" .updated_at }}
@@ -19,6 +20,7 @@
 {{ $decades = uniq $decades }}
 <div class="chronology-tools" data-chronology-tools hidden>
   <label class="chronology-search"><span class="sr-only">搜尋編年史</span><input type="search" placeholder="搜尋紀錄" autocomplete="off" data-chronology-search></label>
+  <button class="btn btn-small chronology-more" type="button" aria-expanded="false" data-chronology-more>篩選類型與年代</button>
   <div class="chronology-kinds" role="group" aria-label="依類型篩選">
     <button type="button" data-kind="" aria-pressed="true">全部</button>
     <button type="button" data-kind="show" aria-pressed="false">演出</button>
@@ -29,6 +31,7 @@
   </div>
   <p class="chronology-found" role="status" data-chronology-found></p>
 </div>
+<script type="application/json" data-chronology-notes>{{ $notes | jsonify | safeJS }}</script>
 <div class="chronology-layout">
 <nav class="chronology-decades" aria-label="跳到年代" data-chronology-decades>
   {{- range $decade := $decades }}
@@ -42,6 +45,7 @@
     <section class="chronology-decade" id="decade-{{ $decade }}0" aria-labelledby="decade-{{ $decade }}0-title">
       <h2 id="decade-{{ $decade }}0-title">{{ $decade }}0 年代</h2>
       {{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}
+      {{- $statement := .statement }}
       <article class="chronology-item" data-chronology-event data-chronology-id="{{ .id }}" data-kind="{{ index $kinds .category | default "club" }}">
         <div class="chronology-event-time">
           <time datetime="{{ .sort_date }}" aria-label="{{ .date_label }}">
@@ -51,7 +55,8 @@
         </div>
         <div class="chronology-event-body">
           <p class="chronology-event-statement">{{ .statement }}</p>
-          <a class="chronology-source" href="{{ .source_url }}" target="_blank" rel="noopener">{{ .source_label }}</a>
+          <a class="chronology-source" href="{{ .source_url }}" target="_blank" rel="noopener">{{ .source_label | replaceRE "^Hermes " "" | replaceRE "^Club Portal$" "陽明交大 Club Portal" }}</a>
+          {{- with index $notes .id }}{{ if in $statement "預定" }}<a class="chronology-after" href="{{ .url }}">{{ .text }}</a>{{ end }}{{ end }}
         </div>
       </article>
       {{ end }}{{ end }}

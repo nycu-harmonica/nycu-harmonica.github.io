@@ -73,21 +73,16 @@ url = "/#calendar"
 weight = 20
 
 [[menus.main]]
-name = "社團介紹"
+name = "關於竹韻"
 pageRef = "/about"
 weight = 30
 
 [[menus.main]]
 name = "演出回顧"
 pageRef = "/1151"
-weight = 35
+weight = 25
 
 [[menus.main]]
 name = "編年史"
 pageRef = "/chronology"
 weight = 40
-
-[[menus.main]]
-name = "加入社團"
-pageRef = "/participate"
-weight = 50

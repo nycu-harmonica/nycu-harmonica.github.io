@@ -33,6 +33,24 @@
         <div class="donate-card-actions">
           <a class="btn btn-primary" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">開啟捐款表單<span aria-hidden="true">↗</span></a>
         </div>
+        <details class="donate-inline" data-donate-inline>
+          <summary>在這一頁填寫</summary>
+          <div class="donate-embed" data-embed>
+            <div class="donate-fallback">
+              <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入捐款表單…</span></p>
+              <div class="embed-failed" role="status">
+                <p class="embed-failed-title">捐款表單暫時載不出來</p>
+                <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">請重新載入，或在新分頁開啟。</span></p>
+                <div class="embed-failed-actions">
+                  <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
+                  <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
+                </div>
+                {{ with $email }}<p><span class="phrase">還是打不開？匯款方式或已匯款的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
+              </div>
+            </div>
+            <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
+          </div>
+        </details>
       </section>
       {{ with $email }}
       <section class="donate-card" id="donate-instruments" aria-labelledby="way-instrument">
@@ -47,24 +65,6 @@
       </section>
       {{ end }}
     </div>
-    <details class="donate-inline" data-donate-inline>
-      <summary>直接在這一頁填寫捐款表單</summary>
-      <div class="donate-embed" data-embed>
-        <div class="donate-fallback">
-          <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入捐款表單…</span></p>
-          <div class="embed-failed" role="status">
-            <p class="embed-failed-title">捐款表單暫時載不出來</p>
-            <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">請重新載入，或在新分頁開啟。</span></p>
-            <div class="embed-failed-actions">
-              <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
-              <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟<span aria-hidden="true">↗</span></a>
-            </div>
-            {{ with $email }}<p><span class="phrase">還是打不開？匯款方式或已匯款的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
-          </div>
-        </div>
-        <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
-      </div>
-    </details>
   </section>
 
   <section class="donate-story" aria-labelledby="donate-story-title">

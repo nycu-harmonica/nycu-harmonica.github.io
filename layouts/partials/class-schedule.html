@@ -1,8 +1,13 @@
 {{- /* 定期社課時間：取自社團 Discord 伺服器說明（scripts/sync_club_feeds.py 自動同步），不在網站裡另外手寫。
-     說明不是「定期社課：…」格式時回傳空字串，頁面改請讀者看公告。 */ -}}
+     說明不是「定期社課：…」格式時回傳空字串，頁面改請讀者看公告。
+     本學期已公布的明確時段記在 data/class_schedule.yaml。 */ -}}
 {{- $text := "" -}}
 {{- with site.Data.generated.discord -}}
   {{- $plain := .description | replaceRE `\s*https?://\S+` "" | replaceRE `\s*@\s*` "，" -}}
   {{- with findRESubmatch `^定期社課[:：]\s*(.+)$` $plain -}}{{- $text = index . 0 1 | strings.TrimSpace -}}{{- end -}}
 {{- end -}}
-{{- return $text -}}
+{{- with site.Data.class_schedule -}}
+  {{- if and (eq $text .matches) (now.Before (time.AsTime .until)) -}}{{- $text = .text -}}{{- end -}}
+{{- end -}}
+{{- /* 時段「19:00–21:00」不拆成兩行。 */ -}}
+{{- return replace $text "–" "\u2060–\u2060" -}}

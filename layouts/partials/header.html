@@ -1,5 +1,6 @@
 {{ $donateURL := "/donate/" | relURL }}
 {{ $isDonate := eq .RelPermalink $donateURL }}
+{{ $isJoin := eq .RelPermalink ("/participate/" | relURL) }}
 {{ $donateCurrent := cond $isDonate "page" (cond (eq .Params.parent "/donate") "true" "") }}
 <header class="site-header">
   <div class="container header-inner">
@@ -10,12 +11,8 @@
         <span class="brand-sub">陽明交大 · since 1968</span>
       </span>
     </a>
-    {{- /* 手機頁首只放得下一顆按鈕：捐款相關頁放「支持竹韻」，其他頁放多數訪客要找的「加入社團」。 */}}
-    {{ if $donateCurrent -}}
-    <a class="btn btn-primary btn-small header-donate" href="{{ $donateURL }}" aria-current="{{ $donateCurrent }}">支持竹韻</a>
-    {{- else -}}
-    <a class="btn btn-primary btn-small header-donate" href="{{ "/participate/" | relURL }}"{{ if eq .RelPermalink ("/participate/" | relURL) }} aria-current="page"{{ end }}>加入社團</a>
-    {{- end }}
+    {{- /* 每一頁、每種寬度都是同一顆主要按鈕；捐款相關頁改成描邊，不和頁面自己的按鈕搶。 */}}
+    <a class="btn btn-small header-join {{ cond (eq $donateCurrent "") "btn-primary" "btn-ghost" }}" href="{{ "/participate/" | relURL }}"{{ if $isJoin }} aria-current="page"{{ end }}>加入社團</a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟選單">
       <span class="nav-toggle-bar"></span>
       <span class="nav-toggle-bar"></span>
@@ -25,14 +22,15 @@
       <ul>
         {{ $current := . }}
         {{ range .Site.Menus.main }}
-        <li>
+        <li{{ if eq .Weight 10 }} class="nav-home-item"{{ end }}>
           {{ $isCurrent := $current.IsMenuCurrent "main" . }}
           <a href="{{ .URL }}"{{ if $isCurrent }} aria-current="page"{{ end }}>{{ .Name }}</a>
         </li>
         {{ end }}
         <li class="nav-contact-item"><a href="{{ "/about/#join" | relURL }}">聯絡與邀演</a></li>
-        <li class="nav-ask-item" data-agent-entry hidden><button type="button" data-agent-open aria-haspopup="dialog">詢問竹韻</button></li>
-        <li class="nav-cta-item"><a class="nav-cta" href="{{ $donateURL }}"{{ with $donateCurrent }} aria-current="{{ . }}"{{ end }}>支持竹韻</a></li>
+        <li><a href="{{ $donateURL }}"{{ with $donateCurrent }} aria-current="{{ . }}"{{ end }}>支持竹韻</a></li>
+        <li class="nav-ask-item" data-agent-entry hidden><button type="button" data-agent-open aria-haspopup="dialog">{{ partial "icon.html" (dict "name" "chat") }}詢問竹韻</button></li>
+        <li class="nav-join-item"><a href="{{ "/participate/" | relURL }}"{{ if $isJoin }} aria-current="page"{{ end }}>加入社團</a></li>
       </ul>
     </nav>
   </div>

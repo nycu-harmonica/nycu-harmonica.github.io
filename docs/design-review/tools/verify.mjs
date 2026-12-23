@@ -164,7 +164,7 @@ const flows = {
     await page.clock.setFixedTime(new Date('2027-01-14T12:00:00+08:00'));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     const after = await page.locator('[data-agenda-item]:visible').count();
-    check(before === 4 && after === 2, 'agenda drops past events', `${before} ${after}`);
+    check(before === 3 && after === 1, 'agenda drops past events', `${before} ${after}`);
     await page.clock.setFixedTime(new Date('2028-01-01T12:00:00+08:00'));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     check(await page.locator('[data-agenda-empty]').isVisible(), 'agenda empty message');

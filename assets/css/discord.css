@@ -165,7 +165,7 @@
 .discord-actions { display: grid; gap: 0.7rem; }
 .discord-actions .btn { min-height: 3.1rem; font-weight: 800; }
 .discord-copy-button .discord-copied { display: none; }
-.discord-copy-button.is-copied { background: var(--brand-100); color: var(--heading); }
+.discord-copy-button.is-copied { border-color: var(--success); background: var(--surface-2); color: var(--success); }
 .discord-copy-button.is-copied > :not(.discord-copied) { display: none; }
 .discord-copy-button.is-copied .discord-copied { display: inline; }
 .discord-copy-status {
@@ -198,7 +198,7 @@
   .discord-page .header-inner { padding-inline: 0.75rem; }
   .discord-page .brand { gap: 0.4rem; }
   .discord-page .brand-sub { letter-spacing: 0; }
-  .discord-page .header-donate { padding-inline: 0.5rem; }
+  .discord-page .header-join { padding-inline: 0.5rem; }
   .discord-stage { padding-inline: 0.75rem; }
   .discord-heading h1 { font-size: 1.25rem; }
   .discord-topics { margin-block: 0.85rem; padding-block: 0.65rem; }

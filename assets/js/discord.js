@@ -34,7 +34,8 @@ if (card) {
       // 伺服器描述常帶官網網址；這頁本來就在官網上，只留說明文字。
       const details = String(invite.guild?.description || '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s*@\s*/g, '，').trim();
       if (details) {
-        setText(description, details);
+        // 說明和建置時相同就保留頁面上較明確的時段，只有社團改了內容才換掉。
+        if (!description || description.dataset.known !== details.replace(/:/, '：')) setText(description, details);
         setText(card.querySelector('[data-discord-notice]'), '異動以 Discord 公告為準。');
       }
       const onlineCount = Number(invite.approximate_presence_count);

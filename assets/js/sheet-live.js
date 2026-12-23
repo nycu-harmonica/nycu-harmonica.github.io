@@ -222,7 +222,8 @@
         category: boundedText(row.category, 'category'),
         tags: chronologyTags(row.tags),
         statement: chronologyStatement(row.statement),
-        source_label: boundedText(row.source_label, 'source_label'),
+        // 和靜態版相同的顯示名稱：去掉整理工具的內部代號。
+        source_label: boundedText(row.source_label, 'source_label').replace(/^Hermes /, '').replace(/^Club Portal$/, '陽明交大 Club Portal'),
         source_url: sourceUrl,
         evidence: row.evidence ? boundedText(row.evidence, 'evidence') : ''
       };

@@ -1,0 +1,12 @@
+# 編年史有幾筆是活動前寫的「預定」。試算表原文不改，只在旁邊補上社團後來公開的結果。
+# 試算表改寫後（原文不再含「預定」），補充會自動消失。
+joint-concert-nthu-2026:
+  text: 演出已結束，看錄影與照片
+  url: /1151/#show-nthu
+joint-concert-nycu-2026:
+  text: 演出已結束，看錄影與照片
+  url: /1151/#show-nycu
+joint-concert-flash-2026:
+  # 社團 2026/11/24 貼文：「11/24 快閃活動因天氣因素暫停」
+  text: 後來因天氣暫停，看社團公告
+  url: https://www.instagram.com/p/DgHdtxLTJsN/

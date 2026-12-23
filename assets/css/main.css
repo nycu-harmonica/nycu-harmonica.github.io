@@ -232,29 +232,25 @@ p, li { text-wrap: pretty; }
   font-weight: 600;
 }
 .site-nav a:hover, .site-nav button:hover { color: #fff; text-decoration: none; background: rgba(255, 255, 255, 0.08); }
-.site-nav a[aria-current]:not(.nav-cta) { color: #fff; background: rgba(255, 255, 255, 0.12); box-shadow: inset 3px 0 0 var(--amber-400); }
-.site-nav .nav-cta-item { margin-top: 0.5rem; }
-.site-nav a.nav-cta {
-  justify-content: center;
-  gap: 0.5rem;
-  background: var(--amber-400);
-  color: #1c2a2f;
-  font-weight: 800;
-}
-.site-nav a.nav-cta:hover { background: #f6c773; color: #1c2a2f; }
-.site-nav a.nav-cta[aria-current], .header-donate[aria-current] { position: relative; }
-.site-nav a.nav-cta[aria-current]::after, .header-donate[aria-current]::after { content: ""; position: absolute; right: 1rem; bottom: -7px; left: 1rem; height: 3px; border-radius: 2px; background: var(--amber-400); }
+.site-nav a[aria-current] { color: #fff; background: rgba(255, 255, 255, 0.12); box-shadow: inset 3px 0 0 var(--amber-400); }
+.site-nav .nav-ask-item button { gap: 0.55rem; }
+.site-nav .icon { width: 1.25rem; height: 1.25rem; }
+/* 手機頁首已經有「加入社團」按鈕，選單裡不再重複。 */
+.nav-join-item { display: none; }
+.site-nav .nav-join-item a { justify-content: center; border-radius: 999px; background: var(--amber-400); color: #1c2a2f; font-weight: 800; }
 .site-nav :focus-visible { outline-color: #fff; }
 
 @media (min-width: 1080px) {
   .nav-toggle { display: none; }
-  .site-nav { display: block; position: static; max-height: none; overflow: visible; padding-inline: 0; }
+  .site-nav { display: block; position: static; margin-left: auto; max-height: none; overflow: visible; padding-inline: 0; }
   .site-nav ul { display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
   .site-nav a { min-height: 44px; padding: 0 0.75rem; }
-  .site-nav a[aria-current]:not(.nav-cta) { box-shadow: inset 0 -3px 0 var(--amber-400); border-radius: 8px 8px 4px 4px; }
+  .site-nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--amber-400); border-radius: 8px 8px 4px 4px; }
   .site-nav button { width: auto; min-height: 44px; padding: 0 0.75rem; }
-  .site-nav .nav-cta-item { margin: 0 0 0 0.5rem; }
-  .site-nav a.nav-cta { padding: 0 1.1rem; border-radius: 999px; }
+  /* 左邊的社名就是首頁；開啟對話視窗的「詢問竹韻」用外框和圖示，和換頁的連結分開。 */
+  .nav-home-item { display: none; }
+  .site-nav .nav-ask-item { margin-left: 0.5rem; }
+  .site-nav .nav-ask-item button { padding: 0 1rem; border: 1.5px solid rgba(255, 255, 255, 0.45); border-radius: 999px; }
 }
 
 
@@ -287,9 +283,11 @@ p, li { text-wrap: pretty; }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; color: #fff; }
 .btn-large { min-height: 52px; padding: 0.7rem 1.6rem; font-size: 1.05rem; }
 .btn-small { min-height: 40px; padding: 0.35rem 1rem; font-size: 0.92rem; }
-.header-donate { margin-inline: auto 0.4rem; padding-inline: 0.7rem; white-space: nowrap; }
+.header-join { margin-inline: auto 0.4rem; padding-inline: 0.9rem; white-space: nowrap; }
+.header-join[aria-current] { position: relative; }
+.header-join[aria-current]::after { content: ""; position: absolute; right: 1rem; bottom: -8px; left: 1rem; height: 3px; border-radius: 2px; background: var(--amber-400); }
 @media (min-width: 1080px) {
-  .header-donate { display: none; }
+  .header-join { order: 1; margin-inline: 0.6rem 0; min-height: 44px; padding-inline: 1.2rem; }
 }
 
 /* ---------- 首頁演出回顧卡 ---------- */
@@ -336,8 +334,10 @@ p, li { text-wrap: pretty; }
 }
 
 /* ---------- 接下來的活動 ---------- */
-.home-now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; }
-@media (min-width: 960px) { .home-now { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; } .home-concert img { aspect-ratio: 5 / 4; } }
+.home-now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; scroll-margin-top: 4rem; }
+/* 完整行事曆橫跨兩欄，展開時海報卡底下不留空白。 */
+.home-now > .agenda-full { grid-column: 1 / -1; margin-top: -1rem; }
+@media (min-width: 960px) { .home-now { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; } .home-concert img { aspect-ratio: 3 / 2; } }
 .agenda { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
 .agenda li { display: grid; grid-template-columns: minmax(5.2rem, max-content) minmax(0, 1fr); gap: 0 1rem; align-items: center; padding: 0.95rem 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 640px) { .agenda li { grid-template-columns: 6.4rem minmax(0, 1fr); column-gap: 1.5rem; } }
@@ -347,6 +347,13 @@ p, li { text-wrap: pretty; }
 .agenda h3 { margin: 0; font-size: 1.12rem; line-height: 1.5; text-wrap: pretty; }
 .agenda-body p { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0.15rem 0 0; color: var(--ink-soft); }
 .agenda .is-now .agenda-body p::before { content: "進行中"; padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-weight: 700; }
+/* 沒有活動時改成上下兩條橫幅，不讓小卡片旁邊空一大塊。 */
+@media (min-width: 960px) {
+  .home-now:has(.agenda-empty:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .home-now:has(.agenda-empty:not([hidden])) .home-concert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .home-now:has(.agenda-empty:not([hidden])) .home-concert img { order: 1; aspect-ratio: 5 / 2; }
+}
+.agenda-note { padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-size: 0.92rem; font-weight: 700; }
 .agenda-empty { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .agenda-empty p { margin: 0 0 0.35rem; }
 .agenda-empty .btn { margin-top: 0.6rem; }
@@ -503,8 +510,8 @@ p, li { text-wrap: pretty; }
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
-  padding: 1.5rem;
+  place-items: start center;
+  padding: 0.75rem 1.5rem 1.5rem;
   text-align: center;
   color: var(--ink-soft);
   /* 議程列骨架：日曆還沒畫出來時，看得出這裡會是一列一列的活動。 */
@@ -517,6 +524,10 @@ p, li { text-wrap: pretty; }
   background-repeat: no-repeat;
 }
 .calendar-loading { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0; padding: 0.6rem 1.1rem; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-size: 0.95rem; }
+/* 等待時骨架有一道光掃過，看得出還在載入；減少動態時只留文字與圓點。 */
+.calendar-embed.is-waiting .calendar-fallback::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 65%, transparent) 50%, transparent 70%) 150% 0 / 220% 100% no-repeat; animation: skeleton-sweep 1.6s ease-in-out infinite; }
+@keyframes skeleton-sweep { to { background-position: -60% 0; } }
+.calendar-embed .calendar-loading { z-index: 1; }
 .calendar-loading-dot {
   width: 0.7rem;
   height: 0.7rem;
@@ -660,7 +671,7 @@ p, li { text-wrap: pretty; }
 .donate-hero figure { margin: 0; }
 .donate-hero img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
 .donate-hero figcaption { margin-top: 0.45rem; color: #d2e7ec; font-size: 0.85rem; }
-.donate-hero :focus-visible, .header-donate:focus-visible { outline-color: #fff; }
+.donate-hero :focus-visible, .header-join:focus-visible { outline-color: #fff; }
 .donate-hero-link { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; color: #fff; font-weight: 700; text-decoration: underline; }
 .donate-hero-link:hover { color: var(--amber-400); }
 .donate-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
@@ -768,7 +779,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-card li::before { content: counter(way); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--brand-100); color: var(--heading); font-size: 0.95rem; font-weight: 800; }
 .donate-card > p { margin-bottom: 1.2rem; }
 .donate-card-actions { margin-top: auto; }
-.donate-inline { margin-top: 0.75rem; }
+.donate-inline { width: 100%; margin-top: 0.4rem; }
 .donate-embed { position: relative; max-width: 46rem; margin-inline: auto; }
 .donate-fallback { position: absolute; inset: 0; padding: 4rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); }
 .donate-embed .calendar-loading { width: fit-content; margin-inline: auto; }
@@ -783,7 +794,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   background: var(--bg);
 }
 @media (min-width: 960px) {
-  .donate-cards { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .donate-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .donate-card-main { grid-column: 1 / -1; padding: 1.75rem 2rem; }
+  .donate-card-main ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; width: 100%; }
   .donate-frame { height: 1740px; }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
@@ -1003,9 +1016,14 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-kinds button { padding: 0; }
   .prose .chronology-found:not([data-filtered]) { display: none; }
 }
+.chronology-more { display: none; }
+.is-tight.is-narrow .chronology-more { display: inline-flex; }
+.is-tight.is-narrow .page-body:not(.is-filtering) :is(.chronology-kinds, .chronology-decades) { display: none; }
+.prose .chronology-after { display: inline-flex; align-items: center; min-height: 1.6rem; padding: 0 0.7rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-size: 0.92rem; font-weight: 700; text-decoration: none; }
+.prose .chronology-after::after { content: "\00a0→"; }
 .chronology-none { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .prose .chronology-none p { margin: 0 0 0.75rem; }
-.prose .chronology-decades a[data-empty] { opacity: 0.55; }
+.prose .chronology-decades a[data-empty] { border-style: dashed; background: transparent; color: var(--ink-soft); font-weight: 500; }
 .chronology-decade:target h2 { animation: decade-found 1.4s ease-out; }
 @keyframes decade-found { from { background: var(--brand-100); box-shadow: 0 0 0 0.5rem var(--brand-100); } to { background: transparent; box-shadow: 0 0 0 0.5rem transparent; } }
 .chronology-timeline { margin: 0 0 2rem; --time: 9.5rem; --gap: 2rem; }
@@ -1076,6 +1094,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-item { grid-template-columns: auto minmax(0, 1fr); padding-left: 1.75rem; }
   .chronology-event-body { display: contents; }
   .chronology-event-statement { grid-column: 1 / -1; grid-row: 2; padding-bottom: 0.7rem; }
+  .prose .chronology-after { grid-column: 1 / -1; grid-row: 3; justify-self: start; min-height: 44px; margin-bottom: 0.7rem; padding-inline: 1rem; }
   .chronology-source { display: block; min-height: 0; text-align: right; grid-row: 1; grid-column: 2; justify-self: end; align-self: baseline; padding: 0.55rem 0; font-size: 0.88rem; line-height: 1.6; }
   .chronology-event-time { align-self: baseline; }
   .chronology-event-time { padding-top: 0.55rem; text-align: left; }
@@ -1096,8 +1115,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   box-shadow: var(--shadow-lg);
 }
 .website-agent-dialog::backdrop { background: rgba(4, 24, 31, 0.5); }
-.website-agent-dialog { container: agent / size; height: min(680px, calc(100dvh - 1.5rem)); }
-.website-agent-shell { display: flex; flex-direction: column; height: 100%; }
+/* 視窗高度跟著對話走（--stage 由 website-agent.js 量出），到上限才在裡面捲動。 */
+.website-agent-dialog { container: agent / inline-size; height: fit-content; }
+.website-agent-shell { display: flex; flex-direction: column; max-height: inherit; }
 .website-agent-header {
   display: flex;
   align-items: center;
@@ -1108,7 +1128,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   background: var(--brand-900);
 }
 .website-agent-header h2 { margin: 0; font-size: 1.1rem; color: #fff; }
-.website-agent-header p { margin: 0.1rem 0 0; color: var(--brand-200); font-size: 0.8rem; }
+.website-agent-header p { margin: 0.1rem 0 0; color: var(--brand-200); font-size: 0.9rem; }
 .website-agent-close {
   width: 44px;
   height: 44px;
@@ -1140,7 +1160,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   cursor: pointer;
 }
 .website-agent-suggestions button:hover { border-color: var(--link); }
-.website-agent-chat-stage { position: relative; flex: 1; width: 100%; min-height: 160px; overflow: hidden; background: var(--surface-2); }
+.website-agent-chat-stage { position: relative; flex: 0 1 var(--stage, 5.5rem); width: 100%; min-height: 5rem; overflow: hidden; background: var(--surface-2); transition: flex-basis 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.website-agent-chat-stage:has(.website-agent-help:not([hidden])) { flex-basis: 17rem; }
 /* 元件自帶白底與外框，在它套用樣式前就先蓋掉，避免閃一下白色。 */
 .website-agent-chat-stage deep-chat { display: block; width: 100%; height: 100%; border: 0 !important; background: var(--surface-2) !important; }
 .website-agent-chat-stage deep-chat[hidden] { display: none; }
@@ -1190,27 +1211,23 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .website-agent-dialog { margin: auto 1.5rem 1.5rem auto; }
 }
 @media (max-width: 480px) {
-  .website-agent-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); max-height: none; margin: auto 0.5rem 0.5rem; }
+  .website-agent-dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); margin: auto 0.5rem 0.5rem; }
 }
 
-/* 還沒開始對話時視窗只有需要的高度，建議問題和輸入框靠在一起；送出第一題後才展開。 */
-@media (min-height: 520px) {
-  html:not(.is-tight) .website-agent-dialog.is-fresh:not(:has(.website-agent-help:not([hidden]))) { container-type: inline-size; height: fit-content; }
-  html:not(.is-tight) .website-agent-dialog.is-fresh:not(:has(.website-agent-help:not([hidden]))) .website-agent-chat-stage { flex: none; height: 5.5rem; min-height: 0; }
-}
-
-/* 文字放大或畫面很矮時：標頭收成一行、提醒縮短，把高度留給對話，內容再多也能捲動。 */
+/* 文字放大或畫面很矮時：鋪滿畫面，標頭收成一行，把高度留給回答。 */
+.is-tight .website-agent-dialog { container-type: size; width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+.is-tight .website-agent-shell { height: 100%; }
+.is-tight .website-agent-chat-stage { flex: 1 1 0; }
 @container agent (max-height: 30rem) {
-  .website-agent-header { padding: 0.25rem 0.5rem 0.25rem 0.9rem; }
+  .website-agent-header { padding: 0.15rem 0.35rem 0.15rem 0.7rem; }
   .website-agent-header p, .website-agent-intro > p { display: none; }
   .website-agent-header h2 { font-size: 1rem; white-space: nowrap; }
   .website-agent-intro { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-top: 0.6rem; }
-  .website-agent-chat-stage { min-height: 6.5rem; }
+  .website-agent-chat-stage { min-height: 5.5rem; }
   .website-agent-footer { min-height: 0; padding-block: 0.1rem; }
   .website-agent-footer p { font-size: 0.8rem; line-height: 1.35; }
-}
-@container agent (max-height: 24rem) {
-  .website-agent-footer:has(button:not([hidden])) p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* 有對話後「清除對話」改接在回答下面，底部整列讓給回答。 */
+  .website-agent-footer:has(button:not([hidden])) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* ---------- 臨時公告 popup ---------- */
@@ -1303,6 +1320,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .section { padding-top: 2.25rem; padding-bottom: 2.25rem; }
 }
 
+/* site.js 在詞和詞之間加上換行點；太長的詞在很窄的畫面仍可斷開。 */
+.is-phrased { word-break: keep-all; overflow-wrap: anywhere; }
+.is-tight.is-narrow :is(li, dd, p, span).is-phrased { word-break: normal; }
+
 /* ---------- 進出場 ---------- */
 /* 只做短距離的淡入，讓人看得出東西從哪裡來；減少動態效果時一律關閉（見下方）。 */
 /* 面板從一開始就不透明，只移動位置，底下的文字不會和面板疊在一起。 */
@@ -1311,8 +1332,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 /* 遮罩和視窗同時到位，不另外淡入。 */
 /* 選單底板和文字同時到位，只有遮罩淡入。 */
-@keyframes scrim-in { from { box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0); } }
-.site-nav.open { animation: scrim-in 0.16s ease-out; }
+@keyframes scrim-in { from { box-shadow: 0 0 0 100vmax rgba(4, 24, 31, 0); clip-path: inset(0 -100vmax 100% -100vmax); } to { clip-path: inset(0 -100vmax -100vmax); } }
+.site-nav.open { animation: scrim-in 0.18s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-failed .embed-failed { animation: fade-in 0.25s ease-out; }
 .btn:active, .strip-controls button:active, .dialog-close:active { transform: scale(0.97); }
 
@@ -1324,16 +1345,21 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight .header-inner { min-height: 0; }
 .is-tight .brand { min-height: 0; flex: 1 1 0; min-width: 0; padding-block: 0.4rem; }
 .is-tight .brand-name { font-size: 1rem; letter-spacing: 0; }
-.is-tight .brand-sub, .is-tight .header-donate { display: none; }
+.is-tight .brand-sub, .is-tight .header-join { display: none; }
+.is-tight .nav-join-item { display: block; }
 .is-tight .site-nav { max-height: 70vh; }
 .is-tight .btn { max-width: 100%; }
 .is-tight.is-narrow :is(.agenda li, .join-path dl > div, .donate-milestones li, .finance-list > div, .finance-totals, .chronology-item) { grid-template-columns: minmax(0, 1fr); }
 .is-tight.is-narrow .finance-totals > div + div { border-inline-start: 0; border-top: 1px solid var(--line); }
 .is-tight.is-narrow .finance-list dd { justify-content: start; }
 .is-tight.is-narrow .chronology-item :is(.chronology-event-time, .chronology-source, .chronology-event-statement) { grid-column: 1; grid-row: auto; justify-self: start; text-align: left; }
+.is-tight.is-narrow .prose .chronology-after { display: block; padding: 0.4rem 0.7rem; border-radius: 0.8rem; }
 .is-tight.is-narrow .chronology-kinds { display: flex; flex-wrap: wrap; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
-.is-tight.is-narrow .donate-card li { grid-template-columns: minmax(0, 1fr); }
+.is-tight.is-narrow .donate-card li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.35rem; }
+.is-tight.is-narrow .donate-card li::before { width: 1.4rem; height: 1.4rem; font-size: 0.85rem; }
+.is-tight .chronology-list { margin-top: 0; }
+.is-tight.is-narrow .data-status { display: block; }
 .is-tight.is-narrow .hero-title-line { font-size: min(1.75rem, 17vw); letter-spacing: 0; white-space: normal; }
 .is-tight.is-narrow :is(.page-hero h1, .about-hero h1, .donate-hero h1, .not-found h1) { font-size: 1.55rem; }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }

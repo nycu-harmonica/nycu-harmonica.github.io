@@ -73,6 +73,28 @@ def moment(params: str, value: str) -> date | datetime:
     return local.replace(tzinfo=ZoneInfo(zone[1]) if zone else TAIPEI)
 
 
+# 幹部自己看的待辦與籌備事項：訪客不能參加，不列在首頁清單（完整行事曆仍看得到）。
+REMINDER = re.compile(r"^確認|截止|會議|討論|開戶|郵局|幹部|幹訓|場勘|[彩綵]排|預備期|音響課")
+
+
+def for_visitors(title: str, location: str) -> dict:
+    """把行事曆標題裡的標記拆成欄位；只搬動原本就有的字，不增加內容。"""
+    row = {"title": title, "location": location}
+    if REMINDER.search(title):
+        row["reminder"] = True
+    tag = re.match(r"^\[揪聽\]\s*", title)
+    if tag:
+        row["title"], row["note"] = title[tag.end():], "揪團聆聽"
+    if location in ("待公告", "待確認"):
+        row.update(note="地點" + location, location="")
+    if "待公告" in title:
+        row["title"] = re.sub(r"\s*[（(]待公告[）)]", "", row["title"])
+        row.update(note="時間" + row.get("note", "待公告"), tentative=True)
+    # 中文和英數之間留空格，和網站其他文字一致。
+    row["title"] = re.sub(r"(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])", " ", row["title"])
+    return row
+
+
 def finish_of(begin: date | datetime, start: date | datetime, end: date | datetime) -> date | datetime:
     """每一次都和第一次一樣長；時間用 UTC 相減，跨夏令時間才不會多或少一小時。"""
     if not isinstance(begin, datetime):
@@ -146,11 +168,10 @@ def upcoming(ics: str, today: date) -> dict:
             if not all_day:
                 begin, last = begin.astimezone(TAIPEI), last.astimezone(TAIPEI)
             rows.append({
-                "title": title,
+                **for_visitors(title, unescape(event.get("LOCATION", ("", ""))[1])),
                 "start": begin.isoformat(),
                 "end": last.isoformat(),
                 "all_day": all_day,
-                "location": unescape(event.get("LOCATION", ("", ""))[1]),
             })
     rows.sort(key=lambda row: (row["start"], row["title"]))
     return {"complete": complete, "events": rows}

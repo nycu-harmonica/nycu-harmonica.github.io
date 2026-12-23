@@ -2,6 +2,7 @@
 {{- $weekdays := slice "日" "一" "二" "三" "四" "五" "六" -}}
 {{- $data := site.Data.generated.calendar_events | default dict -}}
 {{- $calendarURL := printf "https://calendar.google.com/calendar/embed?src=%s&ctz=Asia%%2FTaipei&hl=zh_TW&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0&showTz=0&showTab=1&wkst=1" (site.Params.calendarId | urlquery) -}}
+<div class="home-agenda">
 <div class="section-head">
   <h2 id="home-activities">接下來的活動</h2>
   <div class="section-tools">
@@ -9,7 +10,8 @@
   </div>
 </div>
 <ol class="agenda" data-agenda>
-  {{- range $data.events }}
+  {{- $reminders := 0 }}
+  {{- range $data.events }}{{ if .reminder }}{{ $reminders = add $reminders 1 }}{{ continue }}{{ end }}
   {{- $start := time.AsTime .start "Asia/Taipei" }}{{ $end := time.AsTime .end "Asia/Taipei" }}
   {{- $sameDay := eq ($start.Format "2006-01-02") ($end.Format "2006-01-02") }}
   {{- $until := cond .all_day (printf "%sT23:59:59+08:00" ($end.Format "2006-01-02")) .end }}
@@ -22,19 +24,21 @@
     <div class="agenda-body">
       <h3>{{ .title }}</h3>
       {{- $place := index (split .location ", ") 0 }}
-      <p>{{ if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
+      <p>{{ with .note }}<span class="agenda-note">{{ . }}</span>{{ end }}{{ if .tentative }}{{ else if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
     </div>
   </li>
   {{- end }}
 </ol>
-<div class="agenda-empty" data-agenda-empty{{ if $data.events }} hidden{{ end }}>
+<div class="agenda-empty" data-agenda-empty{{ if where $data.events "reminder" "ne" true }} hidden{{ end }}>
   <p><strong>目前沒有已公布的活動</strong></p>
   <p>新活動公布後會自動列在這裡。社課消息請看 Discord 公告。</p>
   <a class="btn btn-small" href="{{ "discord/" | relURL }}">看 Discord 公告</a>
 </div>
+</div>
+{{ partial "home-concert.html" . }}
 <details class="agenda-full" data-agenda-full>
   <summary>展開完整 Google 行事曆</summary>
-  <p class="calendar-note">活動清單每隔幾小時從社團的公開 Google 日曆同步{{ if not (default true $data.complete) }}，部分重複活動只列在完整行事曆{{ end }}。時間皆為臺灣時間。</p>
+  <p class="calendar-note">活動清單每隔幾小時從社團的公開 Google 日曆同步{{ if not (default true $data.complete) }}，部分重複活動只列在完整行事曆{{ end }}。時間皆為臺灣時間。{{ with $reminders }}另有 {{ . }} 項行政提醒只列在下方行事曆。{{ end }}</p>
   <div class="calendar-embed" data-calendar-embed data-embed>
     <div class="calendar-fallback">
       <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入 Google 日曆…</span></p>

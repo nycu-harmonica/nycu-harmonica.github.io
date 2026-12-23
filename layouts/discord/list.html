@@ -44,7 +44,7 @@
       </ul>
       <p class="discord-description">
         {{ with partial "class-schedule.html" . }}
-        <span data-discord-description>定期社課：{{ . }}</span>
+        <span data-discord-description{{ with site.Data.class_schedule }} data-known="定期社課：{{ .matches }}"{{ end }}>定期社課：{{ . }}</span>
         <small data-discord-notice>異動以 Discord 公告為準。</small>
         {{ else }}
         <span data-discord-description>社課時間與地點</span>

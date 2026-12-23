@@ -23,6 +23,15 @@ def test_all_day_range_drops_past_and_cancelled() -> None:
     assert result["events"] == [{"title": "寒訓", "start": "2027-01-04", "end": "2027-01-07", "all_day": True, "location": ""}]
 
 
+def test_titles_are_split_for_visitors() -> None:
+    assert feeds.for_visitors("[揪聽]《新境》音樂會", "演藝廳") == {"title": "《新境》音樂會", "location": "演藝廳", "note": "揪團聆聽"}
+    assert feeds.for_visitors("115學年度決賽預定期間（待公告）", "待公告") == {
+        "title": "115 學年度決賽預定期間", "location": "", "note": "時間地點待公告", "tentative": True}
+    assert feeds.for_visitors("確認115學年度決賽賽程公告", "網站")["reminder"]
+    assert feeds.for_visitors("快閃", "待確認") == {"title": "快閃", "location": "", "note": "地點待確認"}
+    assert "reminder" not in feeds.for_visitors("清大口琴社 & 竹韻口琴社 全國賽寒訓", "")
+
+
 def test_utc_time_folding_and_escapes() -> None:
     row = feeds.upcoming(calendar(
         "DTSTART:20270113T113000Z\r\nDTEND:20270113T140000Z\r\nSUMMARY:音樂\r\n 會\r\nLOCATION:演藝廳\\, 1號\\n臺北",

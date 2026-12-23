@@ -13,6 +13,41 @@
     window.setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 300);
   });
 
+  // 標題、按鈕這類短字句只在詞和詞之間換行，不把「賽寒訓」「表單」拆成兩半。
+  // 斷詞器會把專有名詞切成單字，所以單字併回前一個詞；不支援的瀏覽器維持原本的換行。
+  var PHRASED = '.agenda h3, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .donate-hero h1, .donate-card li, .join-path h2, .join-path dd, .hero-facts dd, .section-head h2, .home-concert p, .about-page h3, .more-link';
+  function phrase(root) {
+    if (!('Segmenter' in Intl) || !window.CSS || !CSS.supports('word-break', 'keep-all')) return;
+    var segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
+    var cjk = /^[\u4e00-\u9fff]+$/;
+    var narrow = document.documentElement.classList.contains('is-narrow');
+    root.querySelectorAll(PHRASED).forEach(function (el) {
+      if (el.classList.contains('is-phrased')) return;
+      el.classList.add('is-phrased');
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) if (/[\u4e00-\u9fff]{3}/.test(walker.currentNode.data)) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        var words = [];
+        // 放大到一行放不下整段時間時，才允許在「–」後面換行。
+        if (narrow) node.data = node.data.replace(/\u2060/g, '');
+        Array.from(segmenter.segment(node.data)).forEach(function (part) {
+          var word = part.segment;
+          var last = words[words.length - 1];
+          if (last && cjk.test(word) && cjk.test(last) && (word.length === 1 && last.length < 6 || last.length === 1)) words[words.length - 1] += word;
+          else words.push(word);
+        });
+        var out = document.createDocumentFragment();
+        words.forEach(function (word, index) {
+          if (index && cjk.test(word) && /[\u4e00-\u9fff、，。；：！？）》」]$/.test(words[index - 1])) out.append(document.createElement('wbr'));
+          out.append(word);
+        });
+        node.replaceWith(out);
+      });
+    });
+  }
+  phrase(document);
+
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
   if (toggle && nav) {

@@ -93,14 +93,15 @@
   }
 
   // 相關連結接在最新回答下方，和對話一起捲動。連結文字一律用 textContent，不解析 HTML。
-  function setSources(items, retryQuestion) {
+  function setSources(items, retryQuestion, answered) {
     if (sources) sources.remove();
     sources = null;
     var links = (Array.isArray(items) ? items : []).filter(function (source) {
       return source && /^https:\/\//.test(source.url || '');
     });
     var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
-    if (!links.length || !thread) return;
+    var tight = document.documentElement.classList.contains('is-tight');
+    if (!thread || !(links.length || (answered && tight))) return;
     sources = document.createElement('div');
     sources.id = 'website-agent-sources';
     if (retryQuestion) {
@@ -121,11 +122,39 @@
       link.rel = 'noopener noreferrer';
       sources.appendChild(link);
     });
+    if (tight) {
+      // 文字放大時底部列讓位給回答，「清除對話」改接在連結後面。
+      var reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'is-quiet';
+      reset.textContent = clear.textContent;
+      reset.addEventListener('click', function () { clear.click(); });
+      sources.appendChild(reset);
+    }
     thread.appendChild(sources);
-    // 從這一題的開頭讀起，不要一打開就停在長答案的結尾。
-    var asked = thread.querySelectorAll('.user-message-text');
+    fitStage();
+    // 從這一題的開頭讀起，不要一打開就停在長答案的結尾；文字放大時直接從回答開始。
+    var asked = thread.querySelectorAll(tight ? '.ai-message-text, .error-message-text' : '.user-message-text');
     var last = asked[asked.length - 1];
     if (last) thread.scrollTop += last.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
+  }
+
+  // 視窗跟著對話長高，到上限才捲動：短答案不留大片空白，送出問題時畫面也不會整個跳開。
+  function fitStage() {
+    var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
+    var input = chat.shadowRoot && chat.shadowRoot.getElementById('input');
+    if (!thread || !input) return;
+    var last = thread.lastElementChild;
+    var used = last ? last.getBoundingClientRect().bottom - thread.firstElementChild.getBoundingClientRect().top + 20 : 0;
+    dialog.style.setProperty('--stage', Math.ceil(used + input.getBoundingClientRect().height) + 'px');
+  }
+
+  function watchThread() {
+    var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
+    if (!thread) { window.requestAnimationFrame(watchThread); return; }
+    new MutationObserver(fitStage).observe(thread, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('resize', fitStage);
+    fitStage();
   }
 
   function setWaiting(waiting) {
@@ -149,7 +178,6 @@
     var latest = messages[messages.length - 1];
     if (suggestions) suggestions.hidden = true;
     if (clear) clear.hidden = false;
-    dialog.classList.remove('is-fresh');
     if (!latest || latest.role !== 'user') {
       await signals.onResponse({ error: '請輸入 1 到 500 個字的問題。' });
       return;
@@ -202,7 +230,7 @@
       prepareProof();
     }
     // 等回答畫出來再接上連結，順序才會在回答之後。
-    window.setTimeout(function () { setSources(showSources, retryText); }, 0);
+    window.setTimeout(function () { setSources(showSources, retryText, true); }, 0);
   }
 
   function configureChat() {
@@ -211,7 +239,7 @@
     chat.chatStyle = { width: '100%', height: '100%', border: '0', borderRadius: '0', fontFamily: 'inherit', backgroundColor: 'var(--surface-2)' };
     chat.textInput = {
       characterLimit: maxQuestionChars,
-      placeholder: { text: '輸入問題', style: { color: 'var(--ink-soft)' } },
+      placeholder: { text: document.documentElement.classList.contains('is-tight') ? '提問' : '輸入問題', style: { color: 'var(--ink-soft)' } },
       styles: {
         container: { width: 'calc(100% - 1.7rem)', border: '1px solid var(--ink-faint)', borderRadius: '10px', boxShadow: 'none', backgroundColor: 'var(--surface)' },
         text: { color: 'var(--ink)', padding: '0.65rem 2.75rem 0.65rem 0.8rem', fontSize: '1rem' },
@@ -246,9 +274,10 @@
       '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); }' +
       '@media (prefers-reduced-motion: reduce) { .deep-chat-loading-message-bubble *, .deep-chat-loading-message-bubble *::before, .deep-chat-loading-message-bubble *::after { animation: none !important; } }' +
       '@container (max-width: 17rem) { .deep-chat-loading-message-bubble { width: auto !important; padding-left: 0.8rem !important; } .deep-chat-loading-message-bubble > * { display: none; } }' +
+      '@container (max-width: 17rem) { #text-input-container { width: calc(100% - 1rem) !important; margin-block: 0.4rem !important; } #text-input { padding-block: 0.4rem !important; } .input-button { width: 1.6rem !important; height: 1.6rem !important; bottom: 0.72rem !important; } }' +
       '#website-agent-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.1rem 0.75rem; }' +
       '#website-agent-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; box-sizing: border-box; }' +
-      '#website-agent-sources button { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +
+      '#website-agent-sources button:not(.is-quiet) { border-color: var(--amber-400); background: var(--amber-400); color: #1c2a2f; }' +
       '#website-agent-sources :is(a, button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }';
     chat.remarkable = { html: false, breaks: true, linkTarget: '_blank' };
     chat.errorMessages = { displayServiceErrorMessages: true, overrides: { default: '竹韻問答目前暫時無法使用。' } };
@@ -265,6 +294,7 @@
     if (suggestions) suggestions.hidden = false;
     if (footerBar) footerBar.hidden = false;
     loading.hidden = true;
+    watchThread();
   }
 
   function ensureComponent() {
@@ -328,8 +358,8 @@
       if (typeof chat.clearMessages === 'function') chat.clearMessages();
       setSources([]);
       clear.hidden = true;
-      dialog.classList.add('is-fresh');
       if (suggestions) suggestions.hidden = false;
+      fitStage();
       if (typeof chat.focusInput === 'function') chat.focusInput();
     });
   }
