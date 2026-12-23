@@ -797,7 +797,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   .concert-program .is-finale { grid-column: 1 / -1; }
 }
 @container (width < 32rem) {
-  .concert-page .concert-wrap { padding-inline: 12px; }
+  .concert-page .concert-wrap:has(.concert-panel) { padding-inline: 12px; }
 }
 .concert-index { display: none; }
 @container (width < 19rem) {
@@ -908,6 +908,9 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 }
 .concert-video-dialog__player iframe:not(.is-ready) { opacity: 0; }
 .concert-video-dialog__player iframe {
+  /* 播放器蓋在「正在載入影片」上面，兩者不會疊字。 */
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;

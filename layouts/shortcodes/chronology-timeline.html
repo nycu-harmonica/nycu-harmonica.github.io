@@ -59,7 +59,7 @@
         <div class="chronology-event-body">
           <p class="chronology-event-statement">{{ if and $note $note.statement }}{{ $note.statement }}{{ else }}{{ .statement }}{{ end }}</p>
           {{- if hasPrefix .source_url "https://web.arte.gov.tw/" }}<span class="chronology-context">全國學生音樂比賽</span>{{ end }}
-          <a class="chronology-source" href="{{ .source_url }}" target="_blank" rel="noopener">{{ .source_label | replaceRE "^Hermes " "" | replaceRE "^Club Portal$" "陽明交大 Club Portal" }}</a>
+          <a class="chronology-source" href="{{ .source_url }}" target="_blank" rel="noopener">{{ .source_label | replaceRE "^Hermes 社史整理.*$" "社史整理" | replaceRE "^Club Portal$" "陽明交大 Club Portal" }}</a>
           {{- with $note }}<a class="chronology-after" href="{{ .url }}">{{ .text }}</a>{{ end }}
         </div>
       </article>
