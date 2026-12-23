@@ -22,6 +22,7 @@
   const videos = [...track.querySelectorAll("li:not([aria-hidden]) [data-video-id]")]
     .map((preview) => ({ id: preview.dataset.videoId, title: preview.dataset.videoTitle }))
     .filter((video) => /^[A-Za-z0-9_-]{11}$/.test(video.id));
+  const loading = dialog.querySelector("[data-video-loading]");
   const steps = [...dialog.querySelectorAll("[data-video-step]")];
   let current = 0;
 
@@ -38,6 +39,12 @@
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.allowFullscreen = true;
     frame.referrerPolicy = "strict-origin-when-cross-origin";
+    loading.textContent = "正在載入影片…";
+    frame.addEventListener("load", () => {
+      if (frame.parentNode !== player) return;
+      loading.textContent = "";
+      frame.classList.add("is-ready");
+    });
     player.replaceChildren(frame);
   }
 

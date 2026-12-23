@@ -139,8 +139,8 @@
   margin: 1.25rem 0;
   padding: 0.9rem 0;
   list-style: none;
-  color: var(--heading);
-  font-weight: 700;
+  /* 這三項只是說明，不是連結：用內文顏色與字重。 */
+  color: var(--ink);
   border-block: 1px solid var(--line);
 }
 
@@ -150,7 +150,7 @@
   height: 1.3em;
   flex: none;
   fill: none;
-  stroke: var(--link);
+  stroke: var(--ink-soft);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;

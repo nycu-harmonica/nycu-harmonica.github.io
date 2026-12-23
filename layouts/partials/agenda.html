@@ -24,6 +24,15 @@
       <h3>{{ .title }}</h3>
       {{- $place := index (split .location ", ") 0 }}
       <p>{{ with .note }}<span class="agenda-note">{{ . }}</span>{{ end }}{{ if .tentative }}{{ else if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
+      {{- /* 每筆都有下一步：日期確定的可以加到自己的日曆，其他問題到 Discord 問。 */}}
+      <p class="agenda-actions">
+        {{- if not .tentative }}
+        {{- $dates := cond .all_day (printf "%s/%s" ($start.Format "20060102") (($end.AddDate 0 0 1).Format "20060102")) (printf "%s/%s" ($start.Format "20060102T150405") ($end.Format "20060102T150405")) }}
+        {{- $query := querify "action" "TEMPLATE" "text" .title "dates" $dates "ctz" "Asia/Taipei" "location" .location }}
+        <a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="把「{{ .title }}」加到我的 Google 日曆">加到日曆<span aria-hidden="true"> ↗</span></a>
+        {{- end }}
+        <a href="{{ "discord/" | relURL }}" aria-label="到 Discord 詢問「{{ .title }}」">到 Discord 詢問</a>
+      </p>
     </div>
   </li>
   {{- end }}

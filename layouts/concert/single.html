@@ -236,7 +236,7 @@
                 <img src="{{ .image | relURL }}" width="{{ .width }}" height="{{ .height }}" alt="" loading="lazy" fetchpriority="low" decoding="async">
               {{- end }}
               {{- if $s.youtube }}
-                <span class="concert-play-mark" aria-hidden="true">{{ $num }}</span>
+                <span class="concert-play-mark" aria-hidden="true"></span>
               {{- end }}
               {{- if or $s.youtube $s.cover }}</a>{{ end }}
               {{- if $hasCast }}
@@ -244,10 +244,9 @@
                 <summary>
               {{- end }}
                   <h4{{ if not $unordered }} id="song-{{ $e.id }}-{{ $number }}"{{ end }}>
-                    {{- with $num }}<span{{ if $s.youtube }} class="sr-only"{{ end }}>{{ . }} </span>{{ end }}
-                    <span class="concert-program__heading">
+                                        <span class="concert-program__heading">
                       {{- if $s.finale }}<span class="concert-program__tag">壓軸</span>{{ end }}{{ $title }}
-                      {{- with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}
+                      <span class="concert-program__line">{{ with $num }}<b>{{ . }}</b>{{ end }}{{ with $s.attribution }}<span class="concert-program__attribution">{{ . }}</span>{{ end }}</span>
                     </span>
                     {{- if $hasCast }}<span class="sr-only">，演出名單</span>{{ end }}
                   </h4>

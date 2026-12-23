@@ -172,6 +172,9 @@ const flows = {
     const ends = await page.evaluate(() => [document.querySelector('[data-video-step="-1"]').disabled, document.activeElement === document.querySelector('[data-video-step="1"]')]);
     check(first[0] !== second[0] && second[1].startsWith('2／') && back[0] === first[0] && ends.every(Boolean), 'home video steps', JSON.stringify([first, second, back, ends]));
     await page.keyboard.press('Escape');
+    await page.locator('[data-video-dialog]').waitFor({ state: 'hidden', timeout: 1000 }).catch(() => {});
+    // The player is removed in the close event, just after the dialog disappears.
+    await page.locator('[data-video-player] iframe').waitFor({ state: 'detached', timeout: 1000 }).catch(() => {});
     check(!(await page.locator('[data-video-dialog]').isVisible()) && !(await page.locator('[data-video-player] iframe').count()), 'home video closes and stops');
     await close();
   },
@@ -181,6 +184,14 @@ const flows = {
     await page.click('[data-chronology-tools] [data-kind="key"]');
     const shown = await page.locator('[data-chronology-event]:visible').count();
     check(shown > 5 && shown === await page.locator('.chronology-item.is-key').count(), 'chronology highlights', String(shown));
+    await close();
+  },
+  async 'every upcoming event offers a next step'() {
+    const { page, close } = await open('/');
+    const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));
+    const dates = rows.flatMap((row) => row.links).filter((href) => href.includes('calendar/render')).map((href) => new URL(href).searchParams.get('dates'));
+    check(rows.length > 0 && rows.every((row) => row.links.some((href) => href.endsWith('/discord/')) && row.links.some((href) => href.includes('calendar/render')) === !row.pending), 'event actions', JSON.stringify(rows.map((row) => row.links.length)));
+    check(dates.includes('20270104/20270108') && dates.includes('20270113T193000/20270113T220000'), 'add-to-calendar dates', dates.join(' '));
     await close();
   },
   async 'agenda hides past events and explains an empty calendar'() {
@@ -305,7 +316,7 @@ const flows = {
     const down = await bar();
     await page.mouse.wheel(0, -150);
     await page.waitForTimeout(300);
-    check(down < 60 && await bar() > 80, 'phone section bar folds down and comes back', `${Math.round(down)} ${Math.round(await bar())}`);
+    check(down < 70 && await bar() > 80, 'phone section bar folds down and comes back', `${Math.round(down)} ${Math.round(await bar())}`);
     await close();
   },
   async 'concert: show tabs by keyboard, video steps, close'() {

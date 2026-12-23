@@ -66,6 +66,8 @@
       <input class="discord-copy-url" aria-label="Discord 邀請連結" readonly hidden value="{{ $inviteURL }}">
     </div>
   </section>
+  {{- /* 有 JavaScript 時一開始就留好人數列和複製按鈕的位置，資料回來時卡片不會跳動。 */}}
+  <script>(function () { var card = document.querySelector("[data-discord-card]"); card.dataset.live = "loading"; card.querySelector("[data-copy-invite]").hidden = false; card.querySelector("[data-discord-status]").textContent = "正在取得 Discord 人數…"; })();</script>
 
 </div>
 {{ end }}

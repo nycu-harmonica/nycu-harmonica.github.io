@@ -103,6 +103,11 @@ def test_unsupported_rule_is_reported() -> None:
     assert result == {"complete": False, "events": [], "held": []}
 
 
+def test_titles_use_the_site_punctuation() -> None:
+    assert feeds.for_visitors("清大口琴社&交大竹韻口琴社聯合交換禮物🎁", "")["title"] == "清大口琴社 & 交大竹韻口琴社聯合交換禮物"
+    assert feeds.for_visitors("聯合社課/成發討論", "")["title"] == "聯合社課／成發討論"
+
+
 def test_notes_and_open_events() -> None:
     assert feeds.for_visitors("[揪聽]星夜音樂會（待公告）", "") == {"title": "星夜音樂會", "location": "", "tentative": True, "note": "揪團聆聽・時間待公告"}
     assert feeds.for_visitors("成果發表（地點待公告）", "") == {"title": "成果發表", "location": "", "note": "地點待公告"}

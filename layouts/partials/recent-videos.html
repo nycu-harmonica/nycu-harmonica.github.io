@@ -23,7 +23,7 @@
         <button class="dialog-close" type="submit" aria-label="關閉影片" autofocus>×</button>
       </form>
     </div>
-    <div class="donate-video-player" data-video-player></div>
+    <div class="donate-video-player"><p class="donate-video-loading" role="status" data-video-loading></p><div data-video-player></div></div>
     <div class="donate-video-controls">
       <button class="btn btn-small" type="button" data-video-step="-1">{{ partial "icon.html" (dict "name" "prev") }}<span>上一首</span></button>
       <span data-video-count role="status"></span>

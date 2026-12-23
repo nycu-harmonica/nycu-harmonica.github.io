@@ -133,6 +133,10 @@ def for_visitors(title: str, location: str) -> dict:
         notes.append(other[1] + "待公告")
     if notes:
         row["note"] = "・".join(notes)
+    # 標點和網站其他文字一致：& 兩側留空格、斜線用全形、不帶表情符號。
+    row["title"] = re.sub(r"\s*&\s*", " & ", row["title"])
+    row["title"] = re.sub(r"(?<=[\u4e00-\u9fff])/(?=[\u4e00-\u9fff])", "／", row["title"])
+    row["title"] = re.sub(r"\s*[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]+", "", row["title"]).strip()
     # 中文和英數之間留空格，和網站其他文字一致。
     row["title"] = re.sub(r"(?<=[\u4e00-\u9fff])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9])(?=[\u4e00-\u9fff])", " ", row["title"])
     return row

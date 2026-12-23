@@ -86,7 +86,7 @@
 .concert-page .brand-sub { color: var(--gold); }
 .concert-hero { scroll-margin-top: var(--header-height); }
 @container (width < 38rem) {
-  .concert-page :is(.header-inner, .brand) { min-height: 52px; }
+  .concert-page :is(.header-inner, .brand) { min-height: 4rem; }
 }
 @container (width < 23rem) {
   .concert-page .brand { gap: 6px; }
@@ -441,7 +441,7 @@
 .concert-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 @container (width < 37rem) {
   .concert-nav__sections { justify-content: space-between; gap: 0; }
-  .concert-nav a { padding-inline: 2px; }
+  .concert-nav a { padding-inline: 6px; }
   .concert-nav a:last-child { margin-left: 0; }
   .concert-nav span:not(.concert-nav__detail) { display: none; }
 }
@@ -675,7 +675,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px clamp(4px, 1.5vw, 12px);
+  gap: 6px clamp(8px, 2.5vw, 12px);
   padding-block: 3px 7px;
 }
 .concert-program__title { font-size: 1.375rem; letter-spacing: .08em; margin-right: auto; }
@@ -723,7 +723,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   width: var(--cover);
   height: var(--cover);
   border-radius: 7px;
-  /* 沒有專屬封面的曲目用海報的夜空到晚霞，和封面圖同一種外框與曲號列。 */
+  /* 沒有專屬封面的曲目用海報的夜空到晚霞，和封面圖同一種外框。 */
   background:
     repeating-linear-gradient(90deg, #fff6e540 0 2px, transparent 2px 6px) 50% 22% / 74% 30% no-repeat,
     linear-gradient(160deg, hsl(var(--hue, 235) 42% 32%), hsl(calc(var(--hue, 235) + 40) 52% 62%));
@@ -737,22 +737,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   height: 100%;
   object-fit: cover;
 }
-.concert-program__cover .concert-play-mark {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  width: 100%;
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  padding-inline: 3px;
-  background: #141632e6;
-  color: white;
-  font: 700 .875rem/1.4 var(--concert-sans);
-  font-variant-numeric: tabular-nums;
-}
-.concert-program__cover .concert-play-mark::before { order: 1; margin: 0; border-width: 5px 0 5px 8px; }
-.concert-program__listen:is(:hover, :focus-visible, :active) .concert-play-mark { background: var(--rose); color: white; }
+/* 播放鈕是封面中央的獨立圓鈕；右側箭號只負責展開名單。 */
+.concert-program__cover .concert-play-mark { place-self: center; width: 28px; height: 28px; border: 1.5px solid #fffdf2; background: #141632d9; }
+.concert-program__cover .concert-play-mark::before { border-width: 5px 0 5px 8px; }
+.concert-program__listen:is(:hover, :focus-visible, :active) .concert-play-mark { background: var(--rose); }
 .concert-program__listen:hover { text-decoration: none; }
 .concert-page .concert-program__listen:focus-visible, .concert-cast summary:focus-visible, .concert-program__toggle:focus-visible {
   outline: 2px solid var(--rose);
@@ -761,7 +749,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 }
 .concert-page .concert-program__jump:focus-visible { border-radius: 999px; }
 .concert-program__heading { word-break: keep-all; text-wrap: pretty; }
-.concert-program__attribution { display: block; word-break: normal; font-size: .9375rem; font-weight: 400; color: var(--ink-soft); }
+/* 曲號和作曲者同一行，封面只留圖與播放鈕。 */
+.concert-program__line { display: block; }
+.concert-program__line b { margin-right: .5em; color: var(--rose); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.concert-program__attribution { word-break: normal; font-size: .9375rem; font-weight: 400; color: var(--ink-soft); }
 .concert-program__tag { margin-right: .5em; font-size: .9375rem; color: var(--rose); }
 /* 播放連結和原生展開鈕是同層的兩個觸控區。展開後文字可使用整列寬度。 */
 .concert-program__cover + .concert-cast summary,
@@ -803,6 +794,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   .concert-page .concert-wrap:has(.concert-panel) { padding-inline: 12px; }
 }
 .concert-index { display: none; }
+.concert-index summary { display: flex; align-items: center; gap: 10px; list-style: none; }
+.concert-index summary::-webkit-details-marker { display: none; }
+.concert-index summary::after { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.concert-index[open] summary::after { transform: translateY(2px) rotate(225deg); }
 @container (width < 19rem) {
   /* 一行放不下曲名和名單按鈕時，也能依曲號直達。 */
   .concert-index { display: block; margin-bottom: 8px; }
@@ -816,8 +811,6 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   .concert-recording { flex-direction: column; }
   .concert-recording__thumbnail { width: 100%; flex-basis: auto; }
   .concert-program li { --cover: max(44px, 2rem); }
-  .concert-program__cover .concert-play-mark { flex-direction: column-reverse; font-size: .8125rem; }
-  .concert-program__cover .concert-play-mark { height: 100%; background: #141632bf; }
   .concert-program__parts > div { grid-template-columns: 1fr; }
 }
 
