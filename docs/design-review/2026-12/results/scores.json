@@ -1529,5 +1529,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "19d348c342fc6bd4fdf98ce8a86a9d17aa0a55ca"
+ },
+ {
+  "round": "14",
+  "set": "r14",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.6,
+     "色彩": 9.0,
+     "間距與版面": 8.6,
+     "一致性": 8.6,
+     "資訊密度": 8.5,
+     "導覽": 8.6,
+     "狀態與回饋": 8.8,
+     "響應式": 8.9,
+     "文案": 8.6,
+     "無障礙": 8.7,
+     "動畫與轉場": 8.5
+    },
+    "issues": [
+     "chronology-error 備份日期寫 2026/11/17，清單卻有 11/24、12/04、12/08 的紀錄",
+     "concert 主導覽與頁內導覽各有一個「支持竹韻」，同名不同去處",
+     "home desktop 近期動態 6 張中有 5 張是《竹夢初聲》圖卡，與上方橫幅重複",
+     "頁首「加入社團」在不同頁有金底、外框、白底三種樣式",
+     "站內日期格式多種並存，首頁跨年活動沒有年份",
+     "donate desktop 捐款卡右半空白，三種支持方式版型不一",
+     "捐款步驟需離開表單匯款再回來，手機上容易中斷",
+     "concert-shows 19 首中有 8 首共用同一張漸層封面，白底封面融進卡片",
+     "concert-shows-nthu desktop 第 09 首右側留空，雙欄順序在結尾斷掉",
+     "chronology-jump 減少動態時失去定位底色提示",
+     "concert-player 開啟與換曲時載入文字和播放器疊影",
+     "200% 文字的問答送出後個資提醒消失，自己的問題捲出畫面",
+     "site-guide「編年史的重要紀事」內容與「來源與更新方式」欄名不符",
+     "chronology mobile 來源連結字小、可點高度偏矮",
+     "影片視窗 mobile 的「在 YouTube 開啟」落到第二行靠右，控制列失衡"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "9120fe10d2240991900ba017b248b9a9331d8afa"
  }
 ]
