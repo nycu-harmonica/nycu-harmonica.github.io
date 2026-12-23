@@ -36,6 +36,8 @@
 </div>
 <script type="application/json" data-chronology-notes data-highlights="{{ delimit $keys " " }}">{{ $notes | jsonify | safeJS }}</script>
 <div class="chronology-layout">
+{{- /* 手機用原生選單跳年代，和上方「篩選類型」的按鈕分開；選項由 chronology.js 依目前筆數填入。 */}}
+<label class="chronology-jump" data-chronology-jump hidden>跳到年代<select></select></label>
 <nav class="chronology-decades" aria-label="跳到年代" data-chronology-decades>
   {{- range $decade := $decades }}
   {{- $count := 0 }}{{ range $sorted }}{{ if eq (substr .sort_date 0 3) $decade }}{{ $count = add $count 1 }}{{ end }}{{ end }}

@@ -158,7 +158,7 @@ const flows = {
     await close();
   },
   async 'chronology decades: jump, current mark, live render equals static'() {
-    const { page, close } = await open('/chronology/');
+    const { page, close } = await open('/chronology/', { width: 820, height: 1180 });
     const live = await page.locator('.chronology-item').count();
     const mode = await page.locator('[data-sheet-status]').getAttribute('data-sheet-mode');
     await page.locator('[data-chronology-decades] a', { hasText: '1990' }).click();
@@ -223,21 +223,36 @@ const flows = {
     check(state[0] === 'offline' && state[1] === true && state[2] === '' && await page.locator('[data-discord-join]').isVisible(), 'Discord without its script', JSON.stringify(state));
     await close();
   },
-  async 'chronology decades are all in view on a phone and shrink once stuck'() {
+  async 'phones jump between decades with one select that follows the page'() {
     const { page, close } = await open('/chronology/', { width: 390, height: 844 });
-    const row = () => page.evaluate(() => { const n = document.querySelector('[data-chronology-decades]'); const r = n.getBoundingClientRect(); return { height: Math.round(r.height), hidden: [...n.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().right > innerWidth).length, page: document.documentElement.scrollHeight }; });
-    const top = await row();
-    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
-    await page.waitForTimeout(200);
-    const stuck = await row();
+    const jump = page.locator('[data-chronology-jump] select');
+    const first = await page.evaluate(() => ({ options: [...document.querySelectorAll('[data-chronology-jump] option')].map((o) => o.textContent), links: document.querySelector('[data-chronology-decades]').offsetHeight, record: Math.round(document.querySelector('.chronology-item').getBoundingClientRect().top) }));
+    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.record < 500, 'decade select', JSON.stringify(first));
+    for (const decade of ['1980', '1980', '1970']) {
+      await jump.selectOption(`decade-${decade}`);
+      await page.waitForTimeout(300);
+      const seen = await page.evaluate((d) => [document.querySelector(`#decade-${d} h2`).getBoundingClientRect().top, document.querySelector('[data-chronology-jump]').getBoundingClientRect().bottom], decade);
+      check(seen[0] >= seen[1] - 1 && seen[0] < 300, `select lands on ${decade}`, seen.map(Math.round).join(' '));
+    }
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForTimeout(200);
-    const back = await row();
-    check(top.hidden === 0 && stuck.height < 70 && Math.abs(stuck.page - top.page) <= 1 && back.height === top.height, 'chronology decade row', JSON.stringify([top, stuck, back]));
-    await page.locator('[data-chronology-decades] a[href="#decade-1980"]').click();
-    await page.waitForTimeout(400);
-    const seen = await page.evaluate(() => [document.querySelector('#decade-1980 h2').getBoundingClientRect().top, document.querySelector('[data-chronology-decades]').getBoundingClientRect().bottom]);
-    check(seen[0] >= seen[1] - 1 && seen[0] < 300, 'decade jump lands below the row', seen.map(Math.round).join(' '));
+    check(await jump.inputValue() === 'decade-2020', 'select follows scrolling');
+    await page.fill('[data-chronology-search]', '四重奏');
+    check(await jump.locator('option:disabled').count() > 0, 'empty decades cannot be chosen');
+    await close();
+  },
+  async 'syncing the chronology does not move the page on a phone'() {
+    // The page only counts as loaded once the sheet has answered, so put the two states in by hand.
+    const { page, close } = await open('/chronology/', { width: 390, height: 844 });
+    const at = (mode) => page.evaluate((mode) => { document.querySelector('[data-sheet-status]').dataset.sheetMode = mode; return [document.querySelector('[data-chronology-search]'), document.querySelector('.chronology-item')].map((n) => Math.round(n.getBoundingClientRect().top)); }, mode);
+    const loading = await at('loading'), live = await at('live');
+    check(String(loading) === String(live), 'chronology sync keeps its place', `${loading} ${live}`);
+    await close();
+  },
+  async 'an event without a date shows no day'() {
+    const { page, close } = await open('/');
+    const text = await page.locator('[data-agenda-item]', { hasText: '時間地點待公告' }).locator('.agenda-date').innerText();
+    check(text.replace(/\s+/g, '') === '2027年3月日期未定', 'undated event', text.replace(/\s+/g, ' '));
     await close();
   },
   async 'a failed donation form keeps a way to open it when folded'() {
@@ -261,13 +276,6 @@ const flows = {
     await page.click('#nav-toggle');
     await page.waitForTimeout(300);
     check(await page.evaluate(() => getComputedStyle(document.querySelector('.site-header'), '::after').opacity) === '1', 'scrim on the folded desktop menu');
-    await close();
-  },
-  async 'a short window leaves the decade row alone'() {
-    const { page, close } = await open('/chronology/', { width: 500, height: 400 });
-    await page.evaluate(() => scrollTo({ top: document.querySelector('[data-chronology-decades]').getBoundingClientRect().top + scrollY - 20, behavior: 'instant' }));
-    await page.waitForTimeout(200);
-    check(!(await page.locator('[data-chronology-decades].is-stuck').count()), 'decade row in a short window');
     await close();
   },
   async 'opening the calendar brings its loading state into view'() {

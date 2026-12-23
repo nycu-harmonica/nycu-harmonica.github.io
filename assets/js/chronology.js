@@ -13,6 +13,8 @@
   var frame = 0;
 
   var more = tools.querySelector('[data-chronology-more]');
+  var jumpBox = document.querySelector('[data-chronology-jump]');
+  var jump = jumpBox.querySelector('select');
 
   function decades() { return document.querySelector('[data-chronology-decades]'); }
 
@@ -39,6 +41,7 @@
     found.textContent = filtered ? '符合 ' + shown + '／' + items.length + ' 筆' : '共 ' + items.length + ' 筆';
     found.toggleAttribute('data-filtered', filtered);
     none.hidden = shown > 0;
+    listDecades();
     mark();
   }
 
@@ -62,27 +65,35 @@
     root.querySelectorAll('.chronology-decade:not([hidden])').forEach(function (section) {
       if (!current || section.getBoundingClientRect().top <= 200) current = section;
     });
-    var row = decades();
-    // 手機：開頭用兩列列出所有年代，貼到頁首下方後縮成一列；空出來的高度補成外距，內容不會跳動。
-    var phone = window.matchMedia('(max-width: 639px)').matches;
-    var stuck = phone && getComputedStyle(row).position === 'sticky' && row.parentElement.getBoundingClientRect().top + 16 < document.querySelector('.site-header').offsetHeight;
-    var changed = stuck !== row.classList.contains('is-stuck');
-    if (changed) {
-      var before = row.offsetHeight;
-      row.style.marginBottom = '';
-      row.classList.toggle('is-stuck', stuck);
-      if (stuck) row.style.marginBottom = (before - row.offsetHeight) + 'px';
-    }
-    row.querySelectorAll('a').forEach(function (link) {
-      // 手機的年代列可以橫向捲動，讓目前的年代一直看得到。
-      if (current && link.getAttribute('href') === '#' + current.id && (changed || !link.hasAttribute('aria-current')) && row.scrollWidth > row.clientWidth) {
-        row.scrollLeft += link.getBoundingClientRect().left - row.getBoundingClientRect().left - 20;
-      }
+    decades().querySelectorAll('a').forEach(function (link) {
       if (current && link.getAttribute('href') === '#' + current.id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
+    if (current) jump.value = current.id;
   }
 
+  // 手機的年代選單：列出每個年代與符合的筆數，沒有符合紀錄的不能選。
+  function listDecades() {
+    var options = Array.from(root.querySelectorAll('.chronology-decade')).map(function (section) {
+      var count = section.querySelectorAll('[data-chronology-event]:not([hidden])').length;
+      var option = document.createElement('option');
+      option.value = section.id;
+      option.textContent = section.querySelector('h2').textContent + '（' + count + ' 筆）';
+      option.disabled = !count;
+      return option;
+    });
+    jump.replaceChildren.apply(jump, options);
+  }
+
+  jump.addEventListener('change', function () {
+    var section = document.getElementById(jump.value);
+    if (!section) return;
+    document.documentElement.style.scrollBehavior = 'auto';
+    // 同一個年代再選一次時網址不會變，直接捲過去。
+    if (window.location.hash === '#' + section.id) section.scrollIntoView();
+    else window.location.hash = section.id;
+    window.setTimeout(function () { document.documentElement.style.scrollBehavior = ''; }, 200);
+  });
   search.addEventListener('input', apply);
   kinds.forEach(function (button) { button.addEventListener('click', function () { choose(button.dataset.kind); }); });
   root.querySelector('[data-chronology-reset]').addEventListener('click', function () {
@@ -91,7 +102,6 @@
     search.focus();
   });
   document.addEventListener('chronology:render', apply);
-  window.addEventListener('resize', mark);
   // 文字放大時類型與年代會佔滿好幾排，先收起來，第一筆紀錄就在畫面裡。
   more.addEventListener('click', function () {
     var open = more.getAttribute('aria-expanded') !== 'true';
@@ -111,5 +121,6 @@
   });
 
   tools.hidden = false;
+  jumpBox.hidden = false;
   apply();
 })();

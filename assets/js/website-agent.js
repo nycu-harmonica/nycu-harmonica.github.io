@@ -337,9 +337,10 @@
     var trigger = event.currentTarget.closest('.site-nav') && document.getElementById('nav-toggle');
     if (trigger && trigger.offsetParent) {
       // 選單直接收掉，不和升起的視窗疊在一起。
-      var menu = document.getElementById('site-nav');
-      menu.style.transition = 'none';
-      window.setTimeout(function () { menu.style.transition = ''; }, 300);
+      // 選單自己的遮罩也同時拿掉，兩層遮罩疊在一起會先暗一下再變亮。
+      var header = document.querySelector('.site-header');
+      header.classList.add('is-instant');
+      window.setTimeout(function () { header.classList.remove('is-instant'); }, 300);
       dialog.addEventListener('close', function () { trigger.focus(); }, { once: true });
     }
     if (typeof dialog.showModal === 'function') dialog.showModal();

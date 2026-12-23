@@ -214,6 +214,7 @@ p, li, dd { text-wrap: pretty; }
    高度扣掉頁首，收起時也不會把很短的頁面撐出捲動空間；不限寬度，桌面放大文字改用摺疊選單時同樣有效。 */
 .site-header::after { content: ""; position: absolute; z-index: -1; inset: 100% 0 auto; height: calc(100vh - 100%); background: rgba(4, 24, 31, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.18s ease-out; }
 .site-header:has(.site-nav.open)::after { opacity: 1; }
+.site-header.is-instant::after, .site-header.is-instant .site-nav { transition: none; }
 .site-nav {
   position: absolute;
   inset: 100% 0 auto;
@@ -351,6 +352,7 @@ p, li, dd { text-wrap: pretty; }
 .agenda-date { display: grid; justify-items: start; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.4; }
 .agenda-date b { color: var(--heading); font-size: 1.75rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .agenda-date i { font-style: normal; }
+.agenda-date b small { font-size: 0.6em; }
 .agenda h3 { margin: 0; font-size: 1.12rem; line-height: 1.5; text-wrap: pretty; }
 .agenda-body p { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0.15rem 0 0; color: var(--ink-soft); }
 .agenda .is-now .agenda-body p:not(.agenda-actions)::before { content: "進行中"; padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-weight: 700; }
@@ -876,16 +878,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .donate-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .donate-card-main { grid-column: 1 / -1; padding: 1.75rem 2rem; }
   .donate-card-main { padding: 1.75rem 2rem; }
-  /* 步驟在左、兩種打開方式在右；表單展開時佔滿下一列。 */
-  @supports selector(::details-content) {
-    .donate-card-main { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; column-gap: 3rem; }
-    .donate-card-main h3 { grid-column: 1; }
-    .donate-card-main ol { grid-column: 1; margin-bottom: 0; }
-    .donate-card-main .donate-card-actions { display: contents; }
-    .donate-card-main .donate-card-actions > .btn { grid-column: 2; grid-row: 1 / span 1; }
-    .donate-card-main .donate-inline > summary { grid-column: 2; grid-row: 2; align-self: start; width: auto; justify-content: center; margin-top: 0.9rem; }
-    .donate-card-main .donate-inline::details-content { grid-column: 1 / -1; grid-row: 3; margin-top: 1.5rem; }
-  }
+  /* 三個步驟橫排，兩種開啟方式緊接在下面，卡片不留大片空白。 */
+  .donate-card-main ol { grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 1.5rem; width: 100%; }
   /* 桌面限制高度，表單在框內捲動，下面的捐琴與合作不會被推到很遠。 */
   .donate-frame { height: 44rem; }
 }
@@ -1098,14 +1092,17 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-decade-count { display: none; }
 }
 @media (max-width: 639px) {
-  /* 所有年代排成四欄兩列並標出筆數，較早的年代不用橫滑就看得到；捲動後只固定一列。 */
-  .chronology-decades { display: grid; grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; overflow: visible; }
-  .prose .chronology-decades a { padding-inline: 0; border-color: var(--line-strong); gap: 0.3rem; }
-  .chronology-decade-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .chronology-decade-count { display: inline; }
-  .chronology-decades.is-stuck { display: flex; overflow-x: auto; }
-  .prose .chronology-decades.is-stuck a { padding-inline: 0.9rem; }
+  /* 年代改用選單：一列就放得下，也不會和類型篩選的按鈕混在一起。沒有 JavaScript 時仍用連結。 */
+  .chronology-jump:not([hidden]) + .chronology-decades { display: none; }
+  .chronology-jump:not([hidden]) { display: flex; }
+  /* 讀取中時在筆數的位置顯示，不另佔一列，同步完成後內容不會位移。 */
+  .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="loading"] { display: none; }
+  .prose:has(> .data-status[data-sheet-mode="loading"]) .chronology-found { font-size: 0; }
+  .prose:has(> .data-status[data-sheet-mode="loading"]) .chronology-found::after { content: "同步中…"; font-size: 0.95rem; }
 }
+.chronology-jump { display: none; position: sticky; z-index: 5; top: 4rem; align-items: center; gap: 0.75rem; margin: 0.75rem -1.25rem 0; padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-weight: 700; }
+.chronology-jump select { flex: 1; min-width: 0; min-height: 44px; padding: 0 0.75rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--heading); font: inherit; }
+.chronology-jump select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .chronology-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1rem 0 0; }
 .chronology-search { flex: 1 1 15rem; max-width: 22rem; }
 .chronology-search input { min-width: 0; font-size: 1rem; width: 100%; min-height: 48px; padding: 0 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; }
@@ -1130,7 +1127,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 }
 .chronology-more { display: none; }
 .is-tight.is-narrow .chronology-more { display: inline-flex; }
-.is-tight.is-narrow .page-body:not(.is-filtering) :is(.chronology-kinds, .chronology-decades) { display: none; }
+.is-tight.is-narrow .page-body:not(.is-filtering) :is(.chronology-kinds, .chronology-decades, .chronology-jump) { display: none; }
 .prose .chronology-after { display: inline-flex; align-items: center; min-height: 1.6rem; font-size: 0.92rem; font-weight: 700; }
 .prose .chronology-after::after { content: "\00a0→"; }
 .chronology-none { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
@@ -1191,8 +1188,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-context { color: var(--ink-soft); font-size: 0.92rem; }
 .chronology-source { display: inline-block; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 400; line-height: 1.4; }
 .prose a.chronology-source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-/* 底線只畫在文字下，箭頭不加。 */
-.chronology-source::after { content: "\00a0↗"; display: inline-block; }
+/* 箭頭和文字連在一起，不會單獨掉到下一行，底線也不中斷。 */
+.chronology-source::after { content: "\2060\00a0\2060↗"; }
 .chronology-source:is(:hover, :focus-visible) { color: var(--link); text-decoration: underline; }
 @media (min-width: 700px) {
   /* 日期、敘述、來源各占固定一欄，來源一律從同一條線開始。 */
@@ -1308,6 +1305,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   text-align: center;
 }
 .website-agent-loading p { margin: 0; }
+/* 很快就載入完成時不顯示文字，避免只閃一下。 */
+.website-agent-loading:has(.website-agent-help[hidden]) { animation: agent-loading-late 0.3s; }
+@keyframes agent-loading-late { from, 90% { opacity: 0; } to { opacity: 1; } }
 .website-agent-help { display: grid; justify-items: center; gap: 1rem; }
 .website-agent-help ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; margin: -0.75rem 0 0; padding: 0; list-style: none; }
 .website-agent-help a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; }
@@ -1470,7 +1470,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 
 /* ---------- 文字放大、畫面很窄或很矮 ---------- */
 /* assets/js/site.js 依視窗與目前字級加上 is-tight：固定列改為跟著捲走，並排改成上下排。 */
-.is-tight .site-header, .is-tight .chronology-decades { position: static; }
+.is-tight .site-header, .is-tight :is(.chronology-decades, .chronology-jump) { position: static; }
 .is-tight .site-header { position: relative; }
 .is-tight .container { padding-inline: 1rem; }
 .is-tight .header-inner { min-height: 0; }
