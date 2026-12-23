@@ -288,8 +288,8 @@ p, li, dd { text-wrap: pretty; }
 .btn-large { min-height: 52px; padding: 0.7rem 1.6rem; font-size: 1.05rem; }
 .btn-small { min-height: 40px; padding: 0.35rem 1rem; font-size: 0.92rem; }
 .header-join { margin-inline: auto 0.4rem; padding-inline: 0.9rem; white-space: nowrap; }
-.header-join[aria-current] { position: relative; }
-.header-join[aria-current]::after { content: ""; position: absolute; right: 1rem; bottom: -8px; left: 1rem; height: 3px; border-radius: 2px; background: var(--amber-400); }
+/* 目前就在加入社團頁：按鈕反白，和導覽列其他項目一樣用底色標示。 */
+.header-join[aria-current], .header-join[aria-current]:hover { border-color: #fff; background: #fff; color: #0f4c5c; }
 @media (min-width: 1080px) {
   .header-join { order: 1; margin-inline: 0.6rem 0; min-height: 44px; padding-inline: 1.2rem; }
 }
@@ -367,7 +367,16 @@ p, li, dd { text-wrap: pretty; }
 .agenda-full summary::before, .donate-inline summary::before { content: ""; width: 0.55rem; height: 0.55rem; margin: 0 0.2rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.15s; }
 details:not([open]) > summary .when-open, details[open] > summary .when-closed { display: none; }
 .agenda-full[open] summary::before, .donate-inline[open] summary::before { transform: rotate(45deg); }
-.agenda-past + .agenda-full { margin-top: -0.75rem; }
+/* 兩個展開鈕並排，內容展開在下一列，佔滿整個寬度。 */
+.agenda-folds { display: flex; flex-wrap: wrap; gap: 0 2rem; }
+.agenda-folds > details { flex: 0 0 100%; }
+@media (min-width: 640px) {
+  @supports selector(::details-content) {
+    .agenda-folds > details { display: contents; }
+    .agenda-folds > details::details-content { order: 1; flex: 0 0 100%; min-width: 0; }
+    .agenda-folds > details:not([open])::details-content { display: none; }
+  }
+}
 .agenda-months { display: grid; gap: 1.5rem 3rem; padding: 0.5rem 0 1.25rem; }
 .agenda-months section { break-inside: avoid; }
 @media (min-width: 960px) { .agenda-months { display: block; columns: 2; column-gap: 3rem; } .agenda-months section { margin-bottom: 1.5rem; } }
@@ -377,7 +386,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .agenda-days { color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
 .agenda-months b { font-weight: 650; }
 .agenda-months small { display: block; color: var(--ink-soft); font-size: 0.92rem; }
-.agenda-months .agenda-note { display: inline-block; margin-inline: 0.5rem 0; text-decoration: underline; }
+.agenda-months .agenda-note { display: inline-block; margin: 0; text-decoration: underline; }
 .agenda-full .calendar-note { margin: 0 0 0.75rem; }
 
 /* ---------- Sections ---------- */
@@ -428,6 +437,10 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .home-about { display: grid; gap: 1.25rem 3rem; align-items: start; }
 .home-about .prose { max-width: var(--content); }
 .home-about .prose p { margin: 0.65rem 0 0.25rem; }
+.home-about-points { margin: 1.1rem 0 0.75rem; border-top: 1px solid var(--line); }
+.home-about-points > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.home-about-points dt { color: var(--heading); font-weight: 750; }
+.home-about-points dd { margin: 0; }
 .home-about > img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-lg); }
 @media (min-width: 760px) {
   .home-about { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
@@ -717,6 +730,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .donate-milestones li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 0.6rem; padding-block: 0.7rem; border-top: 1px solid var(--line); }
 .donate-milestones time { color: var(--amber-ink); font-weight: 750; font-variant-numeric: tabular-nums; }
 .donate-milestones p { margin: 0; }
+.donate-milestones strong { display: block; color: var(--heading); }
 .donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .donate-concert img { display: block; width: 100%; height: auto; }
 .donate-concert > span { display: block; padding: 0.75rem 1rem; font-weight: 750; }
@@ -1051,12 +1065,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-decade-count { display: none; }
 }
 @media (max-width: 639px) {
-  /* 年份前面標明「年代」，不會誤讀成單一年份。 */
-  .chronology-decades::before { content: "年代"; align-self: center; color: var(--ink-soft); font-size: 0.92rem; font-weight: 700; }
-  .chronology-decade-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .chronology-decades { gap: 0.15rem; }
-  .prose .chronology-decades a { border-color: transparent; border-radius: 0.6rem; background: none; font-size: 0.92rem; }
-  .prose .chronology-decades a[aria-current] { border-color: var(--link); background: var(--brand-100); }
+  /* 年代用和類型相同的膠囊，一列放不下就橫向捲動，露出半顆表示後面還有。 */
+  .chronology-decades { display: flex; gap: 0.45rem; overflow-x: auto; }
+  .prose .chronology-decades a { padding-inline: 0.95rem; border-color: var(--line-strong); }
+  .prose .chronology-decades a[aria-current] { border-color: var(--heading); background: var(--heading); color: var(--bg); box-shadow: none; }
 }
 .chronology-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1rem 0 0; }
 .chronology-search { flex: 1 1 15rem; max-width: 22rem; }
@@ -1072,8 +1084,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-search { flex-basis: 100%; max-width: none; }
   .chronology-kinds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 0.35rem; }
   .chronology-kinds button { padding: 0; }
-  /* 筆數固定留一行，套用篩選時年代列不會被往下推；讀取成功時不另外顯示狀態。 */
-  .chronology-found { width: 100%; }
+  /* 筆數放在搜尋欄右側，不另佔一列，篩選時也不會推動下面的內容；讀取成功時不另外顯示狀態。 */
+  .chronology-tools { position: relative; }
+  .chronology-search input { padding-right: 8rem; }
+  .prose .chronology-found { position: absolute; top: 0; right: 1.1rem; line-height: 48px; font-size: 0.95rem; pointer-events: none; }
   .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
 .chronology-more { display: none; }
@@ -1133,6 +1147,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-date-note { color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .chronology-event-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0.55rem 0; }
 .prose .chronology-event-statement, .chronology-event-statement { display: block; margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.6; }
+.chronology-context { color: var(--ink-soft); font-size: 0.92rem; }
 .chronology-source { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
 .prose a.chronology-source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .chronology-source::after { content: "\00a0↗"; }
@@ -1141,7 +1156,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 日期、敘述、來源各占固定一欄，來源一律從同一條線開始。 */
   .chronology-event-body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 0 1.5rem; border-bottom: 1px solid var(--line); }
   .chronology-event-statement { grid-column: 1; grid-row: 1; }
-  .prose .chronology-after { grid-column: 1; grid-row: 2; justify-self: start; }
+  .prose .chronology-after { grid-column: 1; grid-row: 3; justify-self: start; }
+  .chronology-context { grid-column: 1; grid-row: 2; }
   .chronology-source { grid-column: 2; grid-row: 1; justify-self: start; }
   .chronology-item:last-of-type .chronology-event-body { border-bottom: 0; }
   .chronology-source { flex: none; min-height: 1.6rem; padding-block: 0.05rem; }
@@ -1164,7 +1180,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-item { grid-template-columns: auto minmax(0, 1fr); padding-left: 1.75rem; }
   .chronology-event-body { display: contents; }
   .chronology-event-statement { grid-column: 1 / -1; grid-row: 2; padding-bottom: 0.7rem; }
-  .prose .chronology-after { grid-column: 1 / -1; grid-row: 3; justify-self: start; min-height: 32px; margin: -0.35rem 0 0.7rem; }
+  .chronology-context { grid-column: 1 / -1; grid-row: 3; margin: -0.5rem 0 0.7rem; }
+  .prose .chronology-after { grid-column: 1 / -1; grid-row: 4; justify-self: start; min-height: 32px; margin: -0.35rem 0 0.7rem; }
   .chronology-source { display: block; min-height: 0; text-align: right; grid-row: 1; grid-column: 2; justify-self: end; align-self: baseline; padding: 0.55rem 0; font-size: 0.88rem; line-height: 1.6; }
   .chronology-event-time { align-self: baseline; }
   .chronology-event-time { padding-top: 0.55rem; text-align: left; }
@@ -1424,6 +1441,8 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .chronology-item.is-key .chronology-event-statement { font-size: 1rem; }
 .is-tight.is-narrow .agenda-months li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .is-tight.is-narrow .chronology-kinds { display: flex; flex-wrap: wrap; }
+.is-tight.is-narrow .chronology-search input { padding-right: 1rem; }
+.is-tight.is-narrow .prose .chronology-found { position: static; line-height: 1.6; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
 .is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; }
@@ -1434,11 +1453,13 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .data-status { display: block; }
 .is-tight.is-narrow .data-status :is(a, .link-button) { display: block; min-height: 0; margin: 0.3rem 0 0; }
 .is-tight.is-narrow .prose .chronology-after { display: inline; }
+.is-tight.is-narrow .chronology-source { font-size: 0.84rem; }
 .is-tight.is-narrow .hero-title-line { font-size: min(1.75rem, 17vw); letter-spacing: 0; white-space: normal; }
 .is-tight.is-narrow :is(.page-hero h1, .about-hero h1, .donate-hero h1, .not-found h1) { font-size: 1.55rem; }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }
 .is-tight.is-narrow :is(.section, .page-hero, .hero-copy) { padding-block: 1.25rem; }
-.is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section) { padding: 0.75rem; }
+.is-tight.is-narrow :is(.join-path, .donate-card-main, .about-activities > div, .about-actions > section) { padding: 0.75rem; }
+.is-tight.is-narrow .home-about-points > div { grid-template-columns: minmax(0, 1fr); }
 .is-tight.is-narrow .hero-facts dd { font-size: 1rem; }
 .is-tight.is-narrow .join-path dd strong { font-size: 0.9rem; }
 .is-tight.is-narrow :is(.footer-col ul, .footer-links) { grid-template-columns: minmax(0, 1fr); }

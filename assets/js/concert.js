@@ -207,8 +207,9 @@
       loading.textContent = "正在載入影片…";
       frame.addEventListener("load", function () {
         if (frame.parentNode !== player) return;
-        loading.textContent = "";
         frame.classList.add("is-ready");
+        // 播放器淡入後才拿掉文字，換曲時不會整塊變黑。
+        window.setTimeout(function () { if (frame.parentNode === player) loading.textContent = ""; }, 200);
       });
       player.replaceChildren(frame);
       steps.forEach(function (button) {
@@ -425,13 +426,22 @@
     var lastY = window.scrollY;
     var canCollapse = false;
 
-    // 上捲時主選單會回來，錨點一律預留兩列高度。短距離抖動不切換。
+    var holdUntil = Date.now() + 1500;
+
+    // 主選單一直都在；往下讀時只收起段落列，上捲或跳到段落時回來。錨點一律預留兩列高度，短距離抖動不切換。
+    function hold() {
+      holdUntil = Date.now() + 1200;
+      document.body.classList.remove("concert-bar-folded");
+    }
+    document.addEventListener("click", function (event) {
+      if (event.target.closest('a[href^="#"]')) hold();
+    });
     function onScroll() {
       var y = Math.max(0, window.scrollY);
+      if (Date.now() < holdUntil) lastY = y;
       if (canCollapse && Math.abs(y - lastY) >= 12) {
-        var hide = y > lastY && sections[0].getBoundingClientRect().top <= offset &&
-          !header.contains(document.activeElement) && toggle.getAttribute("aria-expanded") !== "true";
-        document.body.classList.toggle("concert-nav-only", hide);
+        var hide = y > lastY && sections[0].getBoundingClientRect().top <= offset && !nav.contains(document.activeElement);
+        document.body.classList.toggle("concert-bar-folded", hide);
         lastY = y;
       }
       update();
@@ -455,14 +465,14 @@
       offset = getComputedStyle(header).position === "sticky" ? height : 0;
       var sticky = getComputedStyle(nav).position === "sticky";
       canCollapse = sticky && offset > 0 && window.innerWidth < 600;
-      if (!canCollapse) document.body.classList.remove("concert-nav-only");
+      if (!canCollapse) document.body.classList.remove("concert-bar-folded");
       if (sticky) offset += nav.offsetHeight;
       document.body.style.setProperty("--tabs-height", tabs.offsetHeight + "px");
       document.body.style.setProperty("--nav-offset", offset + "px");
       update();
     }
-    header.addEventListener("focusin", function () {
-      document.body.classList.remove("concert-nav-only");
+    nav.addEventListener("focusin", function () {
+      document.body.classList.remove("concert-bar-folded");
     });
     document.querySelector("main").addEventListener("focusin", function (event) {
       var target = event.target;

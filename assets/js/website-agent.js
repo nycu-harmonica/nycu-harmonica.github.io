@@ -349,6 +349,10 @@
     // 從手機選單打開時，選單已經收起，關閉視窗後把焦點還給選單鈕。
     var trigger = event.currentTarget.closest('.site-nav') && document.getElementById('nav-toggle');
     if (trigger && trigger.offsetParent) {
+      // 選單直接收掉，不和升起的視窗疊在一起。
+      var menu = document.getElementById('site-nav');
+      menu.style.transition = 'none';
+      window.setTimeout(function () { menu.style.transition = ''; }, 300);
       dialog.addEventListener('close', function () { trigger.focus(); }, { once: true });
     }
     if (typeof dialog.showModal === 'function') dialog.showModal();

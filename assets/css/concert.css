@@ -414,10 +414,9 @@
   color: var(--cream);
   box-shadow: inset 0 1px 0 #f8d9a338;
 }
-.concert-nav-only :is(.site-header, .concert-nav) { translate: 0 calc(-1 * var(--header-height)); }
+.concert-bar-folded .concert-nav { translate: 0 -100%; visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) and (max-width: 599px) {
-  .concert-page :is(.site-header, .concert-nav) { transition: translate .16s ease-out; }
-  .concert-page .site-header:focus-within { transition: none; }
+  .concert-nav { transition: translate .16s ease-out, visibility .16s; }
 }
 .concert-nav__sections {
   display: flex;
@@ -724,7 +723,10 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   width: var(--cover);
   height: var(--cover);
   border-radius: 7px;
-  background: #f2e3dc;
+  /* 沒有專屬封面的曲目用海報的夜空到晚霞，和封面圖同一種外框與曲號列。 */
+  background: linear-gradient(165deg, #232457 5%, #a8688a 45%, #f0b48f 75%);
+  outline: 1px solid #2a274833;
+  outline-offset: -1px;
   overflow: hidden;
 }
 .concert-program__cover img {
@@ -738,19 +740,14 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   align-items: center;
   justify-content: space-around;
   width: 100%;
-  height: 100%;
+  height: auto;
   border: 0;
   border-radius: 0;
   padding-inline: 3px;
-  background: transparent;
-  color: var(--rose);
+  background: #141632e6;
+  color: white;
   font: 700 .875rem/1.4 var(--concert-sans);
   font-variant-numeric: tabular-nums;
-}
-.concert-program__cover img + .concert-play-mark {
-  height: auto;
-  color: white;
-  background: #141632e6;
 }
 .concert-program__cover .concert-play-mark::before { order: 1; margin: 0; border-width: 5px 0 5px 8px; }
 .concert-program__listen:is(:hover, :focus-visible, :active) .concert-play-mark { background: var(--rose); color: white; }
@@ -817,7 +814,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   .concert-recording__thumbnail { width: 100%; flex-basis: auto; }
   .concert-program li { --cover: max(44px, 2rem); }
   .concert-program__cover .concert-play-mark { flex-direction: column-reverse; font-size: .8125rem; }
-  .concert-program__cover img + .concert-play-mark { height: 100%; background: #141632bf; }
+  .concert-program__cover .concert-play-mark { height: 100%; background: #141632bf; }
   .concert-program__parts > div { grid-template-columns: 1fr; }
 }
 

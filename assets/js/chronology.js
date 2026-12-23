@@ -36,7 +36,7 @@
       link.querySelector('.chronology-decade-count').firstChild.textContent = String(count);
     });
     var filtered = Boolean(kind || words.length);
-    found.textContent = filtered ? '符合 ' + shown + ' 筆，共 ' + items.length + ' 筆' : '共 ' + items.length + ' 筆';
+    found.textContent = filtered ? '符合 ' + shown + '／' + items.length + ' 筆' : '共 ' + items.length + ' 筆';
     found.toggleAttribute('data-filtered', filtered);
     none.hidden = shown > 0;
     mark();
@@ -55,7 +55,12 @@
     root.querySelectorAll('.chronology-decade:not([hidden])').forEach(function (section) {
       if (!current || section.getBoundingClientRect().top <= 200) current = section;
     });
-    decades().querySelectorAll('a').forEach(function (link) {
+    var row = decades();
+    row.querySelectorAll('a').forEach(function (link) {
+      // 手機的年代列可以橫向捲動，讓目前的年代一直看得到。
+      if (current && link.getAttribute('href') === '#' + current.id && !link.hasAttribute('aria-current') && row.scrollWidth > row.clientWidth) {
+        row.scrollLeft += link.getBoundingClientRect().left - row.getBoundingClientRect().left - 20;
+      }
       if (current && link.getAttribute('href') === '#' + current.id) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });

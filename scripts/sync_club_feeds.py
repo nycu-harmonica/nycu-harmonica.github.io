@@ -77,8 +77,14 @@ def moment(params: str, value: str) -> date | datetime:
 REMINDER = re.compile(r"^確認|截止|會議(?!中心|廳|室)|討論|開戶|郵局|幹部|幹訓|場勘|[彩綵]排|預備期|音響課")
 
 
+# Google 地圖帶入的英文場館名改用中文；地址相同才列入（縣政九路 146 號＝新竹縣政府文化局）。
+VENUES = {"Hsinchu County Performance Hall": "新竹縣政府文化局演藝廳"}
+
+
 def for_visitors(title: str, location: str) -> dict:
     """把行事曆標題裡的標記拆成欄位；只搬動原本就有的字，不增加內容。"""
+    venue = location.split(", ")[0]
+    location = VENUES.get(venue, location)
     row = {"title": title, "location": location}
     if REMINDER.search(title):
         row["reminder"] = True

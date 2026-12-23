@@ -555,7 +555,15 @@
     source.target = '_blank';
     source.rel = 'noopener';
     source.textContent = row.source_label;
-    body.append(statement, source);
+    body.append(statement);
+    // 官方成績頁只查得到全國學生音樂比賽；只有分數的紀錄補上賽事名稱。
+    if (row.source_url.indexOf('https://web.arte.gov.tw/') === 0) {
+      var context = doc.createElement('span');
+      context.className = 'chronology-context';
+      context.textContent = '全國學生音樂比賽';
+      body.append(context);
+    }
+    body.append(source);
     if (row.after) {
       var after = doc.createElement('a');
       after.className = 'chronology-after';
@@ -573,7 +581,7 @@
     try { notes = JSON.parse(doc.querySelector('[data-chronology-notes]').textContent) || {}; } catch (_error) { return events; }
     return events.map(function (row) {
       var note = notes[row.id];
-      return note && row.statement.indexOf('預定') !== -1 ? Object.assign({}, row, { statement: note.statement, after: note }) : row;
+      return note && row.statement.indexOf(String(note.when || '預定')) !== -1 ? Object.assign({}, row, { statement: note.statement || row.statement, after: note }) : row;
     });
   }
 

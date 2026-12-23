@@ -42,6 +42,7 @@ def test_titles_are_split_for_visitors() -> None:
     assert feeds.for_visitors("確認115學年度決賽賽程公告", "網站")["reminder"]
     assert feeds.for_visitors("國際會議中心聯合演出", "").get("reminder") is None
     assert feeds.for_visitors("成發會議", "")["reminder"]
+    assert feeds.for_visitors("音樂會", "Hsinchu County Performance Hall, No. 146")["location"] == "新竹縣政府文化局演藝廳"
     assert feeds.for_visitors("快閃", "待確認") == {"title": "快閃", "location": "", "note": "地點待確認"}
     assert "reminder" not in feeds.for_visitors("清大口琴社 & 竹韻口琴社 全國賽寒訓", "")
 

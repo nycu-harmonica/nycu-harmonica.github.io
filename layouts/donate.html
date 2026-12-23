@@ -7,7 +7,7 @@
       <h1>{{ range .Params.headingPhrases }}<span class="phrase">{{ . }}</span>{{ else }}{{ .Params.heading }}{{ end }}</h1>
       <p class="donate-lede">{{ .Params.lede }}</p>
       <div class="donate-action">
-        <a class="btn btn-primary btn-large" href="#donate-form">捐款支持竹韻</a>
+        <a class="btn btn-primary btn-large" href="#donate-form">看捐款方式</a>
         {{ if $email }}<a class="btn btn-ghost btn-large" href="#donate-instruments">捐贈口琴</a>{{ end }}
         <a class="donate-hero-link" href="{{ "/finance/" | relURL }}">先看公開帳務<span aria-hidden="true">→</span></a>
       </div>
@@ -26,7 +26,7 @@
       <section class="donate-card donate-card-main" id="donate-form" aria-labelledby="way-money">
         <h3 id="way-money">捐款</h3>
         <ol>
-          <li>打開表單，查看匯款方式</li>
+          <li>打開表單，裡面寫有匯款方式</li>
           <li>完成匯款</li>
           <li>回到表單填寫資料，供社團確認</li>
         </ol>
@@ -71,12 +71,12 @@
     <div>
       <h2 id="donate-story-title">復社後的第一個學期</h2>
       <ol class="donate-milestones">
-        <li><time datetime="2026-08-09">8/9</time><p><strong>復社茶會</strong>　新舊社員重聚，用演出和社史交流迎接竹韻回來。</p></li>
-        <li><time datetime="2026-09-15">9/15</time><p><strong>恢復定期社課</strong>　從第一堂社課開始，每週二晚間一起學琴、練習合奏。</p></li>
+        <li><time datetime="2026-08-09">8/9</time><p><strong>復社茶會</strong>新舊社員重聚，用演出和社史交流迎接竹韻回來。</p></li>
+        <li><time datetime="2026-09-15">9/15</time><p><strong>恢復定期社課</strong>從第一堂社課開始，每週二晚間一起學琴、練習合奏。</p></li>
         {{ if site.GetPage "/1151" }}
         <li>
           <span class="nowrap"><time datetime="2026-12-04">12/4</time>、<time datetime="2026-12-08">12/8</time></span>
-          <p><strong>《竹夢初聲》</strong>　與清大口琴社聯合成發，在兩校各辦一場免費演出。</p>
+          <p><strong>《竹夢初聲》</strong>與清大口琴社聯合成發，在兩校各辦一場免費演出。</p>
         </li>
         {{ end }}
       </ol>
