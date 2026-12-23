@@ -377,6 +377,24 @@ const flows = {
     check(before && !large && await pinned(), 'section bar after resizing text', `${before} ${large} ${await pinned()}`);
     await close();
   },
+  async 'finance column names sit over their own numbers'() {
+    for (const width of [390, 820, 1440]) {
+      const { page, close } = await open('/finance/', { width, height: 900 });
+      const off = await page.evaluate(() => [...document.querySelectorAll('.finance-breakdown section')].flatMap((section) => {
+        const right = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().right; };
+        const [share, amount] = section.querySelectorAll('h2 small span');
+        return [...section.querySelectorAll('.finance-list dd')].flatMap((dd) => [right(dd.querySelector('.finance-share')) - right(share), right(dd.lastChild) - right(amount)]);
+      }));
+      check(off.length > 8 && off.every((x) => Math.abs(x) <= 2), `finance columns ${width}`, off.map(Math.round).join(' '));
+      await close();
+    }
+  },
+  async 'event actions line up along the bottom of the desktop cards'() {
+    const { page, close } = await open('/', { width: 1440, height: 900 });
+    const bottoms = await page.locator('[data-agenda-item]:visible .agenda-actions').evaluateAll((rows) => rows.map((n) => Math.round(n.getBoundingClientRect().bottom)));
+    check(bottoms.length > 1 && Math.max(...bottoms) - Math.min(...bottoms) <= 1, 'event action line', bottoms.join(' '));
+    await close();
+  },
   async 'every upcoming event offers a next step'() {
     const { page, close } = await open('/');
     const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));

@@ -803,6 +803,9 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 @container (width < 19rem) {
   /* 一行放不下曲名和名單按鈕時，也能依曲號直達。 */
   .concert-index { display: block; margin-bottom: 8px; }
+  /* 文字放大時標題自成一列，按鈕在下一列並留足內距。 */
+  .concert-program__title { flex-basis: 100%; }
+  .concert-program__toggle, .concert-program__jump { padding-inline: 14px; }
   .concert-index summary { min-height: 44px; cursor: pointer; color: var(--rose); font-weight: 600; }
   .concert-index nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(1.8rem, 1fr)); gap: 6px; }
   .concert-index a { display: grid; place-items: center; min-height: 44px; background: #f8ede6; border-radius: 8px; }

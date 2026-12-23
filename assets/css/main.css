@@ -210,6 +210,11 @@ p, li, dd { text-wrap: pretty; }
   .site-nav { visibility: hidden; clip-path: inset(0 0 100%); transition: clip-path 0.18s ease-out, visibility 0s 0.18s; }
   .site-nav.open { visibility: visible; clip-path: inset(0); transition-delay: 0s; }
 }
+/* 收起時文字先淡掉，選單邊緣掃過主視覺時不會和底下的字疊在一起。 */
+@media (max-width: 1079px) and (scripting: enabled) {
+  .site-nav ul { opacity: 0; transition: opacity 0.06s linear; }
+  .site-nav.open ul { opacity: 1; transition-duration: 0s; }
+}
 /* 遮罩是獨立一層，和選單用同一段時間與節奏，不會一個先到、一個先走。
    高度扣掉頁首，收起時也不會把很短的頁面撐出捲動空間；不限寬度，桌面放大文字改用摺疊選單時同樣有效。 */
 .site-header::after { content: ""; position: absolute; z-index: -1; inset: 100% 0 auto; height: calc(100vh - 100%); background: rgba(4, 24, 31, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.18s ease-out; }
@@ -366,6 +371,8 @@ p, li, dd { text-wrap: pretty; }
 }
 .agenda-note { padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-size: 0.92rem; font-weight: 700; }
 .agenda-body .agenda-actions { gap: 0 1.1rem; margin-top: 0.1rem; }
+/* 桌面卡片等高，動作連結都靠在底部同一條線上。 */
+@media (min-width: 960px) { .agenda-body { display: flex; flex-direction: column; align-self: stretch; } .agenda-body .agenda-actions { margin-top: auto; } }
 .agenda-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; font-weight: 650; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 .agenda-empty { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .agenda-empty p { margin: 0 0 0.35rem; }
@@ -928,7 +935,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-support .page-actions { margin: 0; }
 .finance-breakdown h2 { margin: 0 0 0.35rem; color: var(--heading); font-size: 1.35rem; }
 .finance-breakdown h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.finance-breakdown h2 small { color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; }
+/* 欄名和下方的百分比、金額用同一組欄寬對齊。 */
+.finance-breakdown h2 small { display: grid; grid-template-columns: 3.6rem minmax(4.8rem, auto); color: var(--ink-soft); font-size: 1rem; font-weight: 500; text-align: right; }
+.finance-breakdown h2 small span { font-size: 0.9rem; }
 .finance-list { margin: 0; }
 .finance-list > div {
   display: grid;
