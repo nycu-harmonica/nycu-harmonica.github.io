@@ -29,7 +29,7 @@
         {{- if not .tentative }}
         {{- $dates := cond .all_day (printf "%s/%s" ($start.Format "20060102") (($end.AddDate 0 0 1).Format "20060102")) (printf "%s/%s" ($start.Format "20060102T150405") ($end.Format "20060102T150405")) }}
         {{- $query := querify "action" "TEMPLATE" "text" .title "dates" $dates "ctz" "Asia/Taipei" "location" .location }}
-        <a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="加到日曆：{{ .title }}（Google 日曆）">加到日曆<span aria-hidden="true"> ↗</span></a>
+        <a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="加到日曆：{{ .title }}（Google 日曆）">加到日曆<span aria-hidden="true">&nbsp;↗</span></a>
         {{- end }}
         <a href="{{ "discord/" | relURL }}" aria-label="到 Discord 詢問：{{ .title }}">到 Discord 詢問</a>
       </p>

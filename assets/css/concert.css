@@ -453,7 +453,7 @@
   .concert-nav__sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .concert-nav a { min-height: 1.75rem; }
 }
-.concert-nav.is-static { position: relative; top: auto; margin-bottom: 1rem; }
+.concert-nav.is-static { position: relative; top: auto; }
 @media (scripting: none), (max-height: 30em) {
   .concert-page { --nav-offset: 0px; }
   .concert-page .site-header, .concert-nav { position: relative; top: auto; }

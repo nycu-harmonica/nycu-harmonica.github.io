@@ -41,6 +41,34 @@ async function layout(path) {
   await close();
 }
 
+// Text printed over other text: compare the drawn lines of every visible text node with
+// its neighbours in the same block. Overflow checks miss this when the page itself fits.
+async function overlaps(path, width) {
+  const { page, close } = await open(path, { width, height: 900 });
+  await page.waitForTimeout(500);
+  const found = await page.evaluate(() => {
+    const lines = [], walker = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode, host = node.parentElement;
+      if (!node.data.trim() || host.closest('.sr-only, [aria-hidden="true"], [hidden], dialog, script, style, .concert-collage, .concert-hero, .calendar-fallback, .embed-failed, .donate-fallback, details:not([open]) > :not(summary)')) continue;
+      const style = getComputedStyle(host);
+      if (style.visibility === 'hidden' || style.clipPath !== 'none' || Number(style.opacity) === 0) continue;
+      const range = document.createRange(); range.selectNodeContents(node);
+      const block = host.closest('li, article, section, header, dl, p, div');
+      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) lines.push({ block, node, text: node.data.trim().slice(0, 18), l: r.left, r: r.right, t: r.top + r.height * 0.25, b: r.bottom - r.height * 0.25 });
+    }
+    const hits = new Set();
+    for (let i = 0; i < lines.length; i += 1) for (let j = i + 1; j < Math.min(lines.length, i + 40); j += 1) {
+      const a = lines[i], c = lines[j];
+      if (a.node === c.node) continue;
+      if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1) hits.add(`${a.text} × ${c.text}`);
+    }
+    return [...hits];
+  });
+  check(!found.length, `overlapping text ${path} ${width}`, found.slice(0, 3).join('; '));
+  await close();
+}
+
 async function axe(path, theme) {
   const { page, close } = await open(path, { theme, width: path === '/p/screen/' ? 1440 : 390 });
   await page.addScriptTag({ content: AXE }).catch(() => {});
@@ -193,6 +221,23 @@ const flows = {
     await page.waitForTimeout(300);
     const state = await page.evaluate(() => [document.querySelector('[data-discord-card]').dataset.live, document.querySelector('[data-copy-invite]').hidden, document.querySelector('[data-discord-status]').textContent]);
     check(state[0] === 'offline' && state[1] === true && state[2] === '' && await page.locator('[data-discord-join]').isVisible(), 'Discord without its script', JSON.stringify(state));
+    await close();
+  },
+  async 'chronology decades are all in view on a phone and shrink once stuck'() {
+    const { page, close } = await open('/chronology/', { width: 390, height: 844 });
+    const row = () => page.evaluate(() => { const n = document.querySelector('[data-chronology-decades]'); const r = n.getBoundingClientRect(); return { height: Math.round(r.height), hidden: [...n.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().right > innerWidth).length, page: document.documentElement.scrollHeight }; });
+    const top = await row();
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    const stuck = await row();
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForTimeout(200);
+    const back = await row();
+    check(top.hidden === 0 && stuck.height < 70 && Math.abs(stuck.page - top.page) <= 1 && back.height === top.height, 'chronology decade row', JSON.stringify([top, stuck, back]));
+    await page.locator('[data-chronology-decades] a[href="#decade-1980"]').click();
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => [document.querySelector('#decade-1980 h2').getBoundingClientRect().top, document.querySelector('[data-chronology-decades]').getBoundingClientRect().bottom]);
+    check(seen[0] >= seen[1] - 1 && seen[0] < 300, 'decade jump lands below the row', seen.map(Math.round).join(' '));
     await close();
   },
   async 'every upcoming event offers a next step'() {
@@ -367,8 +412,9 @@ const flows = {
 
 // ONLY=regex runs just the matching flows while working on one of them.
 const only = process.env.ONLY && new RegExp(process.env.ONLY);
-const jobs = only ? Object.entries(flows).filter(([name]) => only.test(name)).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))) : [
+const jobs = process.env.ONLY === 'overlaps' ? PAGES.flatMap((path) => [320, 390, 820, 1440].map((width) => () => overlaps(path, width))) : only ? Object.entries(flows).filter(([name]) => only.test(name)).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))) : [
   ...PAGES.map((path) => () => layout(path)),
+  ...PAGES.flatMap((path) => [320, 390, 820, 1440].map((width) => () => overlaps(path, width))),
   ...PAGES.flatMap((path) => ['light', 'dark'].map((theme) => () => axe(path, theme))),
   ...Object.entries(flows).map(([name, run]) => () => run().catch((error) => failures.push(`${name} — ${error.message.split('\n')[0]}`))),
 ];

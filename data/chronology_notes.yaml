@@ -19,5 +19,5 @@ result-104-2016-ensemble:
   # 2026/12/23 核對：這筆附的官方成績頁（104 年度北區口琴合奏大專團體組）寫國立交通大學 89.62 分、優等，
   # 和試算表的 91.2 分特優不同（91.2 分特優是 105 年度）。等社團確認，原文不改。
   when: 91.2
-  text: 記載不一，待核：官方成績頁為 89.62 分優等
+  text: 官方成績頁記為 89.62 分優等，待核
   url: https://web.arte.gov.tw/point/index.asp?Action=View&GRPNO=IA10&AREA=%E5%8C%97%E5%8D%80&sYear=104&SelectMenu=1&RaceNo=2

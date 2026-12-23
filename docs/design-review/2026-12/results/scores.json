@@ -1660,5 +1660,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "97bbc6068ca275b9423bf524d7a02fe0e7fc70c8"
+ },
+ {
+  "round": "17",
+  "set": "r17",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.4,
+    "scores": {
+     "資訊層級": 8.7,
+     "字體排印": 8.0,
+     "色彩": 9.0,
+     "間距與版面": 7.6,
+     "一致性": 8.7,
+     "資訊密度": 8.5,
+     "導覽": 8.7,
+     "狀態與回饋": 9.1,
+     "響應式": 8.3,
+     "文案": 8.4,
+     "無障礙": 8.4,
+     "動畫與轉場": 8.4
+    },
+    "issues": [
+     "donate 各尺寸與深淺色：「2026/12/04、12/08」與「《竹夢初聲》」疊字",
+     "large-concert：頁內導覽列只剩空的深色帶",
+     "concert-shows：曲目列的播放與展開名單兩個動作沒有文字區分",
+     "chronology mobile：86 筆全部展開，捲動過長",
+     "chronology mobile：年代列只露出三個半，且缺少各年代筆數",
+     "donate-form-error：重複的開啟表單按鈕與兩顆黃色主按鈕競爭",
+     "chronology：「記載不一，待核」像內部校稿註記",
+     "home：近期動態多張同款竹夢初聲圖，資訊重複",
+     "phone-menu 動態：遮罩與選單開合不同步",
+     "donate desktop：捐款步驟與按鈕相距過遠，中間大片空白",
+     "finance、site-guide：「社博保證金」「竹梅活動觀測站」缺少說明",
+     "chronology：來源連結灰色細字，對比偏弱",
+     "home mobile：活動日期沒有與標題首行對齊",
+     "home、concert：外連箭頭的間距與底線不統一"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "3d6d7def442f62861be95845569baaa9719be40a"
  }
 ]

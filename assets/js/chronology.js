@@ -63,6 +63,15 @@
       if (!current || section.getBoundingClientRect().top <= 200) current = section;
     });
     var row = decades();
+    // 手機：開頭用兩列列出所有年代，貼到頁首下方後縮成一列；空出來的高度補成外距，內容不會跳動。
+    var phone = window.matchMedia('(max-width: 639px)').matches;
+    var stuck = phone && row.parentElement.getBoundingClientRect().top + 16 < document.querySelector('.site-header').offsetHeight;
+    if (stuck !== row.classList.contains('is-stuck')) {
+      var before = row.offsetHeight;
+      row.style.marginBottom = '';
+      row.classList.toggle('is-stuck', stuck);
+      if (stuck) row.style.marginBottom = (before - row.offsetHeight) + 'px';
+    }
     row.querySelectorAll('a').forEach(function (link) {
       // 手機的年代列可以橫向捲動，讓目前的年代一直看得到。
       if (current && link.getAttribute('href') === '#' + current.id && !link.hasAttribute('aria-current') && row.scrollWidth > row.clientWidth) {
@@ -81,6 +90,7 @@
     search.focus();
   });
   document.addEventListener('chronology:render', apply);
+  window.addEventListener('resize', mark);
   // 文字放大時類型與年代會佔滿好幾排，先收起來，第一筆紀錄就在畫面裡。
   more.addEventListener('click', function () {
     var open = more.getAttribute('aria-expanded') !== 'true';
