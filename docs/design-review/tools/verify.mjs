@@ -282,6 +282,36 @@ const flows = {
     check(Math.abs(await page.evaluate(() => scrollY) - at) < 2, 'closing the calendar does not scroll');
     await close();
   },
+  async 'opened folds keep their button on screen, one agenda fold at a time'() {
+    for (const [path, fold, width] of [['/donate/', '[data-donate-inline]', 1280], ['/donate/', '[data-donate-inline]', 390], ['/', '[data-agenda-full]', 1280], ['/', '[data-agenda-past]', 390]]) {
+      const { page, close } = await open(path, { width, height: 800 });
+      const button = page.locator(`${fold} summary`);
+      await button.evaluate((n) => scrollTo({ top: n.getBoundingClientRect().top + scrollY - 700, behavior: 'instant' }));
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      const seen = await page.evaluate((fold) => { const b = document.querySelector(`${fold} summary`).getBoundingClientRect(), c = document.querySelector(`${fold} summary`).nextElementSibling.getBoundingClientRect(); return [Math.round(b.top), Math.round(document.querySelector('.site-header').getBoundingClientRect().bottom), Math.round(c.top)]; }, fold);
+      check(seen[0] >= seen[1] && seen[2] < 700, `opened fold ${path} ${fold} ${width}`, seen.join(' '));
+      await close();
+    }
+    const { page, close } = await open('/', { width: 1280 });
+    await page.locator('[data-agenda-past] summary').click();
+    await page.locator('[data-agenda-full] summary').click();
+    check(await page.locator('[name=agenda][open]').count() === 1, 'one agenda fold at a time');
+    await close();
+  },
+  async 'the concert section bar sticks again after the text shrinks back'() {
+    const { page, close } = await open('/1151/');
+    const pinned = () => page.evaluate(() => getComputedStyle(document.querySelector('.concert-nav')).position === 'sticky');
+    const before = await pinned();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.waitForTimeout(300);
+    const large = await pinned();
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await page.waitForTimeout(300);
+    check(before && !large && await pinned(), 'section bar after resizing text', `${before} ${large} ${await pinned()}`);
+    await close();
+  },
   async 'every upcoming event offers a next step'() {
     const { page, close } = await open('/');
     const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));

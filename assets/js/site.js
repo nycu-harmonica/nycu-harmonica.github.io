@@ -152,9 +152,13 @@
     fold.querySelector('summary').addEventListener('click', function () {
       if (fold.open) return;
       window.setTimeout(function () {
-        var content = fold.querySelector('summary').nextElementSibling;
-        if (!fold.open || content.getBoundingClientRect().top < window.innerHeight * 0.45) return;
-        content.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        var button = fold.querySelector('summary');
+        var content = button.nextElementSibling;
+        var top = content.getBoundingClientRect().top;
+        if (!fold.open || top < window.innerHeight * 0.45) return;
+        // 按鈕和內容隔得不遠就以按鈕為準，剛按的按鈕和鍵盤焦點都還在畫面上。
+        var near = top - button.getBoundingClientRect().top < window.innerHeight * 0.4;
+        (near ? button : content).scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       }, 0);
     });
   });

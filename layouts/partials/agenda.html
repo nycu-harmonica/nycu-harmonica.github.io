@@ -45,7 +45,7 @@
 </div>
 <div class="agenda-folds">
 {{- with $data.held }}
-<details class="agenda-full agenda-past" data-agenda-past>
+<details class="agenda-full agenda-past" name="agenda" data-agenda-past>
   <summary><span class="when-closed">看這學年已過的活動</span><span class="when-open">收合已過的活動</span></summary>
   {{- $months := slice }}{{ range . }}{{ $months = $months | append .month }}{{ end }}
   <div class="agenda-months">
@@ -66,7 +66,7 @@
   </div>
 </details>
 {{- end }}
-<details class="agenda-full" data-agenda-full>
+<details class="agenda-full" name="agenda" data-agenda-full>
   <summary><span class="when-closed">展開完整 Google 行事曆</span><span class="when-open">收合 Google 行事曆</span></summary>
   <p class="calendar-note">時間皆為臺灣時間。{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}</p>
   <div class="calendar-embed" data-calendar-embed data-embed>

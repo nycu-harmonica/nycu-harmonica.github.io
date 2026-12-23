@@ -474,7 +474,7 @@
     function measure() {
       var height = header.offsetHeight;
       document.body.style.setProperty("--header-height", height + "px");
-      nav.classList.toggle("is-static", height > 68 || nav.offsetHeight > 48);
+      nav.classList.toggle("is-static", height > 68 || nav.firstElementChild.offsetHeight > 48);
       offset = getComputedStyle(header).position === "sticky" ? height : 0;
       var sticky = getComputedStyle(nav).position === "sticky";
       canCollapse = sticky && offset > 0 && window.innerWidth < 600;
