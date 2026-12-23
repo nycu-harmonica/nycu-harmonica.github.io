@@ -1358,5 +1358,47 @@
    }
   },
   "average": 8.375
+ },
+ {
+  "round": "10",
+  "set": "r10",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.4,
+     "色彩": 9.0,
+     "間距與版面": 8.4,
+     "一致性": 8.7,
+     "資訊密度": 8.5,
+     "導覽": 8.8,
+     "狀態與回饋": 9.1,
+     "響應式": 8.8,
+     "文案": 8.6,
+     "無障礙": 8.6,
+     "動畫與轉場": 8.5
+    },
+    "issues": [
+     "calendar-loading mobile 一般模式 2600ms：載入提示與骨架消失後行事曆尚未出現，留下空白框",
+     "chronology desktop/mobile：已結束的活動仍寫「預定舉辦」，與「演出已結束」並列",
+     "home desktop：活動清單下方空一段，「展開完整 Google 行事曆」與清單脫節",
+     "participate、finance desktop：入社卡中段與帳務頁右欄大片空白",
+     "donate-form-error、concert-guestbook mobile：置中段落把「方式」「設備」拆成兩行",
+     "large-agent、large-concert large：Discord 按鈕下緣被切、演出頁頁首過擠",
+     "concert-shows、concert-shows-nthu mobile：曲目列過高，攝影相簿排在全部曲目之後",
+     "home-error desktop：近期動態讀取失敗沒有重試，與行事曆錯誤區塊做法不同",
+     "concert desktop/mobile：首屏只有「竹韻首頁」，沒有導覽",
+     "chronology-error、chronology-empty mobile：「重新讀取」與「社史資料怎麼來的」高低不齊",
+     "discord-copied 與 donate-copied：複製成功勾號樣式不同；about 與 donate 卡片框線深淺不同",
+     "chronology-empty、home-calendar mobile：「試算表」「行政提醒」等維護者視角用語外露",
+     "guestbook-send mobile：送出成功後留言卡片再往上移一小段"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "8388da58a2e598fb33ff25f9c16956c76be5954a"
  }
 ]
