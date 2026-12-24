@@ -1169,6 +1169,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose a.chronology-after { display: inline-flex; align-items: center; min-height: 1.6rem; font-size: 0.92rem; font-weight: 700; text-decoration: none; }
 .prose a.chronology-after:hover { text-decoration: underline; }
 .prose .chronology-after::after { content: "\00a0→"; }
+.prose .chronology-after[href^="http"]::after { content: "\00a0↗"; }
 .chronology-none { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .prose .chronology-none p { margin: 0 0 0.75rem; }
 .prose .chronology-decades a[data-empty] { border-style: dashed; background: transparent; color: var(--ink-soft); font-weight: 500; }

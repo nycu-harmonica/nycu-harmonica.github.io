@@ -832,9 +832,9 @@ const flows = {
     }
   },
   async 'links that leave the site carry the outward arrow'() {
-    for (const path of ['/', '/about/', '/donate/', '/participate/', '/discord/', '/finance/', '/1151/']) {
+    for (const path of ['/', '/about/', '/donate/', '/participate/', '/discord/', '/finance/', '/site-guide/', '/chronology/', '/1151/']) {
       const { page, close } = await open(path, { width: 1440, height: 900 });
-      const wrong = await page.locator('main a').evaluateAll((nodes) => nodes.filter((n) => n.offsetParent).filter((n) => { const out = new URL(n.href).origin !== location.origin && /^http/.test(n.href), text = n.textContent.trim(); return (out && /→$/.test(text)) || (!out && /↗$/.test(text) && !/\/join\/$/.test(n.pathname)); }).map((n) => n.textContent.trim()));
+      const wrong = await page.locator('main a').evaluateAll((nodes) => nodes.filter((n) => n.offsetParent).filter((n) => { const out = new URL(n.href).origin !== location.origin && /^http/.test(n.href), text = (n.textContent.trim() + getComputedStyle(n, '::after').content.replace(/^none$|^normal$|"/g, '')).trim(); return (out && /→$/.test(text)) || (!out && /↗$/.test(text) && !/\/join\/$/.test(n.pathname)); }).map((n) => n.textContent.trim()));
       check(!wrong.length, `arrows on ${path}`, wrong.join(', '));
       await close();
     }
