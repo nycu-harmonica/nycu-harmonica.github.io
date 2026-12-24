@@ -5,9 +5,6 @@
 <div class="home-agenda">
 <div class="section-head">
   <h2 id="home-activities">接下來的活動</h2>
-  <div class="section-tools">
-    <a class="more-link" href="{{ $calendarURL | safeURL }}" target="_blank" rel="noopener noreferrer">在 Google 日曆開啟<span aria-hidden="true">↗</span></a>
-  </div>
 </div>
 <ol class="agenda" data-agenda>
   {{- range $data.events }}{{ if .reminder }}{{ continue }}{{ end }}
@@ -75,7 +72,7 @@
 {{- end }}
 <details class="agenda-full" name="agenda" data-agenda-full>
   <summary><span class="when-closed">展開完整 Google 行事曆</span><span class="when-open">收合 Google 行事曆</span></summary>
-  <p class="calendar-note">時間皆為臺灣時間。{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}</p>
+  <p class="calendar-note">時間皆為臺灣時間。{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}<a class="more-link" href="{{ $calendarURL | safeURL }}" target="_blank" rel="noopener noreferrer">在 Google 日曆開啟<span aria-hidden="true">↗</span></a></p>
   <div class="calendar-embed" data-calendar-embed data-embed>
     <div class="calendar-fallback">
       <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入 Google 日曆…</span></p>

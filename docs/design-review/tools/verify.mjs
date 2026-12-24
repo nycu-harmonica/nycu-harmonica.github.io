@@ -152,9 +152,9 @@ const flows = {
   },
   async 'navigation marks the calendar while it is in view'() {
     const { page, close } = await open('/', { width: 1440, height: 900 });
-    await page.locator('#site-nav a', { hasText: '行事曆' }).click();
+    await page.click('#site-nav a[href$="#calendar"]');
     await page.waitForTimeout(500);
-    check(await page.locator('#site-nav a[aria-current="location"]').innerText() === '行事曆', 'calendar nav current');
+    check(await page.locator('#site-nav a[aria-current="location"]').innerText() === '活動', 'calendar nav current');
     await close();
   },
   async 'chronology decades: jump, current mark, live render equals static'() {
@@ -838,6 +838,37 @@ const flows = {
       check(!wrong.length, `arrows on ${path}`, wrong.join(', '));
       await close();
     }
+  },
+  async 'donation form opens below both cards on desktop'() {
+    for (const embed of ['normal', 'error']) {
+      const { page, close } = await open('/donate/', { width: 1440, height: 1000, data: embed });
+      const read = () => page.evaluate(() => { const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.right, r.height].map(Math.round).join(); }; return [box('#donate-form'), box('#donate-instruments')].join(' '); });
+      const before = await read();
+      await page.locator('[data-donate-inline] summary').click();
+      if (embed === 'error') await page.locator('.donate-embed .embed-failed').waitFor({ state: 'visible' });
+      await page.waitForTimeout(500);
+      const after = await read();
+      const [cards, form, next, wide] = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return [Math.max(r('#donate-form').bottom, r('#donate-instruments').bottom), r('.donate-embed').top, r('#donate-partners').top - r('.donate-embed').bottom, r('.donate-embed').width - r('.donate-cards').width]; });
+      check(before === after && form >= cards && next >= 0 && Math.abs(wide) < 2, `donation form below the cards, ${embed}`, [before, after, cards, form, next, wide].join(' | '));
+      await close();
+    }
+  },
+  async 'update cards lead with the title'() {
+    for (const [width, size] of [[1440, 16], [390, 16], [320, 16], [320, 32]]) {
+      const { page, close } = await open('/', { width });
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; window.dispatchEvent(new Event('resize')); }, size);
+      await page.waitForTimeout(300);
+      const bad = await page.locator('#observe-update-track > li:not([data-strip-copy])').evaluateAll((items) => items.filter((li) => { const em = parseFloat(getComputedStyle(document.documentElement).fontSize), title = li.querySelector('.observe-update-title'), date = li.querySelector('.observe-update-date'); return title.clientWidth < em * 5 || date.getClientRects().length > 1 || date.offsetHeight > em * 1.8; }).length);
+      const total = await page.locator('#observe-update-track > li:not([data-strip-copy])').count();
+      check(total > 10 && bad === 0, `update cards ${width}px, ${size}px text`, `${bad}/${total}`);
+      await close();
+    }
+  },
+  async 'concert section labels share a baseline'() {
+    const { page, close } = await open('/1151/#shows', { width: 390 });
+    const tops = await page.locator('.concert-nav a:not(:last-child)').evaluateAll((nodes) => nodes.map((n) => { const walker = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), range = document.createRange(); let last; while (walker.nextNode()) { range.selectNodeContents(walker.currentNode); const r = range.getBoundingClientRect(); if (r.width > 1) last = r.top; } return Math.round(last * 2) / 2; }));
+    check(new Set(tops).size === 1, 'concert labels', tops.join(' '));
+    await close();
   },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');

@@ -530,15 +530,16 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 .placeholder-card p { margin: 0.25rem 0; }
 
-.observe-update-media { display: grid; color: inherit; }
-.observe-update-media:hover { color: inherit; text-decoration: none; }
+/* 以標題為主、縮圖為輔：同一場演出的海報常常很像，靠日期和標題分辨。 */
+.observe-update-media { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-content: start; align-items: start; gap: 0.85rem; height: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: inherit; }
+.observe-update-media:hover { color: inherit; border-color: var(--line-strong); text-decoration: none; }
 .observe-update-media:focus-visible { outline-offset: -4px; }
 .observe-update-media img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-sm); transition: opacity 0.15s; }
 .observe-update-media:hover img { opacity: 0.86; }
-.observe-update-caption { display: grid; gap: 0.1rem; padding: 0.5rem 0.1rem 0; font-size: 0.9rem; line-height: 1.5; }
-.observe-update-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.observe-update-caption { display: grid; gap: 0.2rem; padding-top: 0.1rem; font-size: 0.98rem; line-height: 1.5; }
+.observe-update-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
 .observe-update-media:hover .observe-update-title { color: var(--link); text-decoration: underline; }
-.observe-update-date { color: var(--ink-soft); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.observe-update-date { color: var(--ink-soft); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
 /* 即時資料讀取成功時只留給報讀軟體；顯示的是備援資料時才讓所有人看到。 */
 #updates .observe-status { margin: -0.4rem 0 1rem; }
 .observe-status:not([data-observe-mode="fallback"]) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -661,7 +662,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 [data-agenda-full] > .calendar-note, .agenda-months, [data-donate-inline] > .donate-embed { scroll-margin-top: 8rem; }
 :is([data-agenda-full], [data-agenda-past], [data-donate-inline]) > summary { scroll-margin-top: 5rem; }
 .calendar-note { margin: -0.5rem 0 1rem; color: var(--ink-soft); }
-.calendar-note a { text-decoration: underline; }
+.calendar-note a:not(.more-link) { text-decoration: underline; }
+.calendar-note .more-link { margin-inline-start: 0.75rem; }
 
 /* ---------- 內頁 ---------- */
 /* 每一頁共用同一種頁首：和首頁主視覺同色，標題同一個字級；有照片的頁面多一欄。 */
@@ -800,7 +802,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .thumbnail-strip.is-moving { scrollbar-width: none; scroll-snap-type: none; }
 .thumbnail-strip > li { scroll-snap-align: start; }
 .observe-update-strip {
-  grid-auto-columns: min(62vw, 13.5rem);
+  grid-auto-columns: min(84vw, 21rem);
+  align-items: stretch;
   padding: 0;
   scrollbar-width: none;
 }
@@ -811,7 +814,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .thumbnail-strip { scrollbar-width: none; }
 .donate-video-media { min-width: 0; }
 /* 寬螢幕剛好排滿四張，第五張只在內容欄外露出一角。 */
-@media (min-width: 1180px) { .recent-videos .thumbnail-strip { grid-auto-columns: calc((71.25rem - 3 * 0.65rem) / 4); } }
+@media (min-width: 1180px) { .recent-videos .thumbnail-strip { grid-auto-columns: calc((71.25rem - 3 * 0.65rem) / 4); } .observe-update-strip { grid-auto-columns: calc((71.25rem - 2 * 0.65rem) / 3); } }
 .donate-video-preview { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-sm); background: var(--brand-950); cursor: pointer; }
 .donate-video-play {
   position: absolute;
@@ -915,10 +918,16 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 並排的兩張卡同樣的內距（主卡外框多 1px），標題才在同一條線上。 */
   .donate-card { padding: calc(1.75rem + 1px) calc(2rem + 1px); }
   .donate-card-main { padding: 1.75rem 2rem; }
-  /* 表單展開後捐款卡很高，改回單欄，捐琴卡排在下面，旁邊不留一大片空白。 */
-  .donate-cards:has(.donate-inline[open]) { grid-template-columns: minmax(0, 1fr); }
+  /* 展開的表單放在兩張卡下方、占滿整列；兩張卡留在原位，旁邊也不會空一大片。 */
+  .donate-cards { position: relative; --form-height: 44rem; }
+  .donate-cards:has(.donate-embed.is-failed) { --form-height: 22rem; }
+  .donate-cards:has(.donate-inline[open]) { padding-bottom: calc(var(--form-height) + 1.25rem); }
+  .donate-inline .donate-embed { position: absolute; inset: auto 0 0; max-width: none; height: var(--form-height); margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); }
+  .donate-inline .donate-fallback { height: 100%; border: 0; }
+  /* 內容已經移到卡片下方，卡片裡不留它的那一列間距，高度才不變。 */
+  .donate-card-actions:has(.donate-inline[open]) { row-gap: 0; }
   /* 桌面限制高度，表單在框內捲動，下面的內容不會被推到很遠。 */
-  .donate-frame { height: 44rem; }
+  .donate-frame { height: 100%; max-width: 46rem; margin-inline: auto; }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
@@ -1542,6 +1551,8 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
 .is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; }
+.is-tight.is-narrow .observe-update-media { grid-template-columns: minmax(0, 1fr); }
+.is-tight.is-narrow .observe-update-media img { width: 6rem; }
 .is-tight.is-narrow .donate-inline summary { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; line-height: 1.4; }
 .is-tight.is-narrow .donate-inline { flex-basis: 100%; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li::before { width: 1.4rem; height: 1.4rem; font-size: 0.85rem; }

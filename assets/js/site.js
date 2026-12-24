@@ -199,7 +199,7 @@
       var current = attempt;
       started = performance.now();
       if (!shown) slowTimer = window.setTimeout(function () {
-        loading.textContent = '載入時間比較久，也可以用旁邊的連結直接開啟';
+        loading.textContent = '載入時間比較久，也可以用上方的連結直接開啟';
         embed.classList.remove('is-waiting');
       }, 4500);
       Promise.all(['https://www.google.com/generate_204', 'https://www.gstatic.com/generate_204'].map(function (url) {

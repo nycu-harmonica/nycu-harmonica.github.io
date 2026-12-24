@@ -395,7 +395,8 @@
   min-width: 44px;
   padding-inline: .75rem;
   border-radius: 8px 8px 4px 4px;
-  line-height: 1.35;
+  /* 整數行高：各分頁的字才會落在同一條線上。 */
+  line-height: 1.375;
   font-weight: 600;
 }
 .concert-nav a:hover { background: #ffffff14; color: white; text-decoration: none; }
@@ -713,6 +714,8 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 .concert-program__cover .concert-play-mark { place-self: center; width: 28px; height: 28px; border: 1.5px solid #fffdf2; background: #141632d9; }
 .concert-program__cover .concert-play-mark::before { border-width: 5px 0 5px 8px; }
 .concert-program__listen:is(:hover, :focus-visible, :active) .concert-play-mark { background: var(--rose); }
+/* 按下當下就有反應，不必等播放視窗出現。 */
+.concert-program li:has(.concert-program__listen:active) { background: #f7e2e4; }
 .concert-program__listen:hover { text-decoration: none; }
 .concert-page .concert-program__listen:focus-visible, .concert-cast summary:focus-visible, .concert-program__toggle:focus-visible {
   outline: 2px solid var(--rose);
