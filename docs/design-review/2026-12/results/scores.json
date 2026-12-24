@@ -2050,5 +2050,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "35d4d08b90764ab54f97bf052928fd21f8d0ee1d"
+ },
+ {
+  "round": "26",
+  "set": "r26",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 8.7,
+     "字體排印": 8.6,
+     "色彩": 8.8,
+     "間距與版面": 8.5,
+     "一致性": 8.7,
+     "資訊密度": 8.4,
+     "導覽": 8.6,
+     "狀態與回饋": 9.1,
+     "響應式": 8.8,
+     "文案": 8.5,
+     "無障礙": 8.7,
+     "動畫與轉場": 8.7
+    },
+    "issues": [
+     "donate：捐款需在表單與匯款之間來回，頁面本身不顯示匯款資訊",
+     "home desktop：近期動態多張為同一套視覺，且有重複標題",
+     "concert mobile：首屏下半全是插畫，日期按鈕沒有說明，缺少直接看錄影的動作",
+     "about-contact：聯絡與邀演像獨立頁面，實際只是關於頁中的一張卡片，內容偏少",
+     "chronology：「待核」等校對備註直接外露",
+     "motion/calendar-loading：展開行事曆時頁面自行捲動，減少動態時瞬間跳位",
+     "home-calendar：展開的日曆與上方活動清單重複",
+     "large-agent：200% 文字時回答占滿畫面，提問被捲出",
+     "home、donate desktop：等高卡片留下空洞",
+     "chronology：重要紀錄只靠金點與粗體區分，沒有文字標示",
+     "participate、discord：加入社團的目前位置樣式與其他導覽項目不一致",
+     "finance、donate：未說明 6,396 元差額如何支應",
+     "concert mobile：四個次要連結擠成一列",
+     "motion/phone-menu：收起時文字先消失，留下短暫空板",
+     "join desktop：轉址頁只有一張小卡，沒有網站頁首"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "48d7a247f4ce631c80a75b236b21839def5a76dd"
  }
 ]
