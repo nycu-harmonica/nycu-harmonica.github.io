@@ -770,6 +770,27 @@ const flows = {
     check(seen[0] === 1 && /[1-9]/.test(seen[1]) && seen[2] === '1', 'menu and its text close together', seen.join(' '));
     await close();
   },
+  async 'decade menu shows the chosen decade'() {
+    const { page, close } = await open('/chronology/', { width: 390 });
+    for (const [width, size] of [[390, 16], [320, 16], [320, 32]]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; window.dispatchEvent(new Event('resize')); }, size);
+      await page.waitForTimeout(250);
+      const more = page.locator('[data-chronology-more]');
+      if (await more.isVisible() && await more.getAttribute('aria-expanded') === 'false') await more.click();
+      const room = await page.locator('[data-chronology-jump] select').evaluate((node) => { const s = getComputedStyle(node), pen = document.createElement('canvas').getContext('2d'); pen.font = s.font; return [node.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), pen.measureText('2020 年代').width].map(Math.round); });
+      check(room[0] >= room[1], `decade menu text ${width}px, ${size}px text`, room.join(' < '));
+    }
+    await close();
+  },
+  async 'forced colours keep the current page and the decade menu'() {
+    const { page, close } = await open('/participate/', { width: 390 });
+    await page.emulateMedia({ forcedColors: 'active' });
+    check(await page.locator('.header-join').evaluate((n) => getComputedStyle(n).textDecorationLine) === 'underline', 'join button marks the current page in forced colours');
+    await page.goto(base + '/chronology/');
+    check(await page.locator('[data-chronology-jump] select').evaluate((n) => getComputedStyle(n).appearance) === 'auto', 'native select in forced colours');
+    await close();
+  },
   async 'long answers show there is more below'() {
     const { page, close } = await open('/', { width: 390, height: 500 });
     await page.click('#nav-toggle');

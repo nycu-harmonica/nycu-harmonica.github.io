@@ -293,7 +293,7 @@
     chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }' +
       // 訊息從上方開始排，輸入框固定在底部。
       '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }' +
-      '#messages[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }' +
+      '#messages[data-more]:not(:focus-within) { -webkit-mask-image: linear-gradient(#000 calc(100% - min(2.5rem, 25%)), transparent); mask-image: linear-gradient(#000 calc(100% - min(2.5rem, 25%)), transparent); }' +
       '.deep-chat-loading-message-bubble { box-sizing: border-box; width: max-content !important; padding-left: 3.6rem !important; position: relative; }' +
       '.deep-chat-loading-message-bubble > * { position: absolute; left: 1.6rem; top: 50%; margin: 0 !important; transform: translateY(-50%); }' +
       '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); }' +
