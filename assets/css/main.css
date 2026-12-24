@@ -149,6 +149,7 @@ p, li, dd { text-wrap: pretty; }
   position: sticky;
   top: 0;
   z-index: 50;
+  container: header / inline-size;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(4, 30, 40, 0.18);
 }
 
@@ -161,6 +162,8 @@ p, li, dd { text-wrap: pretty; }
   flex-wrap: wrap;
   min-height: 4rem;
 }
+/* 文字放大時頁首跟著加寬，橫向選單才不會提早折成兩行。 */
+.site-header .header-inner { max-width: max(1180px, 67.5rem); }
 
 .brand {
   display: flex;
@@ -205,13 +208,8 @@ p, li, dd { text-wrap: pretty; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-/* 收起和展開用同一段時間，和選單鈕的圖示同步；收起後不能被點到或聚焦。 */
-@media (max-width: 1079px) {
-  .site-nav { visibility: hidden; clip-path: inset(0 0 100%); transition: clip-path 0.18s ease-out, visibility 0s 0.18s; }
-  .site-nav.open { visibility: visible; clip-path: inset(0); transition-delay: 0s; }
-}
 /* 收起時文字先淡掉，選單邊緣掃過主視覺時不會和底下的字疊在一起。 */
-@media (max-width: 1079px) and (scripting: enabled) {
+@media (scripting: enabled) {
   .site-nav ul { opacity: 0; transition: opacity 0.06s linear; }
   .site-nav.open ul { opacity: 1; transition-duration: 0s; }
 }
@@ -227,7 +225,12 @@ p, li, dd { text-wrap: pretty; }
   overflow-y: auto;
   padding-inline: 1.25rem;
   background: var(--header-bg);
+  /* 收起和展開用同一段時間，和選單鈕的圖示同步；收起後不能被點到或聚焦。 */
+  visibility: hidden;
+  clip-path: inset(0 0 100%);
+  transition: clip-path 0.18s ease-out, visibility 0s 0.18s;
 }
+.site-nav.open { visibility: visible; clip-path: inset(0); transition-delay: 0s; }
 .site-nav ul {
   list-style: none;
   margin: 0;
@@ -253,10 +256,11 @@ p, li, dd { text-wrap: pretty; }
 .site-nav .nav-join-item a { justify-content: center; border-radius: 999px; background: var(--amber-400); color: #1c2a2f; font-weight: 800; }
 .site-nav :focus-visible { outline-color: #fff; }
 
-@media (min-width: 1080px) {
+/* 以文字大小計算放不放得下（一般字級是 1080px）；放不下就維持摺疊選單，不讓頁首換行變高。 */
+@container header (width >= 67.5rem) {
   .nav-toggle { display: none; }
-  .site-nav { display: block; position: static; margin-left: auto; max-height: none; overflow: visible; padding-inline: 0; }
-  .site-nav ul { display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
+  .site-nav { display: block; position: static; margin-left: auto; max-height: none; overflow: visible; padding-inline: 0; visibility: visible; clip-path: none; transition: none; }
+  .site-nav ul { opacity: 1; transition: none; display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
   .site-nav a { min-height: 44px; padding: 0 0.75rem; }
   .site-nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--amber-400); border-radius: 8px 8px 4px 4px; }
   .site-nav button { width: auto; min-height: 44px; padding: 0 0.75rem; }
@@ -299,8 +303,20 @@ p, li, dd { text-wrap: pretty; }
 .header-join { margin-inline: auto 0.4rem; padding-inline: 0.9rem; white-space: nowrap; }
 /* 樣式每頁相同；在加入社團頁時文字加底線，和導覽列的金色底線同一個意思。 */
 .header-join[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-@media (min-width: 1080px) {
+@container header (width >= 67.5rem) {
   .header-join { order: 1; margin-inline: 0.6rem 0; min-height: 44px; padding-inline: 1.2rem; }
+}
+/* 很窄的手機：先收副標，再把「加入社團」移進選單，頁首維持一行。 */
+@container header (width < 23rem) {
+  .site-header .brand { gap: 6px; }
+  .site-header .brand-sub { display: none; }
+  .site-header .header-join { padding-inline: 8px; }
+}
+@container header (width < 20rem) {
+  .site-header .header-join { display: none; }
+  .site-header .nav-join-item { display: block; }
+  .site-header .brand { flex: 1; min-width: 0; padding-block: 4px; }
+  .site-header .brand-name { font-size: 1rem; letter-spacing: 0; }
 }
 
 /* ---------- 首頁演出回顧卡 ---------- */

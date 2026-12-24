@@ -512,13 +512,6 @@
       if (nav.contains(target) || target.closest("dialog") || !target.matches(":focus-visible")) return;
       if (target.getBoundingClientRect().top < offset) target.scrollIntoView({ block: "start", behavior: "instant" });
     });
-    // 桌面放大文字後也可能改用漢堡選單。
-    header.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        toggle.click();
-        toggle.focus();
-      }
-    });
     header.addEventListener("focusout", function (event) {
       if (event.relatedTarget && !header.contains(event.relatedTarget) && toggle.getAttribute("aria-expanded") === "true") toggle.click();
     });

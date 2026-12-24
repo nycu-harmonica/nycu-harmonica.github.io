@@ -434,6 +434,33 @@ const flows = {
     check(large[0] === 0 && large[1] <= 84 && String(before) === String(after), 'concert header at 20px desktop text', JSON.stringify([before, large, after]));
     await close();
   },
+  async 'shared header stays on one row at every width and text size'() {
+    const { page, close } = await open('/', { width: 1440, height: 900 });
+    const seen = [];
+    for (const [width, size] of [[1440, 16], [1440, 20], [1440, 24], [1200, 20], [1080, 16], [1079, 16], [390, 16], [320, 16]]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+      await page.waitForTimeout(200);
+      const [height, spill] = await page.evaluate(() => [document.querySelector('.site-header').offsetHeight, document.documentElement.scrollWidth - innerWidth]);
+      if (height > size * 4 + 4 || spill > 0) seen.push([width, size, height, spill].join('/'));
+    }
+    check(!seen.length, 'header on one row', seen.join(' '));
+    // Folded at large text on a desktop: the menu opens, Escape closes it, and going back to normal text leaves nothing open.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '24px'; });
+    await page.click('#nav-toggle');
+    await page.waitForTimeout(300);
+    const opened = await page.locator('#site-nav a[href="/about/"]').isVisible();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const closed = !(await page.locator('#site-nav').isVisible()) && await page.evaluate(() => document.activeElement.id === 'nav-toggle');
+    await page.click('#nav-toggle');
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await page.waitForTimeout(300);
+    const reset = await page.evaluate(() => [document.querySelector('#site-nav').classList.contains('open'), document.querySelector('#nav-toggle').getAttribute('aria-expanded'), getComputedStyle(document.querySelector('.site-header'), '::after').opacity].join());
+    check(opened && closed && reset === 'false,false,0', 'folded desktop menu', `${opened} ${closed} ${reset}`);
+    await close();
+  },
   async 'opening the calendar leaves the event list on screen'() {
     const { page, close } = await open('/#calendar', { width: 390, height: 844, delay: 1500 });
     await page.locator('[data-agenda-full] summary').click();

@@ -89,34 +89,6 @@
   /* 和其他頁同高；文字放大時不跟著變高，固定列才不會吃掉畫面。 */
   .concert-page :is(.header-inner, .brand) { min-height: min(4rem, 64px); }
 }
-@container (width < 23rem) {
-  .concert-page .brand { gap: 6px; }
-  .concert-page .brand-sub { display: none; }
-  .concert-page .header-join { padding-inline: 8px; }
-}
-@container (width < 20rem) {
-  .concert-page .header-join { display: none; }
-  .concert-page .nav-join-item { display: block; }
-  .concert-page .brand { flex: 1; min-width: 0; padding-block: 4px; }
-  .concert-page .brand-name { font-size: 1rem; letter-spacing: 0; }
-}
-/* 桌面放大文字時也沿用網站的摺疊選單。 */
-@media (min-width: 1080px) {
-  @container (width < 65rem) {
-    .concert-page .nav-toggle { display: flex; order: 2; }
-    .concert-page .site-nav {
-      position: absolute;
-      max-height: calc(100dvh - var(--header-height));
-      overflow-y: auto;
-      padding-inline: 1.25rem;
-    }
-    .concert-page .site-nav:not(.open) { display: none; }
-    .concert-page .site-nav ul { display: block; padding: 8px 0 16px; }
-    .concert-page .site-nav a[aria-current] { box-shadow: inset 3px 0 0 var(--gold); }
-    .concert-page .nav-home-item { display: block; }
-    .concert-page .header-join { margin-left: auto; }
-  }
-}
 @media (scripting: none) {
   .concert-page .nav-toggle { display: none; }
   .concert-page .site-nav:not(.open) {

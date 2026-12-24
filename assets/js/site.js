@@ -66,8 +66,6 @@
   var toggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('site-nav');
   if (toggle && nav) {
-    var desktopMedia = window.matchMedia('(min-width: 1080px)');
-
     function setNavOpen(open, returnFocus) {
       nav.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -80,7 +78,7 @@
     });
 
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !desktopMedia.matches && nav.classList.contains('open')) {
+      if (event.key === 'Escape' && nav.classList.contains('open')) {
         setNavOpen(false, true);
       }
     });
@@ -92,11 +90,10 @@
       else if (event.target.closest('a, button')) setNavOpen(false, false);
     });
 
-    function resetNavOnDesktop(event) {
-      if (event.matches) setNavOpen(false, false);
-    }
-
-    desktopMedia.addEventListener('change', resetNavOnDesktop);
+    // 視窗變寬或文字變小、改回橫向選單時，選單鈕會消失，一併收起選單。
+    if ('ResizeObserver' in window) new ResizeObserver(function () {
+      if (!toggle.offsetWidth && nav.classList.contains('open')) setNavOpen(false, false);
+    }).observe(toggle);
   }
 
   // 選單裡指向本頁區塊的項目（行事曆、聯絡與邀演），捲到該區塊時改標示它。
