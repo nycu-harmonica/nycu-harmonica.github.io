@@ -1176,12 +1176,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-story a:is(:hover, :focus-visible) strong { color: var(--link); text-decoration: underline; }
 @media (max-width: 899px) { .prose .chronology-story ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) {
-  .chronology-story { margin-bottom: 1.5rem; }
+  .chronology-story { margin-bottom: 1.25rem; }
   .prose .chronology-story ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .chronology-story li::before { top: 0.9rem; bottom: -0.9rem; left: calc(0.5rem - 1px); right: auto; width: 2px; height: auto; }
+  .chronology-story li::before { top: 0.7rem; bottom: -0.7rem; left: calc(0.5rem - 1px); right: auto; width: 2px; height: auto; }
   .chronology-story li:last-child::before { display: none; }
-  .chronology-story li::after { top: 0.75rem; }
-  .prose .chronology-story a { grid-template-columns: 5rem minmax(0, 1fr); gap: 0 0.5rem; min-height: 44px; padding: 0.45rem 0 0.45rem 1.75rem; }
+  .chronology-story li::after { top: 0.55rem; }
+  .prose .chronology-story a { grid-template-columns: 5rem minmax(0, 1fr); gap: 0 0.5rem; min-height: 44px; padding: 0.25rem 0 0.25rem 1.75rem; }
   .chronology-story a > span:last-child { grid-column: 2; }
 }
 .is-tight.is-narrow .prose .chronology-story a { grid-template-columns: minmax(0, 1fr); }
