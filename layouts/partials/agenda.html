@@ -28,7 +28,7 @@
       <span>週{{ index $weekdays (int $start.Weekday) }}{{ if not $sameDay }}至週{{ index $weekdays (int $end.Weekday) }}{{ end }}</span>
     </time>{{ end }}
     <div class="agenda-body">
-      <h3>{{ .title }}</h3>
+      <h3>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</h3>
       {{- $place := index (split .location ", ") 0 }}
       <p>{{ with .note }}<span class="agenda-note">{{ . }}</span>{{ end }}{{ if .tentative }}{{ else if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
       {{- /* 每筆都有下一步：日期確定的可以加到自己的日曆，其他問題到 Discord 問。 */}}
@@ -64,7 +64,7 @@
         {{- $row := . }}
         <li>
           <span class="agenda-days">{{ range $i, $day := .days }}{{ if $i }}、{{ end }}{{ $from := time.AsTime (index $day 0) }}{{ $to := time.AsTime (index $day 1) }}<span class="nowrap">{{ $from.Format "1/2" }}{{ if ne (index $day 0) (index $day 1) }}–{{ $to.Format "1/2" }}{{ end }}</span>{{ end }}</span>
-          <span><b>{{ .title }}</b> {{ range site.Data.calendar_notes }}{{ if and (eq .title $row.title) (eq .day (index (index $row.days 0) 0)) }}<a class="agenda-note" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .text }}</a>{{ end }}{{ end }}{{ with index (split .location ", ") 0 }}{{ if not (in $row.title .) }}<small>{{ . }}</small>{{ end }}{{ end }}</span>
+          <span><b>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</b> {{ range site.Data.calendar_notes }}{{ if and (eq .title $row.title) (eq .day (index (index $row.days 0) 0)) }}<a class="agenda-note" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .text }}</a>{{ end }}{{ end }}{{ with index (split .location ", ") 0 }}{{ if not (in $row.title .) }}<small>{{ . }}</small>{{ end }}{{ end }}</span>
         </li>
         {{- end }}
       </ul>

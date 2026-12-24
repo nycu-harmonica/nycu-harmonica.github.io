@@ -43,6 +43,8 @@
       transform: translateX(70%);
     }
     @keyframes join-slide { from { transform: translateX(0); } to { transform: translateX(138%); } }
+    /* 不會動的進度條看起來像卡住，減少動態時只留文字。 */
+    @media (prefers-reduced-motion: reduce) { .join-progress { visibility: hidden; height: 0; margin-block: 0 1rem; } }
     @media (prefers-reduced-motion: no-preference) {
       .join-progress span { animation: join-slide 1.2s ease-in-out infinite alternate; }
     }

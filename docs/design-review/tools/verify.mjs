@@ -805,6 +805,32 @@ const flows = {
     check(start[1] && start[0] && !end[0], 'chat scroll hint', `${start} ${end}`);
     await close();
   },
+  async 'control borders stand out from every background'() {
+    for (const theme of ['light', 'dark']) {
+      const { page, close } = await open('/chronology/', { theme });
+      const low = await page.evaluate(() => {
+        const pen = document.createElement('canvas').getContext('2d'), root = getComputedStyle(document.documentElement);
+        const light = (name) => { pen.fillStyle = root.getPropertyValue(name).trim(); pen.fillRect(0, 0, 1, 1); const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        return ['--bg', '--surface', '--surface-2'].flatMap((name) => { const [a, b] = [light('--line-strong'), light(name)].sort((x, y) => y - x), ratio = (a + 0.05) / (b + 0.05); return ratio < 3 ? [`${name} ${ratio.toFixed(2)}`] : []; });
+      });
+      check(!low.length, `control borders, ${theme}`, low.join(' '));
+      await close();
+    }
+  },
+  async 'class time stays whole on narrow phones'() {
+    for (const width of [320, 340, 360, 390]) {
+      const { page, close } = await open('/participate/', { width });
+      const seen = await page.evaluate(() => {
+        const node = document.querySelector('.join-path dd strong'), walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), tops = [];
+        while (walker.nextNode()) [...walker.currentNode.data].forEach((char, i) => { const range = document.createRange(); range.setStart(walker.currentNode, i); range.setEnd(walker.currentNode, i + 1); const r = range.getBoundingClientRect(); if (r.width) tops.push([char, Math.round(r.top)]); });
+        const lead = tops.filter(([char], i) => i && tops[i][1] > tops[i - 1][1] + 4 && /[，。、]/.test(char)).length;
+        const tall = [...document.querySelectorAll('.participate-jump .btn')].filter((n) => n.offsetParent && n.offsetHeight > 50).length;
+        return [lead, tall, document.documentElement.scrollWidth - innerWidth];
+      });
+      check(seen.every((n) => n <= 0), `class time and shortcuts at ${width}px`, seen.join(' '));
+      await close();
+    }
+  },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
     await donate.page.bringToFront();

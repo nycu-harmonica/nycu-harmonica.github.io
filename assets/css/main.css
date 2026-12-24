@@ -23,7 +23,8 @@
   --ink-soft: #4b646d;
   --ink-faint: #64797f;
   --line: #d2e2e7;
-  --line-strong: #7f9fa9;
+  /* 輸入框和按鈕的框線，對每種底色都有 3:1。 */
+  --line-strong: #6b8c97;
   --heading: var(--brand-900);
   --link: var(--brand-700);
   --link-hover: var(--brand-900);
@@ -261,6 +262,7 @@ p, li, dd { text-wrap: pretty; }
   .site-nav ul { display: flex; align-items: center; gap: 0.25rem; padding: 0; border-top: 0; }
   .site-nav a { min-height: 44px; padding: 0 0.75rem; }
   .site-nav a[aria-current] { box-shadow: inset 0 -3px 0 var(--amber-400); border-radius: 8px 8px 4px 4px; }
+  .site-nav .nav-join-item a[aria-current] { box-shadow: none; border-radius: 999px; }
   .site-nav button { width: auto; min-height: 44px; padding: 0 0.75rem; }
   /* 左邊的社名就是首頁；開啟對話視窗的「詢問竹韻」用外框和圖示，和換頁的連結分開。 */
   .nav-home-item { display: none; }
@@ -299,12 +301,13 @@ p, li, dd { text-wrap: pretty; }
 .btn-large { min-height: 52px; padding: 0.7rem 1.6rem; font-size: 1.05rem; }
 .btn-small { min-height: 40px; padding: 0.35rem 1rem; font-size: 0.92rem; }
 .header-join { margin-inline: auto 0.4rem; padding-inline: 0.9rem; white-space: nowrap; }
-/* 在加入社團頁時按鈕外加一圈金框，和導覽列的金線同一個意思。 */
-.header-join[aria-current] { box-shadow: 0 0 0 2px var(--header-bg), 0 0 0 4px var(--amber-400); }
+/* 在加入社團頁時，按鈕下方有和導覽列一樣的金線；不用外框，才不會像鍵盤焦點。 */
+.header-join[aria-current] { position: relative; }
+.header-join[aria-current]::after { content: ""; position: absolute; inset: auto 0.9rem -8px; height: 3px; border-radius: 2px; background: var(--amber-400); }
 @container header (width >= 67.5rem) {
   .header-join { order: 1; margin-inline: 0.6rem 0; min-height: 44px; padding-inline: 1.2rem; }
 }
-/* 強制高對比模式會拿掉陰影，改用底線標示目前位置。 */
+/* 強制高對比模式會拿掉金線的顏色，改用底線標示目前位置。 */
 @media (forced-colors: active) { .header-join[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; } }
 /* 很窄的手機：先收副標，再把「加入社團」移進選單，頁首維持一行。 */
 @container header (width < 23rem) {
@@ -727,6 +730,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .join-path-label { margin: 0 0 0.15rem; color: var(--amber-ink); font-weight: 800; }
 .join-path dl { width: 100%; margin: 1rem 0 0; border-top: 1px solid var(--line); }
 .join-path dl > div { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: 0 0.75rem; align-items: baseline; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 359px) { .join-path { padding: 1.1rem; } .join-path dl > div { grid-template-columns: 4.5rem minmax(0, 1fr); } .participate-jump { grid-template-columns: auto 1fr; gap: 0.5rem; } html:not(.is-tight) .participate-jump .btn { padding-inline: 0.8rem; white-space: nowrap; } }
 .join-path dt { color: var(--ink-soft); }
 .join-path dd { margin: 0; }
 .join-path dd strong { color: var(--heading); font-size: 1.12rem; }
