@@ -136,7 +136,7 @@
   document.querySelectorAll(".concert-fold > summary").forEach(function (summary) {
     summary.addEventListener("click", function (event) { if (wideNames.matches) event.preventDefault(); });
   });
-  wideNames.addEventListener("change", openNames);
+  if (wideNames.addEventListener) wideNames.addEventListener("change", openNames);
   openNames();
 
   // 原生 details 在停用 JavaScript 時仍可逐首查閱。
