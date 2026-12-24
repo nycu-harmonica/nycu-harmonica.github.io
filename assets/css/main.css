@@ -30,7 +30,8 @@
   --header-bg: var(--brand-900);
   --footer-bg: var(--brand-950);
   --footer-divider: #5b8593;
-  --hero-bg: linear-gradient(135deg, #0f5b72 0%, #176b84 48%, #2386a5 100%);
+  /* 最淺的一端也要讓頁首小字維持 4.5:1。 */
+  --hero-bg: linear-gradient(135deg, #0c4c60 0%, #125f77 48%, #1b7490 100%);
   --success: #1a7a47;
   --warning: #b86e00;
   --focus: #0d4a5e;
@@ -667,7 +668,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .page-hero a:not(.btn):hover { color: var(--amber-400); }
 .page-hero :focus-visible, .header-join:focus-visible { outline-color: #fff; }
 .page-hero .page-lede { color: #e2f2f6; }
-.page-hero-kicker { margin: 0 0 0.5rem; color: var(--amber-400); font-size: 0.95rem; font-weight: 750; }
+.page-hero-kicker { margin: 0 0 0.5rem; color: #f8d9a3; font-size: 0.95rem; font-weight: 750; }
 .page-parent { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: -0.75rem; font-weight: 700; }
 .page-lede a { text-decoration: underline; }
 .page-hero-photo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: center; }
@@ -678,6 +679,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .page-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 1.35rem; }
 .page-hero-actions > a:not(.btn) { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; text-decoration: underline; }
 @media (min-width: 760px) { .page-hero-photo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .page-hero, .page-hero :is(.page-lede, .page-hero-kicker, figcaption, a:not(.btn)) { background: none; color: #000; } }
 @media (max-width: 639px) { .page-hero { padding-block: 1.5rem; } .page-hero .page-lede { margin-top: 0.5rem; } }
 .page-lede { margin: 0.75rem 0 0; max-width: 42rem; color: var(--ink-soft); font-size: 1.05rem; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
@@ -875,7 +877,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-card li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.7rem; counter-increment: way; }
 .donate-card li::before { content: counter(way); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--brand-100); color: var(--heading); font-size: 0.95rem; font-weight: 800; }
 .donate-card > p { margin-bottom: 1.2rem; }
-.donate-details #donate-partners { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin-top: 1rem; color: var(--ink-soft); }
+.donate-details #donate-partners { scroll-margin-top: 5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin-top: 1rem; color: var(--ink-soft); }
 .donate-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; width: 100%; margin-top: auto; }
 /* 同一份表單的兩種打開方式並排；選擇在這頁填寫時，表單展開成整列。 */
 .donate-inline summary { min-height: 44px; padding: 0.5rem 1.25rem 0.5rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; }
@@ -902,7 +904,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 表單畫出來就蓋住後方的「正在載入」。 */
   background: var(--bg);
 }
-@media (min-width: 960px) {
+/* 用 em：把瀏覽器字級調大時退回單欄，窄卡片才放得下按鈕。 */
+@media (min-width: 60em) {
   .donate-cards { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .donate-card-main { padding: 1.75rem 2rem; }
   /* 表單展開後捐款卡會變高，捐琴卡維持原來的高度，信箱不會被推到最下面。 */
@@ -916,7 +919,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: auto; overflow-wrap: anywhere; }
 .donate-contact a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-weight: 650; }
 .donate-contact a span { text-decoration: underline; }
-.donate-contact__copy { min-width: 9rem; }
+.donate-contact__copy { min-width: min(9rem, 100%); }
 .donate-contact__copy.is-copied { border-color: var(--success); color: var(--success); background: var(--surface-2); }
 .donate-contact__copy > span:not(.donate-contact__label) { display: contents; }
 .donate-contact__copy:not(.is-copied) .donate-contact__check-icon,

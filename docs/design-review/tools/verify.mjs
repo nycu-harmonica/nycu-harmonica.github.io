@@ -472,6 +472,23 @@ const flows = {
       check(new Set(seen).size === 1, `one page header at ${width}px`, [...new Set(seen)].join('  '));
     }
   },
+  async 'small text in the page header keeps its contrast'() {
+    for (const theme of ['light', 'dark']) for (const path of ['/about/', '/donate/', '/finance/']) for (const width of [390, 1440]) {
+      const { page, close } = await open(path, { width, height: 900, theme });
+      const low = await page.evaluate(() => {
+        const parse = (text) => text.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const light = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const head = document.querySelector('.page-hero'), box = head.getBoundingClientRect();
+        const stops = [...getComputedStyle(head).backgroundImage.matchAll(/(rgb\([^)]+\)) ([\d.]+)%/g)].map((m) => [parse(m[1]), m[2] / 100]);
+        // Where a point falls on a 135deg gradient, then the colour there.
+        const at = (x, y) => { const t = ((x - box.left) + (y - box.top)) / (box.width + box.height); let i = 1; while (i < stops.length - 1 && stops[i][1] < t) i += 1; const [a, p] = stops[i - 1], [b, q] = stops[i], k = Math.min(1, Math.max(0, (t - p) / (q - p))); return a.map((v, n) => v + (b[n] - v) * k); };
+        const range = document.createRange();
+        return [...head.querySelectorAll('.page-lede, .page-hero-kicker, figcaption, a:not(.btn)')].flatMap((node) => { range.selectNodeContents(node); const r = range.getBoundingClientRect(), fg = light(parse(getComputedStyle(node).color)); const bg = light(at(r.right, r.bottom)); const ratio = (fg + 0.05) / (bg + 0.05); return ratio < 4.5 ? [`${node.className || node.tagName} ${ratio.toFixed(2)}`] : []; });
+      });
+      check(!low.length, `page header contrast ${path} ${width} ${theme}`, low.join(', '));
+      await close();
+    }
+  },
   async 'cast list opens gradually and ends at full height'() {
     for (const motion of ['no-preference', 'reduce']) {
       const { page, close } = await open('/1151/', { width: 390, motion });
