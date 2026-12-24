@@ -660,15 +660,25 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .calendar-note a { text-decoration: underline; }
 
 /* ---------- 內頁 ---------- */
-.page-hero {
-  padding: 2.5rem 0 2.25rem;
-  background: linear-gradient(180deg, var(--surface-2), var(--bg));
-  border-bottom: 1px solid var(--line);
-}
-.page-hero h1 { margin: 0; color: var(--heading); font-size: clamp(1.7rem, 5.4vw, 2.6rem); line-height: 1.3; max-width: 46rem; }
+/* 每一頁共用同一種頁首：和首頁主視覺同色，標題同一個字級；有照片的頁面多一欄。 */
+.page-hero { padding-block: 2.25rem 2.5rem; background: var(--hero-bg); color: #fff; }
+.page-hero h1 { margin: 0; max-width: 46rem; font-size: clamp(1.8rem, 3.3vw, 2.75rem); line-height: 1.25; }
+.page-hero a:not(.btn) { color: #fff; }
+.page-hero a:not(.btn):hover { color: var(--amber-400); }
+.page-hero :focus-visible, .header-join:focus-visible { outline-color: #fff; }
+.page-hero .page-lede { color: #e2f2f6; }
+.page-hero-kicker { margin: 0 0 0.5rem; color: var(--amber-400); font-size: 0.95rem; font-weight: 750; }
 .page-parent { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; margin-top: -0.75rem; font-weight: 700; }
 .page-lede a { text-decoration: underline; }
-@media (max-width: 639px) { .page-hero { padding: 1.35rem 0 1.25rem; } .page-hero .page-lede { margin-top: 0.4rem; } }
+.page-hero-photo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; align-items: center; }
+.page-hero-photo .page-lede { max-width: 31em; }
+.page-hero-photo figure { margin: 0; }
+.page-hero-photo img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
+.page-hero-photo figcaption { margin-top: 0.45rem; color: #e2f2f6; font-size: 0.9rem; }
+.page-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 1.35rem; }
+.page-hero-actions > a:not(.btn) { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; text-decoration: underline; }
+@media (min-width: 760px) { .page-hero-photo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .page-hero { padding-block: 1.5rem; } .page-hero .page-lede { margin-top: 0.5rem; } }
 .page-lede { margin: 0.75rem 0 0; max-width: 42rem; color: var(--ink-soft); font-size: 1.05rem; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 .page-grid { display: grid; gap: 1.5rem; padding-top: 2rem; }
@@ -749,22 +759,6 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 
 /* ---------- 支持竹韻 ---------- */
-.donate-hero {
-  padding-block: clamp(2.5rem, 6vw, 5rem);
-  background: linear-gradient(120deg, var(--brand-950), var(--brand-800));
-  color: #fff;
-}
-.donate-hero-inner { display: grid; gap: 1.5rem 3rem; align-items: center; }
-.donate-hero h1 { margin: 0; font-size: clamp(1.8rem, 3.3vw, 2.95rem); line-height: 1.25; text-wrap: wrap; }
-.donate-eyebrow { margin: 0 0 0.6rem; color: var(--amber-400); font-size: 0.9rem; font-weight: 750; }
-.donate-lede { max-width: 31em; margin: 1rem 0 1.35rem; color: #e2f2f6; font-size: 1.05rem; }
-.donate-hero figure { margin: 0; }
-.donate-hero img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
-.donate-hero figcaption { margin-top: 0.45rem; color: #d2e7ec; font-size: 0.85rem; }
-.donate-hero :focus-visible, .header-join:focus-visible { outline-color: #fff; }
-.donate-hero-link { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; color: #fff; font-weight: 700; text-decoration: underline; }
-.donate-hero-link:hover { color: var(--amber-400); }
-.donate-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
 .donate-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.25rem, 6vw, 4rem); }
 .donate-details h2 { margin: 0 0 0.75rem; color: var(--heading); font-size: clamp(1.5rem, 4vw, 2.15rem); }
 .donate-details h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
@@ -881,6 +875,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-card li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.7rem; counter-increment: way; }
 .donate-card li::before { content: counter(way); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--brand-100); color: var(--heading); font-size: 0.95rem; font-weight: 800; }
 .donate-card > p { margin-bottom: 1.2rem; }
+.donate-details #donate-partners { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin-top: 1rem; color: var(--ink-soft); }
 .donate-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; width: 100%; margin-top: auto; }
 /* 同一份表單的兩種打開方式並排；選擇在這頁填寫時，表單展開成整列。 */
 .donate-inline summary { min-height: 44px; padding: 0.5rem 1.25rem 0.5rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; }
@@ -908,12 +903,11 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   background: var(--bg);
 }
 @media (min-width: 960px) {
-  .donate-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .donate-card-main { grid-column: 1 / -1; padding: 1.75rem 2rem; }
+  .donate-cards { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .donate-card-main { padding: 1.75rem 2rem; }
-  /* 三個步驟橫排，兩種開啟方式緊接在下面，卡片不留大片空白。 */
-  .donate-card-main ol { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.6rem 1.5rem; width: 100%; }
-  /* 桌面限制高度，表單在框內捲動，下面的捐琴與合作不會被推到很遠。 */
+  /* 表單展開後捐款卡會變高，捐琴卡維持原來的高度，信箱不會被推到最下面。 */
+  .donate-cards:has(.donate-inline[open]) .donate-card:not(.donate-card-main) { align-self: start; }
+  /* 桌面限制高度，表單在框內捲動，下面的內容不會被推到很遠。 */
   .donate-frame { height: 44rem; }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
@@ -929,7 +923,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
 .donate-contact__status { color: var(--ink-soft); }
 @media (min-width: 800px) {
-  .donate-hero-inner, .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- 公開帳務 ---------- */
@@ -1017,14 +1011,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 
 /* ---------- 聯絡我們 ---------- */
 .section-sub > h2 { margin-bottom: 1rem; }
-.about-hero { padding-block: clamp(2.25rem, 5vw, 4rem); background: var(--surface-2); border-bottom: 1px solid var(--line); }
-.about-hero-inner { display: grid; align-items: center; gap: 1.5rem 3rem; }
-.about-hero h1 { margin: 0; color: var(--heading); font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.15; }
-.about-hero .page-lede { max-width: 24em; }
-.about-hero .btn { margin-top: 1.2rem; }
-.about-hero figure { margin: 0; }
-.about-hero img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
-.about-hero figcaption { margin-top: 0.45rem; color: var(--ink-soft); font-size: 0.9rem; }
 .about-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.5rem); }
 .about-page h2 { margin: 0 0 0.85rem; color: var(--heading); font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .about-activities, .about-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
@@ -1046,7 +1032,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .about-page .link-list li { display: flex; }
 .about-page .link-list a { width: 100%; min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 760px) {
-  .about-hero-inner { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .about-activities { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .about-history { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .about-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1146,12 +1131,16 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-search input::placeholder { color: var(--ink-soft); opacity: 1; }
 .chronology-kinds { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .chronology-kinds button { min-height: 44px; padding: 0 0.95rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--link); font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+/* 和時間軸上的金色圓點相同，說明那些圓點代表什麼。 */
+.chronology-kinds i { display: inline-block; width: 0.7em; height: 0.7em; margin-right: 0.35em; border-radius: 50%; background: var(--amber-400); }
 .chronology-kinds button[aria-pressed="true"] { border-color: var(--heading); background: var(--heading); color: var(--bg); }
 .prose .chronology-found { margin: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .chronology-tools { gap: 0.6rem; }
   .chronology-kinds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 0.35rem; }
-  .chronology-kinds button { padding: 0; }
+  .chronology-kinds button { position: relative; padding: 0; }
+  /* 窄按鈕放不下並排的圓點，改放在字的上方。 */
+  .chronology-kinds i { position: absolute; top: 0.3rem; left: 50%; width: 0.45rem; height: 0.45rem; margin: 0 0 0 -0.225rem; }
   .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
 /* 平板以下，筆數放進搜尋欄右側，不另佔一列，篩選時也不會推動下面的內容。 */
@@ -1372,7 +1361,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   cursor: pointer;
 }
 .website-agent-footer button:hover { text-decoration: underline; }
-.website-agent-footer button:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+/* 等回答時先收起來，位置不變；半透明的字看不清楚，也不能按。 */
+.website-agent-footer button:disabled { visibility: hidden; }
 @media (min-width: 640px) {
   .website-agent-dialog { margin: auto 1.5rem 1.5rem auto; }
 }
@@ -1526,6 +1516,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .chronology-search input { padding-right: 1rem; }
 .is-tight.is-narrow .prose .chronology-found { position: static; line-height: 1.6; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
+.is-tight.is-narrow .chronology-kinds i { position: static; width: 0.6em; height: 0.6em; margin: 0 0.35em 0 0; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
 .is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; }
 .is-tight.is-narrow .donate-inline summary { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; line-height: 1.4; }
@@ -1537,7 +1528,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .prose .chronology-after { display: inline; }
 .is-tight.is-narrow .chronology-source { font-size: 0.84rem; }
 .is-tight.is-narrow .hero-title-line { font-size: min(1.75rem, 17vw); letter-spacing: 0; white-space: normal; }
-.is-tight.is-narrow :is(.page-hero h1, .about-hero h1, .donate-hero h1, .not-found h1) { font-size: 1.55rem; }
+.is-tight.is-narrow :is(.page-hero h1, .not-found h1) { font-size: 1.55rem; }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }
 .is-tight.is-narrow :is(.section, .page-hero, .hero-copy) { padding-block: 1.25rem; }
 .is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section, .finance-support) { padding: 0.75rem; }
@@ -1559,7 +1550,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .donate-contact a span { word-break: break-all; }
 .is-tight.is-narrow .donate-contact__copy { min-width: 0; }
 .is-tight.is-narrow .chronology-date-main { white-space: normal; }
-.is-tight.is-narrow .donate-hero .phrase { display: inline; }
+.is-tight.is-narrow .page-hero .phrase { display: inline; }
 .is-tight.is-narrow .section-tools { row-gap: 0; }
 .is-tight.is-narrow :is(h1, h2, h3, p, a, dd, dt, li) { overflow-wrap: anywhere; }
 

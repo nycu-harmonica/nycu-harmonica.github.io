@@ -1,14 +1,17 @@
 {{ define "main" }}
-<header class="about-hero">
-  <div class="container about-hero-inner">
+<header class="page-hero">
+  <div class="container page-hero-photo">
     <div>
       <h1>{{ .Params.heading }}</h1>
       <p class="page-lede">{{ .Params.lede }}</p>
-      <a class="btn btn-primary" href="{{ "/participate/" | relURL }}">加入社團</a>
+      <div class="page-hero-actions">
+        <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
+        <a class="btn btn-ghost btn-large" href="#join">聯絡與邀演</a>
+      </div>
     </div>
     <figure>
       <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="{{ .Params.ogImageAlt }}" fetchpriority="high" decoding="async">
-      <figcaption>2026 年 8 月復社茶會</figcaption>
+      <figcaption>竹韻復社茶會，2026/08/09</figcaption>
     </figure>
   </div>
 </header>
@@ -49,7 +52,7 @@
     <section id="join" aria-labelledby="about-contact">
       <h2 id="about-contact">聯絡與邀演</h2>
       {{ with site.Params.contactEmail }}
-      <p>演出邀約、跨校交流或採訪，請來信附上活動日期、地點與內容。</p>
+      <p>演出邀約、跨校交流、採訪或贊助合作，請來信附上活動日期、地點與內容。</p>
       {{ partial "donate-contact.html" . }}
       {{ end }}
     </section>

@@ -461,6 +461,47 @@ const flows = {
     check(opened && closed && reset === 'false,false,0', 'folded desktop menu', `${opened} ${closed} ${reset}`);
     await close();
   },
+  async 'inner pages share one header style'() {
+    for (const width of [390, 1440]) {
+      const seen = [];
+      for (const path of ['/about/', '/donate/', '/participate/', '/chronology/', '/finance/', '/site-guide/']) {
+        const { page, close } = await open(path, { width, height: 900 });
+        seen.push(await page.evaluate(() => { const head = document.querySelector('.page-hero'), title = head.querySelector('h1'); return [getComputedStyle(head).backgroundImage, getComputedStyle(title).fontSize, getComputedStyle(title).color, Math.round(title.getBoundingClientRect().left)].join('|'); }));
+        await close();
+      }
+      check(new Set(seen).size === 1, `one page header at ${width}px`, [...new Set(seen)].join('  '));
+    }
+  },
+  async 'cast list opens gradually and ends at full height'() {
+    for (const motion of ['no-preference', 'reduce']) {
+      const { page, close } = await open('/1151/', { width: 390, motion });
+      const cast = page.locator('.concert-cast').first();
+      const before = (await cast.boundingBox()).height;
+      await cast.locator('summary').click();
+      await page.waitForTimeout(400);
+      const list = await cast.locator('dl').first().boundingBox();
+      const opened = await cast.boundingBox();
+      const next = await cast.evaluate((node) => node.closest('li').nextElementSibling.getBoundingClientRect().top);
+      await cast.locator('summary').click();
+      await page.waitForTimeout(400);
+      const after = (await cast.boundingBox()).height;
+      check(opened.height > before + 20 && list.y + list.height <= opened.y + opened.height && next >= opened.y + opened.height && after === before, `cast list, ${motion}`, [before, opened.height, after].join(' '));
+      await close();
+    }
+  },
+  async 'Discord count can be reloaded after a failure'() {
+    const { page, close } = await open('/discord/');
+    let fail = true;
+    await page.route(/discord\.com\/api/, (route) => fail ? route.fulfill({ status: 500 }) : route.fulfill({ json: { approximate_member_count: 70, approximate_presence_count: 11, guild: {} }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.reload();
+    const retry = page.locator('[data-discord-retry]');
+    await retry.waitFor({ timeout: 3000 });
+    fail = false;
+    await retry.click();
+    await page.locator('[data-discord-card][data-live="true"]').waitFor({ timeout: 3000 }).catch(() => {});
+    check(await page.locator('[data-discord-members]').innerText() === '70' && !(await retry.isVisible()), 'Discord retry');
+    await close();
+  },
   async 'main menu is listed without JavaScript'() {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, locale: 'zh-TW' });
     await installRoutes(context, base, { data: 'normal', agent: 'ok', submit: 'ok' });

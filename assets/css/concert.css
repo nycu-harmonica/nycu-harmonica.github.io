@@ -533,7 +533,8 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   color: var(--cream);
   overflow: hidden;
 }
-.concert-recording strong { padding: 6px 5px; margin-inline: auto; }
+.concert-recording strong { flex: 1; min-width: 0; padding: 6px 14px; }
+.concert-recording small { display: block; color: var(--gold); font-size: .875rem; font-weight: 400; }
 .concert-recording__thumbnail {
   display: grid;
   place-items: center;
@@ -622,6 +623,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
     background: #141632d9;
     font-size: 1.0625rem;
   }
+  .concert-recording small { display: inline; }
   .concert-recording .concert-play-mark { z-index: 1; left: 12px; bottom: 8px; }
   .concert-recording:hover strong { background: var(--rose); }
 
@@ -1359,6 +1361,12 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   .concert-guestbook__skeleton { animation: concert-pulse 1.5s ease-in-out infinite alternate; }
   .concert-tabs-ready .concert-panel { animation: concert-panel-in 0.14s ease-out; }
   .concert-cast[open] > :not(summary) { animation: concert-cast-in .16s ease-out; }
+  /* 名單逐步撐開，後面的曲目跟著滑下去；不支援的瀏覽器直接展開。 */
+  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
+    .concert-cast { interpolate-size: allow-keywords; }
+    .concert-cast::details-content { height: 0; overflow: clip; transition: height .18s ease-out, content-visibility .18s allow-discrete; }
+    .concert-cast[open]::details-content { height: auto; }
+  }
   /* 視窗一開始就不透明，只從略小放大到定位；遮罩同時從半暗加深，後面的節目單不會透過來。 */
   .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open] { animation: concert-pop .16s ease-out; }
   .concert-page :is(.concert-video-dialog, .concert-cover-dialog)[open]::backdrop { animation: concert-shade .16s ease-out; }
@@ -1381,7 +1389,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 /* 列印或存成 PDF 時，尚未捲到的區塊也要完整顯示。 */
 @media print {
   .concert-page .site-header, .concert-nav, .concert-index, .concert-cast summary::after, .concert-program__toggle { display: none; }
-  .concert-cast::details-content { content-visibility: visible; }
+  .concert-cast::details-content { content-visibility: visible; height: auto; }
   .concert-program li { break-inside: avoid; }
   .concert-motion .concert-heading {
     opacity: 1;

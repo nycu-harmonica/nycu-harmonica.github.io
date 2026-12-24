@@ -127,6 +127,21 @@
 .discord-invite:not([data-live="true"], [data-live="loading"]) .discord-counts,
 .discord-invite [hidden] { display: none; }
 
+.discord-live-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
+.discord-live-line button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.discord-live-status:focus { outline: 0; }
+
 .discord-live-status,
 .discord-description small {
   margin: 0;

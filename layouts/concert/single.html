@@ -148,7 +148,7 @@
               <img src="{{ .thumbnail | default (printf "https://i.ytimg.com/vi/%s/mqdefault.jpg" .video) }}" width="1280" height="720" alt="" loading="lazy" fetchpriority="low" decoding="async">
               <span class="concert-play-mark" aria-hidden="true"></span>
             </span>
-            <strong>整場錄影</strong>
+            <strong>整場錄影 <small>{{ $start.Format "1.02" }} {{ $e.act }}</small></strong>
           </a>
           {{- end }}
           {{- with $albums }}

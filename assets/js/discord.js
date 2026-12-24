@@ -7,6 +7,7 @@ if (card) {
   const name = card.querySelector('[data-discord-name]');
   const description = card.querySelector('[data-discord-description]');
   const copyButton = card.querySelector('[data-copy-invite]');
+  const retry = card.querySelector('[data-discord-retry]');
   const copyStatus = card.querySelector('[data-copy-status]');
   const copyURL = card.querySelector('.discord-copy-url');
   let copyTimer;
@@ -17,6 +18,7 @@ if (card) {
 
   const loadDiscord = async () => {
     card.dataset.live = 'loading';
+    retry.hidden = true;
     setText(status, '正在取得 Discord 人數…');
     let timeout;
     try {
@@ -53,10 +55,18 @@ if (card) {
     } catch (error) {
       setText(status, '暫時無法取得人數，仍可接受邀請。');
       card.dataset.live = 'false';
+      retry.hidden = false;
     } finally {
       window.clearTimeout(timeout);
     }
   };
+
+  retry.addEventListener('click', () => {
+    // 按鈕會先收起來，焦點改到狀態文字，讀螢幕軟體能接著聽到結果。
+    status.tabIndex = -1;
+    status.focus();
+    loadDiscord();
+  });
 
   copyButton.hidden = false;
   copyButton.addEventListener('click', async () => {

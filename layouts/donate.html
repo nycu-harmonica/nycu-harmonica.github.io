@@ -1,20 +1,20 @@
 {{ define "main" }}
 {{ $email := site.Params.contactEmail }}
-<header class="donate-hero">
-  <div class="container donate-hero-inner">
+<header class="page-hero">
+  <div class="container page-hero-photo">
     <div>
-      <p class="donate-eyebrow">支持陽明交大竹韻口琴社</p>
+      <p class="page-hero-kicker">支持陽明交大竹韻口琴社</p>
       <h1>{{ range .Params.headingPhrases }}<span class="phrase">{{ . }}</span>{{ else }}{{ .Params.heading }}{{ end }}</h1>
-      <p class="donate-lede">{{ .Params.lede }}</p>
-      <div class="donate-action">
+      <p class="page-lede">{{ .Params.lede }}</p>
+      <div class="page-hero-actions">
         <a class="btn btn-primary btn-large" href="#donate-form">看捐款方式</a>
         {{ if $email }}<a class="btn btn-ghost btn-large" href="#donate-instruments">捐贈口琴</a>{{ end }}
-        <a class="donate-hero-link" href="{{ "/finance/" | relURL }}">先看公開帳務<span aria-hidden="true">→</span></a>
+        <a href="{{ "/finance/" | relURL }}">先看公開帳務<span aria-hidden="true">→</span></a>
       </div>
     </div>
     <figure>
       <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="{{ .Params.ogImageAlt }}" fetchpriority="high" decoding="async">
-      <figcaption>2026 年 8 月 9 日，竹韻復社茶會</figcaption>
+      <figcaption>竹韻復社茶會，2026/08/09</figcaption>
     </figure>
   </div>
 </header>
@@ -58,13 +58,9 @@
         <p>歡迎捐贈閒置的和弦、低音、半音階或複音口琴。來信可附琴種與照片，方便確認琴況和交接。</p>
         {{ partial "donate-contact.html" . }}
       </section>
-      <section class="donate-card" id="donate-partners" aria-labelledby="way-partner">
-        <h3 id="way-partner">合作機會</h3>
-        <p>歡迎來信洽談演出邀約、交流活動或贊助合作。</p>
-        {{ partial "donate-contact.html" . }}
-      </section>
       {{ end }}
     </div>
+    {{ with $email }}<p id="donate-partners">想邀請演出、交流或洽談贊助合作？<a class="more-link" href="{{ "/about/#join" | relURL }}">看聯絡與邀演<span aria-hidden="true">→</span></a></p>{{ end }}
   </section>
 
   <section class="donate-story" aria-labelledby="donate-story-title">
