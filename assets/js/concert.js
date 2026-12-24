@@ -125,7 +125,7 @@
       if (!button || !lists.length) return;
       function allOpen() { return lists.every(function (list) { return list.open; }); }
       function update() {
-        button.textContent = allOpen() ? "收合全部名單" : "展開全部名單";
+        button.textContent = allOpen() ? "收起演出者" : "看全部演出者";
       }
       button.hidden = false;
       button.addEventListener("click", function () {

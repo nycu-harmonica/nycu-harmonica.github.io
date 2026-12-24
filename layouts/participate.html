@@ -13,7 +13,7 @@
     <dl>
       <div><dt>時間地點</dt><dd>{{ with $schedule }}<strong>{{ . }}</strong>{{ else }}<strong>以 Discord 公告為準</strong>{{ end }}</dd></div>
       {{ with site.Data.class_schedule }}{{ if in $schedule "活動中心" }}<div><dt>怎麼去</dt><dd>{{ .place }}<a class="join-path-map" href="{{ .map }}" target="_blank" rel="noopener noreferrer">看地圖<span aria-hidden="true"> ↗</span></a></dd></div>{{ end }}{{ end }}
-      <div><dt>借琴</dt><dd>先在 Discord 詢問</dd></div>
+      <div><dt>借琴</dt><dd>先在 <a href="{{ "/discord/" | relURL }}">Discord 詢問</a></dd></div>
     </dl>
     <p class="join-path-note">出發前請到 Discord 確認當週公告，社課異動會在那裡通知。</p>
     <a class="btn btn-large" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
