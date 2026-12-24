@@ -762,6 +762,28 @@ const flows = {
     check(seen[0] > 0 && seen[1] === 0, 'key record label', seen.join(' '));
     await close();
   },
+  async 'phone menu closes as one piece'() {
+    const { page, close } = await open('/', { width: 390, motion: 'no-preference' });
+    await page.click('#nav-toggle');
+    await page.waitForTimeout(350);
+    const seen = await page.evaluate(() => { const nav = document.querySelector('#site-nav'); document.querySelector('#nav-toggle').click(); const run = nav.getAnimations({ subtree: true }); run.forEach((a) => { a.pause(); a.currentTime = 70; }); const s = getComputedStyle(nav); return [Number(s.opacity), s.clipPath, getComputedStyle(nav.querySelector('ul')).opacity]; });
+    check(seen[0] === 1 && /[1-9]/.test(seen[1]) && seen[2] === '1', 'menu and its text close together', seen.join(' '));
+    await close();
+  },
+  async 'long answers show there is more below'() {
+    const { page, close } = await open('/', { width: 390, height: 500 });
+    await page.click('#nav-toggle');
+    await page.click('#site-nav [data-agent-open]');
+    await page.locator('deep-chat:not([hidden])').waitFor();
+    await page.locator('[data-agent-question]').first().click();
+    await page.locator('#website-agent-sources a').first().waitFor({ timeout: 5000 });
+    await page.evaluate(() => document.querySelector('deep-chat').submitUserMessage({ text: '再說一次' }));
+    await page.waitForTimeout(900);
+    const read = (top) => page.evaluate(async (y) => { const thread = document.querySelector('deep-chat').shadowRoot.querySelector('#messages'); thread.scrollTop = y; await new Promise((done) => setTimeout(done, 150)); return [thread.hasAttribute('data-more'), thread.scrollHeight > thread.clientHeight + 8]; }, top);
+    const start = await read(0), end = await read(99999);
+    check(start[1] && start[0] && !end[0], 'chat scroll hint', `${start} ${end}`);
+    await close();
+  },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
     await donate.page.bringToFront();

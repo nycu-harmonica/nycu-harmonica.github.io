@@ -6,7 +6,9 @@
     const items = [...document.querySelectorAll("[data-program-item]")];
     const songCount = Number(stage.dataset.songCount || items.length);
 
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const setCurrentSong = (songNumber) => {
+      const before = stage.dataset.currentSong;
       const selected = Number.isInteger(songNumber) && songNumber >= 1 && songNumber <= songCount ? songNumber : 0;
       items.forEach((item) => {
         const isCurrent = Number(item.dataset.programItem) === selected;
@@ -35,6 +37,10 @@
           const cells = [...shown.dataset.programTitle].reduce((sum, char) => sum + (/[\u2e80-\uffef]/.test(char) ? 2 : 1), 0);
           nowPlaying.style.setProperty("--title-fit", String(Math.min(1, 15 / cells)));
           nowPlaying.querySelector("[data-now-credit]").textContent = shown.dataset.programCredit;
+          // 換曲時淡入，大螢幕上不會突然跳一下；第一次載入和減少動態時直接顯示。
+          if (before !== undefined && before !== String(selected) && !calm.matches && nowPlaying.animate) {
+            stage.querySelector(".portal-screen-copy").animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+          }
         }
       }
       window.BambooSEO?.setState(current ? {

@@ -146,6 +146,13 @@
     // 對話中不縮得比剛打開時小：建議問題收起來的瞬間，標題列和關閉鈕留在原位。
     var height = Math.ceil(Math.max(floor, used + input.getBoundingClientRect().height));
     dialog.style.setProperty('--stage', height + 'px');
+    markMore();
+  }
+
+  // 下面還有內容時，對話區下緣淡出，看得出可以往下捲。
+  function markMore() {
+    var thread = chat.shadowRoot && chat.shadowRoot.getElementById('messages');
+    if (thread) thread.toggleAttribute('data-more', thread.scrollHeight - thread.clientHeight - thread.scrollTop > 8);
   }
 
   function holdHeight() {
@@ -169,6 +176,8 @@
     if (!thread) { window.requestAnimationFrame(watchThread); return; }
     new MutationObserver(fitStage).observe(thread, { childList: true, subtree: true, characterData: true });
     window.addEventListener('resize', fitStage);
+    thread.addEventListener('scroll', markMore, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(markMore).observe(thread);
     fitStage();
   }
 
@@ -284,6 +293,7 @@
     chat.auxiliaryStyle = ':host, #container { -webkit-locale: "zh-TW"; }' +
       // 訊息從上方開始排，輸入框固定在底部。
       '#chat-view { display: flex; flex-direction: column; } #messages { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }' +
+      '#messages[data-more] { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }' +
       '.deep-chat-loading-message-bubble { box-sizing: border-box; width: max-content !important; padding-left: 3.6rem !important; position: relative; }' +
       '.deep-chat-loading-message-bubble > * { position: absolute; left: 1.6rem; top: 50%; margin: 0 !important; transform: translateY(-50%); }' +
       '.deep-chat-loading-message-bubble::after { content: "正在查找公開資料…"; color: var(--ink-soft); }' +
