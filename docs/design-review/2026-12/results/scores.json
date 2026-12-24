@@ -2224,5 +2224,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "3fc894bf3971388a43c2dc66402d00033514419f"
+ },
+ {
+  "round": "30",
+  "set": "r30",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.8,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.8,
+     "色彩": 9.0,
+     "間距與版面": 8.7,
+     "一致性": 8.7,
+     "資訊密度": 8.7,
+     "導覽": 8.9,
+     "狀態與回饋": 9.2,
+     "響應式": 8.8,
+     "文案": 8.7,
+     "無障礙": 8.8,
+     "動畫與轉場": 8.8
+    },
+    "issues": [
+     "[資訊層級] donate、donate-form desktop／mobile：要先開 Google 表單才看得到匯款方式，匯款後還要回表單填資料",
+     "[響應式] large-agent large：200% 文字時回答只露出約六行，社費被淡出遮住，後續連結看不到",
+     "[文案] finance、donate desktop／mobile：收支差額 −6,396 沒有交代如何補足",
+     "[狀態與回饋] chronology-error、chronology-empty mobile：兩種狀態外觀相同，且沒有保存紀錄的日期",
+     "[字體排印] home、concert、concert-guestbook、chronology：日期寫法不統一",
+     "[色彩] chronology-error、chronology-empty mobile：橘點同時代表資料未更新與重要紀錄",
+     "[動畫與轉場] motion/concert-player mobile：點曲名後到 100 ms 仍沒有回饋",
+     "[動畫與轉場] motion/concert-tabs mobile：減少動態模式跳到場次時縮圖短暫是空色塊",
+     "[一致性] about desktop：同頁卡片標題有約 18 px 與 30 px 兩級",
+     "[間距與版面] donate、donate-form desktop：捐贈口琴卡中間有大塊空白",
+     "[資訊密度] concert-credits mobile：名單全部單欄攤開，過長",
+     "[導覽] home mobile：首屏有兩顆同色的加入社團按鈕",
+     "[無障礙] finance desktop／mobile：長條軌道太淡，極小比例幾乎看不見",
+     "[文案] site-guide desktop／mobile：部分名稱偏維護者說法",
+     "[字體排印] home desktop：以書名號開頭的活動標題左緣視覺內縮"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "2b0d444764f488f24f2a6348a92197e39f58cec9"
  }
 ]
