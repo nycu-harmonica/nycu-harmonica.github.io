@@ -2007,5 +2007,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "6e8d2ae63c5eb9b0d6fd9fe1d20a839d6a1af81b"
+ },
+ {
+  "round": "25",
+  "set": "r25",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 8.8,
+     "字體排印": 8.4,
+     "色彩": 8.9,
+     "間距與版面": 8.4,
+     "一致性": 8.6,
+     "資訊密度": 8.4,
+     "導覽": 8.5,
+     "狀態與回饋": 9.2,
+     "響應式": 8.9,
+     "文案": 8.6,
+     "無障礙": 8.7,
+     "動畫與轉場": 8.7
+    },
+    "issues": [
+     "donate desktop/mobile：頁面沒有匯款資訊，要先開 Google 表單才知道怎麼捐",
+     "home desktop：近期影片縮圖與近期動態圖卡高度重複",
+     "donate desktop：兩張並排卡片內距與標題基線不一，右卡留大塊空白",
+     "donate mobile/tablet、large-donate：導言與步驟提早換行，語意被切開",
+     "home/chronology/donate tablet：820 寬頁首中段全空，項目仍全收進漢堡選單",
+     "home、home-calendar：活動名稱沿用日曆內部標題，新生難懂",
+     "chronology desktop：類型篩選與年代跳轉樣式相同但功能不同",
+     "video-strip desktop：影片與動態兩列都會自動捲動，互搶注意",
+     "home desktop：近期動態以貼文首句當標題，且分隔線後有多餘空格",
+     "concert-shows：播放圖示蓋住小封面，播放與展開名單的範圍不易分辨",
+     "calendar-loading mobile：等待超過 3 秒仍無進一步說明",
+     "finance：未說明收支差額如何補足",
+     "about-contact mobile：頁尾 Instagram 帳號折行，與右欄不齊",
+     "large-participate、large-donate：主要按鈕文字靠左、箭頭孤立在右側"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "35d4d08b90764ab54f97bf052928fd21f8d0ee1d"
  }
 ]
