@@ -351,7 +351,8 @@
       </section>
       {{- end }}
       <section class="concert-staff__crew">
-        <h3>各場工作人員</h3>
+        <details class="concert-fold" open>
+        <summary><h3>各場工作人員</h3></summary>
         <div class="concert-staff__shows">
           {{- range where $concert.events "staff" "!=" nil }}
           {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) }}
@@ -365,10 +366,14 @@
           </div>
           {{- end }}
         </div>
+        </details>
       </section>
       {{- with .members }}
       <section class="concert-staff__members" id="performers" aria-labelledby="performers-title">
-        <h3 id="performers-title">{{ .title }}</h3>
+        {{- /* 有人同時屬於兩個社團，只算一次。 */}}
+        {{- $people := slice }}{{ range .clubs }}{{ $people = $people | append .names }}{{ end }}
+        <details class="concert-fold" open>
+        <summary><h3 id="performers-title">{{ .title }}<small>{{ len (uniq $people) }} 人</small></h3></summary>
         <div class="concert-staff__clubs">
           {{- range .clubs }}
           <div>
@@ -386,11 +391,13 @@
           </div>
           {{- end }}
         </div>
+        </details>
       </section>
       {{- end }}
       {{- with .officers }}
       <section class="concert-staff__officers">
-        <h3>指導老師與幹部</h3>
+        <details class="concert-fold" open>
+        <summary><h3>指導老師與幹部</h3></summary>
         <div class="concert-staff__clubs">
           {{- range .clubs }}
           <div>
@@ -403,6 +410,9 @@
           </div>
           {{- end }}
         </div>
+        </details>
+        {{- /* 手機上三段名單先收合，支持與留言不必捲很久；直接連到演出人員時保持攤開。 */}}
+        <script>if (matchMedia("(max-width: 639px)").matches) document.querySelectorAll(".concert-fold").forEach(function (fold) { fold.open = location.hash === "#performers" && !!fold.closest("#performers"); });</script>
       </section>
       {{- end }}
       {{- with $concert.sponsors | append $concert.sponsor_acknowledgements }}

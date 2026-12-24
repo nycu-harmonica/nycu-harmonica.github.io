@@ -398,6 +398,8 @@ p, li, dd { text-wrap: pretty; }
   .home-concert-copy { padding: 1.5rem 2rem; }
 }
 .agenda-note { padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-size: 0.92rem; font-weight: 700; }
+/* 行首的書名號往左凸出半格，字才和下面幾行對齊。 */
+.agenda h3.is-quoted { text-indent: -0.5em; }
 .agenda-body .agenda-actions { gap: 0 0.95rem; margin-top: 0.1rem; }
 /* 桌面卡片等高，動作連結都靠在底部同一條線上。 */
 @media (min-width: 960px) { .agenda-body { display: flex; flex-direction: column; align-self: stretch; } .agenda-body .agenda-actions { margin-top: auto; } }
@@ -571,7 +573,10 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 @keyframes status-pulse { 50% { opacity: 0.3; transform: scale(0.7); } }
 #observe-updates-grid[data-observe-mode="loading"] { opacity: 0.85; }
-.observe-status[data-observe-reason="empty"] > .data-status-dot { background: var(--ink-faint); }
+.observe-status[data-observe-reason="empty"] > .data-status-dot, .data-status[data-sheet-reason="stale"] > .data-status-dot { background: var(--ink-faint); }
+/* 連不上時用驚嘆號，不用圓點：編年史的金色圓點代表重要紀事。 */
+.data-status[data-sheet-reason="network"] > .data-status-dot, .observe-status[data-observe-mode="fallback"]:not([data-observe-reason="empty"]):has(.link-button:not([hidden])) > .data-status-dot { display: grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-top: 0.1em; color: var(--surface); font-size: 0.8rem; font-weight: 800; line-height: 1; }
+.data-status[data-sheet-reason="network"] > .data-status-dot::before, .observe-status[data-observe-mode="fallback"]:not([data-observe-reason="empty"]):has(.link-button:not([hidden])) > .data-status-dot::before { content: "!"; }
 .observe-status[data-observe-reason="empty"] > .link-button { display: none; }
 
 /* ---------- 行事曆 ---------- */
@@ -936,7 +941,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
 .donate-finance .finance-totals > div { padding-inline: clamp(0.35rem, 2vw, 1.25rem); }
-.donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: auto; overflow-wrap: anywhere; }
+.donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; overflow-wrap: anywhere; }
 .donate-contact a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-weight: 650; }
 .donate-contact a span { text-decoration: underline; }
 .donate-contact__copy { min-width: min(9rem, 100%); }
@@ -996,9 +1001,10 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-list > div::after {
   content: "";
   grid-column: 1 / -1;
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(to right, var(--link) var(--share), var(--surface-sunk) var(--share));
+  height: 8px;
+  border-radius: 4px;
+  /* 占比很小的項目也至少露出一小段。 */
+  background: linear-gradient(to right, var(--link) max(var(--share), 4px), var(--line) max(var(--share), 4px));
 }
 @media (min-width: 680px) {
   .finance-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; }
@@ -1047,7 +1053,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   background: var(--surface);
 }
 .about-activities p a { text-decoration: underline; }
-.about-activities h3 { margin: 0; color: var(--heading); font-size: 1.12rem; }
+/* 卡片裡的標題同一級，比區塊標題小。 */
+.about-activities h3, .about-page .about-actions h2 { margin: 0; color: var(--heading); font-size: 1.3rem; }
 .about-activities p, .about-actions p, .about-history p { margin: 0.5rem 0; }
 .about-history { display: grid; gap: 0 2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
 .about-actions > section { scroll-margin-top: 5rem; }

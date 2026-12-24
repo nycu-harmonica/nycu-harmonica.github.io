@@ -25,7 +25,7 @@
       <span>週{{ index $weekdays (int $start.Weekday) }}{{ if not $sameDay }}至週{{ index $weekdays (int $end.Weekday) }}{{ end }}</span>
     </time>{{ end }}
     <div class="agenda-body">
-      <h3>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</h3>
+      <h3{{ if hasPrefix .title "《" }} class="is-quoted"{{ end }}>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</h3>
       {{- $place := index (split .location ", ") 0 }}
       <p>{{ with .note }}<span class="agenda-note">{{ . }}</span>{{ end }}{{ if .tentative }}{{ else if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
       {{- /* 每筆都有下一步：日期確定的可以加到自己的日曆，其他問題到 Discord 問。 */}}

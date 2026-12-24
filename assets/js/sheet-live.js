@@ -754,11 +754,12 @@
   }
 
   // 狀態列：loading → live，或保留建置時的備份並說明原因；已成功過就不再降級。
-  function setSheetStatus(doc, mode, text) {
+  function setSheetStatus(doc, mode, text, reason) {
     if (!doc || typeof doc.querySelectorAll !== 'function') return;
     doc.querySelectorAll('[data-sheet-status]').forEach(function (node) {
       if (mode !== 'live' && node.dataset.sheetMode === 'live') return;
       node.dataset.sheetMode = mode;
+      node.dataset.sheetReason = reason || '';
       var retry = typeof node.querySelector === 'function' && node.querySelector('[data-sheet-retry]');
       if (retry) retry.hidden = mode !== 'fallback';
       var target = (typeof node.querySelector === 'function' && node.querySelector('[data-status-text]')) || node;
@@ -791,7 +792,7 @@
       await refreshContribute(config, doc, options);
       return true;
     } catch (error) {
-      setSheetStatus(doc, 'fallback', fallbackStatus(error));
+      setSheetStatus(doc, 'fallback', fallbackStatus(error), error && error.reason === 'network' ? 'network' : 'stale');
       return false;
     }
   }

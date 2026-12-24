@@ -689,7 +689,7 @@ const flows = {
         const { page, close } = await open(path, { width, height: 900 });
         const seen = await page.evaluate(() => {
           const shown = (n) => n.offsetParent && !n.closest('.site-header, footer, dialog');
-          return [[...document.querySelectorAll('.section-head h2, .about-page h2, .donate-details h2, .participate h2, .finance-breakdown h2, .page-body > .prose > h2')].filter(shown).map((n) => getComputedStyle(n).fontSize),
+          return [[...document.querySelectorAll('.section-head h2, .about-page > section > h2, .donate-details h2, .participate h2, .finance-breakdown h2, .page-body > .prose > h2')].filter(shown).map((n) => getComputedStyle(n).fontSize),
             [...document.querySelectorAll('main a')].filter((n) => shown(n) && /[→↗↓]$/.test((n.textContent + getComputedStyle(n, '::after').content.replaceAll('"', '')).trim()) && getComputedStyle(n).textDecorationLine !== 'none').map((n) => n.textContent.trim())];
         });
         seen[0].forEach((size) => sizes.add(size));
@@ -868,6 +868,36 @@ const flows = {
     const { page, close } = await open('/1151/#shows', { width: 390 });
     const tops = await page.locator('.concert-nav a:not(:last-child)').evaluateAll((nodes) => nodes.map((n) => { const walker = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), range = document.createRange(); let last; while (walker.nextNode()) { range.selectNodeContents(walker.currentNode); const r = range.getBoundingClientRect(); if (r.width > 1) last = r.top; } return Math.round(last * 2) / 2; }));
     check(new Set(tops).size === 1, 'concert labels', tops.join(' '));
+    await close();
+  },
+  async 'long credits fold on phones and stay open on desktop'() {
+    const phone = await open('/1151/', { width: 390 });
+    const read = (page) => page.evaluate(() => { const folds = [...document.querySelectorAll('.concert-fold')]; return [folds.length, folds.filter((n) => n.open).length, Math.round(document.querySelector('#credits').offsetHeight)]; });
+    const closed = await read(phone.page);
+    await phone.page.locator('.concert-fold > summary').nth(1).click();
+    check(await phone.page.locator('#performers li').first().isVisible(), 'credits open on tap');
+    await phone.page.setViewportSize({ width: 1024, height: 900 });
+    await phone.page.waitForTimeout(200);
+    const wide = await read(phone.page);
+    check(closed[0] === 3 && closed[1] === 0 && wide[1] === 3, 'credits fold', `${closed} | ${wide}`);
+    await phone.close();
+    const linked = await open('/1151/#performers', { width: 390 });
+    check(await linked.page.locator('#performers li').first().isVisible(), 'credits open from a link');
+    await linked.close();
+  },
+  async 'player window opens at once and then loads the video'() {
+    const { page, close } = await open('/1151/', { width: 390 });
+    const seen = await page.evaluate(async () => { const link = document.querySelector('.concert-program__listen'); link.click(); const dialog = document.querySelector('.concert-video-dialog'); const first = [dialog.open, dialog.querySelectorAll('iframe').length, dialog.querySelector('h2').textContent.length > 0]; await new Promise((done) => setTimeout(done, 300)); return [...first, dialog.querySelectorAll('iframe').length]; });
+    check(String(seen) === 'true,0,true,1', 'player opens first', String(seen));
+    await page.evaluate(() => { document.querySelector('.concert-video-dialog__step[data-step="1"]').click(); document.querySelector('.concert-video-dialog__close').click(); });
+    await page.waitForTimeout(300);
+    check(await page.locator('.concert-video-dialog iframe').count() === 0, 'a closed player loads nothing');
+    await close();
+  },
+  async 'a failed timeline refresh does not look like a key record'() {
+    const { page, close } = await open('/chronology/', { data: 'error' });
+    const dot = await page.locator('[data-sheet-status]').evaluate((n) => [n.dataset.sheetReason, getComputedStyle(n.querySelector('.data-status-dot'), '::before').content]);
+    check(dot[0] === 'stale' || dot[1].includes('!'), 'timeline status mark', dot.join(' '));
     await close();
   },
   async 'copy buttons confirm in text'() {

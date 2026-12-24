@@ -1093,6 +1093,18 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   letter-spacing: 0.1em;
 }
 .concert-staff section { margin-top: 36px; }
+/* 三段名單：手機可收合，寬螢幕固定攤開、看起來就是一般標題。 */
+.concert-fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid #fff3; cursor: pointer; list-style: none; }
+.concert-fold > summary::-webkit-details-marker { display: none; }
+.concert-staff .concert-fold > summary h3 { flex: 1; border: 0; margin: 0; padding: 0; }
+.concert-fold > summary small { margin-left: .75em; color: var(--gold); font: 500 .9375rem var(--concert-sans); letter-spacing: 0; }
+.concert-fold > summary::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+.concert-fold[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.concert-fold > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+@media (min-width: 640px) {
+  .concert-fold > summary { min-height: 0; padding-bottom: 10px; pointer-events: none; }
+  .concert-fold > summary::after { display: none; }
+}
 .concert-staff__crew:first-of-type { margin-top: 32px; }
 .concert-staff strong { font-family: var(--serif); font-size: 1.1875rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.4; }
 .concert-staff dl { display: grid; gap: 8px 36px; margin-top: 12px; }
@@ -1399,7 +1411,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 /* 列印或存成 PDF 時，尚未捲到的區塊也要完整顯示。 */
 @media print {
   .concert-page .site-header, .concert-nav, .concert-index, .concert-cast summary::after, .concert-program__toggle { display: none; }
-  .concert-cast::details-content { content-visibility: visible; height: auto; }
+  .concert-cast::details-content, .concert-fold::details-content { content-visibility: visible; height: auto; }
   .concert-program li { break-inside: avoid; }
   .concert-motion .concert-heading {
     opacity: 1;

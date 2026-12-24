@@ -117,6 +117,18 @@
     });
   }
 
+  // 頁面讀完後先備好目前場次的錄影與相簿縮圖，從主視覺跳過去時不會先看到空色塊。
+  function warmCovers() {
+    document.querySelectorAll(".concert-panel:not([data-inactive]) :is(.concert-recording, .concert-album) img").forEach(function (img) { img.loading = "eager"; });
+  }
+  if (document.readyState === "complete") warmCovers();
+  else window.addEventListener("load", warmCovers);
+
+  // 名單在手機預設收合（見 single.html 的行內程式）；畫面變寬時一律攤開。
+  var wideNames = window.matchMedia("(min-width: 640px)");
+  function openNames() { if (wideNames.matches) document.querySelectorAll(".concert-fold").forEach(function (fold) { fold.open = true; }); }
+  wideNames.addEventListener("change", openNames);
+
   // 原生 details 在停用 JavaScript 時仍可逐首查閱。
   function setupCast() {
     document.querySelectorAll(".concert-score").forEach(function (score) {
@@ -180,6 +192,7 @@
     var queue = [];
     var index = 0;
     var opener = null;
+    var pending;
 
     function play(i) {
       index = i;
@@ -198,13 +211,26 @@
       var attribution = song && song.querySelector(".concert-program__attribution");
       by.textContent = attribution ? attribution.textContent : "";
       by.hidden = !attribution;
+      steps.forEach(function (button) {
+        var target = i + Number(button.getAttribute("data-step"));
+        button.disabled = target < 0 || target >= queue.length;
+      });
+      dialog.classList.toggle("is-single", queue.length < 2);
+      loading.textContent = "正在載入影片…";
+      player.replaceChildren();
+      clearTimeout(pending);
+      // 先讓視窗和曲名出現，下一輪再載入播放器：點下去立刻有反應。
+      pending = setTimeout(function () { load(link); }, 30);
+    }
+
+    function load(link) {
+      if (!dialog.open) return;
       var frame = document.createElement("iframe");
       frame.title = heading.textContent;
       frame.src = "https://www.youtube-nocookie.com/embed/" + link.getAttribute("data-video") + "?autoplay=1&playsinline=1&rel=0";
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       frame.allowFullscreen = true;
       frame.referrerPolicy = "strict-origin-when-cross-origin";
-      loading.textContent = "正在載入影片…";
       frame.addEventListener("load", function () {
         if (frame.parentNode !== player) return;
         // 文字和播放器在同一刻交換，不疊影也不留黑畫面。
@@ -212,11 +238,6 @@
         frame.classList.add("is-ready");
       });
       player.replaceChildren(frame);
-      steps.forEach(function (button) {
-        var target = i + Number(button.getAttribute("data-step"));
-        button.disabled = target < 0 || target >= queue.length;
-      });
-      dialog.classList.toggle("is-single", queue.length < 2);
     }
 
     function open(link) {
@@ -248,6 +269,7 @@
       });
     });
     dialog.addEventListener("close", function () {
+      clearTimeout(pending);
       player.replaceChildren();
       loading.textContent = "";
       if (opener) opener.focus({ preventScroll: true });
