@@ -1964,5 +1964,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "8db45209cbef75598ac1f74b4699f77840e82877"
+ },
+ {
+  "round": "24",
+  "set": "r24",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.6,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.7,
+     "色彩": 9.1,
+     "間距與版面": 8.4,
+     "一致性": 8.4,
+     "資訊密度": 8.7,
+     "導覽": 8.9,
+     "狀態與回饋": 9.2,
+     "響應式": 8.8,
+     "文案": 8.6,
+     "無障礙": 8.6,
+     "動畫與轉場": 8.7
+    },
+    "issues": [
+     "[響應式] chronology mobile：七個分類鈕擠成一排，間距約 5px，容易誤點",
+     "[間距與版面] donate desktop：捐款卡右側近半空白",
+     "[文案] finance、donate：收支差額 −6,396 沒有說明如何支應",
+     "[一致性] about、home、donate desktop：同級區塊標題大小不一",
+     "[一致性] home、concert、home-video：文字連結底線規則不一，箭頭處底線斷開",
+     "[動畫與轉場] calendar-loading mobile：展開行事曆時頁面同時上捲，失去原本位置",
+     "[資訊密度] chronology mobile：86 筆全部展開，早期年代要捲很久",
+     "[動畫與轉場] chat mobile：送出問題後視窗突然長高，短回答下方留白過多",
+     "[間距與版面] concert-shows desktop：曲目左右交錯，第 19 首獨占整列",
+     "[色彩] concert-shows：漸層替代封面與真實封面混排",
+     "[文案] chronology：「待核」像內部工作註記",
+     "[資訊層級] home desktop：近期動態多為同一場演出的宣傳圖，標題沿用貼文開頭",
+     "[字體排印] large-donate、large-concert：放大後斷行破碎",
+     "[無障礙] screen：投影畫面次要文字偏小"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "6e8d2ae63c5eb9b0d6fd9fe1d20a839d6a1af81b"
  }
 ]
