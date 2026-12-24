@@ -111,6 +111,7 @@
       again.addEventListener('click', function () {
         setSources([]);
         chat.submitUserMessage({ text: retryQuestion });
+        if (isPanel()) chat.focusInput();
       });
       sources.appendChild(again);
     }
@@ -335,12 +336,29 @@
   // 寬螢幕上是角落的面板，不蓋住也不鎖住頁面，可以邊看邊問；手機、矮視窗與放大文字時是全頁視窗。
   var wide = window.matchMedia('(min-width: 60em) and (min-height: 37em)');
 
+  var opener = null;
+  function isPanel() { return dialog.open && dialog.classList.contains('is-panel'); }
+
+  function openPanel() {
+    dialog.classList.remove('is-panel');
+    if (!wide.matches || typeof dialog.show !== 'function' || document.documentElement.classList.contains('is-tight')) return false;
+    var x = window.scrollX, y = window.scrollY;
+    dialog.classList.add('is-panel');
+    dialog.show();
+    // 較舊的瀏覽器會把演出頁的 body 當成 fixed 的定位基準，面板跑到頁尾；這時改用全頁視窗。
+    if (dialog.getBoundingClientRect().bottom <= window.innerHeight) return true;
+    dialog.close();
+    dialog.classList.remove('is-panel');
+    window.scrollTo({ left: x, top: y, behavior: 'instant' });
+    return false;
+  }
+
   function openDialog(event) {
     if (dialog.open) {
       if (!chat.hidden) chat.focusInput();
       return;
     }
-    // 從手機選單打開時，選單已經收起，關閉視窗後把焦點還給選單鈕。
+    // 從手機選單打開時，選單已經收起，關閉視窗後把焦點還給選單鈕；其他入口還給原本的按鈕。
     var trigger = event.currentTarget.closest('.site-nav') && document.getElementById('nav-toggle');
     if (trigger && trigger.offsetParent) {
       // 選單直接收掉，不和升起的視窗疊在一起。
@@ -348,13 +366,12 @@
       var header = document.querySelector('.site-header');
       header.classList.add('is-instant');
       window.setTimeout(function () { header.classList.remove('is-instant'); }, 300);
-      dialog.addEventListener('close', function () { trigger.focus(); }, { once: true });
     }
-    var panel = wide.matches && !document.documentElement.classList.contains('is-tight');
-    dialog.classList.toggle('is-panel', panel);
-    if (panel && typeof dialog.show === 'function') dialog.show();
-    else if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
+    opener = trigger && trigger.offsetParent ? trigger : event.currentTarget;
+    if (!openPanel()) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
     ensureComponent().then(function () { chat.focusInput(); }).catch(function () {});
   }
 
@@ -368,8 +385,16 @@
     if (event.target === dialog && !dialog.classList.contains('is-panel')) dialog.close();
   });
   // 全頁視窗由瀏覽器處理 Escape；角落面板要自己關。
-  dialog.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && dialog.classList.contains('is-panel')) dialog.close();
+  // 點過建議問題後焦點可能落在 body，所以聽整份文件；焦點在頁面其他地方或正在選字時不關。
+  document.addEventListener('keydown', function (event) {
+    var active = document.activeElement;
+    if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229 || !isPanel() || document.querySelector('dialog:modal')) return;
+    if (active !== document.body && !dialog.contains(active)) return;
+    dialog.close();
+  });
+  // 面板開著時頁面可能已經捲走，還焦點時不捲回去。
+  dialog.addEventListener('close', function () {
+    if (!dialog.open && opener) opener.focus({ preventScroll: true });
   });
 
   if (suggestions) {
@@ -379,6 +404,7 @@
       ensureComponent().then(function () {
         holdHeight();
         chat.submitUserMessage({ text: button.getAttribute('data-agent-question') || '' });
+        if (isPanel()) chat.focusInput();
       }).catch(function () {});
     });
   }

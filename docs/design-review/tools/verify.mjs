@@ -643,6 +643,24 @@ const flows = {
     await ask.click();
     await page.keyboard.press('Escape');
     check(!(await dialog.isVisible()) && await page.evaluate(() => document.activeElement.hasAttribute('data-agent-open')), 'chat panel closes with Escape and returns focus');
+    // After a suggested question, during a long answer in a low window, and after shrinking to a tiny window.
+    await page.setViewportSize({ width: 1280, height: 640 });
+    await ask.click();
+    for (let round = 0; round < 3; round += 1) {
+      if (await page.locator('#website-agent-suggestions').isVisible()) await page.locator('[data-agent-question]').first().click();
+      else { await page.evaluate(() => document.querySelector('deep-chat').submitUserMessage({ text: '再說一次' })); }
+      await page.waitForTimeout(700);
+    }
+    const low = await dialog.boundingBox();
+    check(low.y >= 64, 'long chat stays below the header', JSON.stringify(low));
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.waitForTimeout(400);
+    const tiny = await page.locator('.website-agent-close').boundingBox();
+    check(tiny.y >= 0 && tiny.y + tiny.height <= 400, 'close button stays on screen in a tiny window', JSON.stringify(tiny));
+    await page.keyboard.press('Escape');
+    check(!(await dialog.isVisible()), 'Escape works after a suggested question');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     // A short window or a phone: back to the full dialog.
     for (const change of ['short', 'phone']) {
       if (change === 'short') await page.setViewportSize({ width: 1440, height: 500 });
@@ -653,12 +671,14 @@ const flows = {
     }
     await close();
   },
-  async 'chronology filters fit on one line on phones'() {
+  async 'chronology filters fit their buttons on phones'() {
     const { page, close } = await open('/chronology/', { width: 390 });
-    for (const width of [320, 360, 390]) {
+    for (const [width, size] of [[320, 16], [360, 16], [390, 16], [360, 20], [390, 24]]) {
       await page.setViewportSize({ width, height: 844 });
-      const wide = await page.locator('.chronology-kinds button').evaluateAll((nodes) => nodes.filter((n) => n.scrollWidth > n.clientWidth || n.offsetHeight > 48).map((n) => n.textContent));
-      check(!wide.length, `filters at ${width}px`, wide.join(' '));
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+      await page.waitForTimeout(150);
+      const wide = await page.locator('.chronology-kinds button').evaluateAll((nodes) => nodes.filter((n, i, all) => { const range = document.createRange(); range.selectNodeContents(n); const text = range.getBoundingClientRect(), box = n.getBoundingClientRect(); return text.left < box.left || text.right > box.right || (parseFloat(getComputedStyle(document.documentElement).fontSize) === 16 && box.top !== all[0].getBoundingClientRect().top); }).map((n) => n.textContent));
+      check(!wide.length, `filters at ${width}px, ${size}px text`, wide.join(' '));
     }
     await close();
   },

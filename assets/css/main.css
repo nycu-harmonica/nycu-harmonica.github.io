@@ -1141,8 +1141,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose .chronology-found { margin: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .chronology-tools { gap: 0.6rem; }
-  .chronology-kinds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) repeat(5, minmax(0, 1fr)); width: 100%; gap: 0.3rem; }
-  .chronology-kinds button { padding: 0; white-space: nowrap; }
+  /* 一般字級剛好一行；文字放大時換行，字不會超出框線。 */
+  .chronology-kinds { width: 100%; gap: 0.3rem; }
+  .chronology-kinds button { flex: 1 0 auto; padding: 0 clamp(0px, 7vw - 22.4px, 0.3rem); white-space: nowrap; }
   .chronology-kinds i { width: 0.5rem; height: 0.5rem; margin-right: 0.2rem; vertical-align: 0.05em; }
   .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
@@ -1268,7 +1269,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
-.website-agent-dialog.is-panel { position: fixed; overflow: auto; z-index: 60; inset: auto 1.5rem 1.5rem auto; margin: 0; }
+/* 高度讓出頁首，長對話也不會蓋住選單。 */
+.website-agent-dialog.is-panel { position: fixed; overflow: auto; z-index: 60; inset: auto 1.5rem 1.5rem auto; max-height: min(680px, calc(100dvh - 6.5rem)); margin: 0; }
 .website-agent-dialog::backdrop { background: rgba(4, 24, 31, 0.5); }
 /* 視窗高度跟著對話走（--stage 由 website-agent.js 量出），到上限才在裡面捲動。 */
 .website-agent-dialog { container: agent / inline-size; height: fit-content; }
@@ -1376,6 +1378,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 
 /* 文字放大或畫面很矮時：鋪滿畫面，標頭收成一行，把高度留給回答。 */
 .is-tight .website-agent-dialog { container-type: size; width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+.is-tight .website-agent-dialog.is-panel { inset: 0; max-height: none; }
 .is-tight .website-agent-shell { height: 100%; }
 .is-tight .website-agent-chat-stage { flex: 1 1 0; }
 @container agent (max-height: 30rem) {
