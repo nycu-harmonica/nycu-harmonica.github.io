@@ -30,6 +30,8 @@
   --header-bg: var(--brand-900);
   --footer-bg: var(--brand-950);
   --footer-divider: #5b8593;
+  /* 每一頁的區塊標題同一個字級。 */
+  --section-title: clamp(1.45rem, 3vw, 1.9rem);
   /* 最淺的一端也要讓頁首小字維持 4.5:1。 */
   --hero-bg: linear-gradient(135deg, #0c4c60 0%, #125f77 48%, #1b7490 100%);
   --success: #1a7a47;
@@ -396,10 +398,10 @@ p, li, dd { text-wrap: pretty; }
   .home-concert-copy { padding: 1.5rem 2rem; }
 }
 .agenda-note { padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-size: 0.92rem; font-weight: 700; }
-.agenda-body .agenda-actions { gap: 0 1.1rem; margin-top: 0.1rem; }
+.agenda-body .agenda-actions { gap: 0 0.95rem; margin-top: 0.1rem; }
 /* 桌面卡片等高，動作連結都靠在底部同一條線上。 */
 @media (min-width: 960px) { .agenda-body { display: flex; flex-direction: column; align-self: stretch; } .agenda-body .agenda-actions { margin-top: auto; } }
-.agenda-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; font-weight: 650; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.agenda-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; font-weight: 700; }
 .agenda-empty { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .agenda-empty p { margin: 0 0 0.35rem; }
 .agenda-empty .btn { margin-top: 0.6rem; }
@@ -451,10 +453,11 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 .section-head h2, .section-sub h2, .home-about h2, .recent-videos h2 {
   margin: 0;
-  font-size: clamp(1.45rem, 4.2vw, 1.9rem);
+  font-size: var(--section-title);
   color: var(--heading);
 }
 .section-tools { display: flex; align-items: center; gap: 0.5rem 1rem; }
+/* 全站連結規則：帶箭頭的導向連結不加底線（滑過才加），句子裡和沒有箭頭的連結加底線。 */
 .more-link { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; white-space: nowrap; }
 .strip-controls { display: flex; gap: 0.4rem; }
 .strip-controls button {
@@ -677,7 +680,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .page-hero-photo img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
 .page-hero-photo figcaption { margin-top: 0.45rem; color: #e2f2f6; font-size: 0.9rem; }
 .page-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 1.35rem; }
-.page-hero-actions > a:not(.btn) { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; text-decoration: underline; }
+.page-hero-actions > a:not(.btn) { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; }
 @media (min-width: 760px) { .page-hero-photo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media print { .page-hero, .page-hero :is(.page-lede, .page-hero-kicker, figcaption, a:not(.btn)) { background: none; color: #000; } .page-hero-actions { display: none; } }
 @media (max-width: 639px) { .page-hero { padding-block: 1.5rem; } .page-hero .page-lede { margin-top: 0.5rem; } }
@@ -717,10 +720,11 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 @media (min-width: 720px) { .participate-jump { display: none; } }
 .is-tight.is-narrow .participate-jump { grid-template-columns: minmax(0, 1fr); }
 .join-path dd a { text-decoration: underline; }
-.join-path-map { display: block; width: fit-content; }
+.join-path .join-path-map { display: block; width: fit-content; font-weight: 700; text-decoration: none; }
+.join-path .join-path-map:hover { text-decoration: underline; }
 .join-path dd { text-wrap: wrap; }
 .participate h2 { scroll-margin-top: 6.5rem; }
-.participate h2 { margin: 0; color: var(--heading); font-size: clamp(1.4rem, 3vw, 1.75rem); }
+.participate h2 { margin: 0; color: var(--heading); font-size: var(--section-title); }
 .join-path { display: flex; flex-direction: column; align-items: flex-start; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .join-path-main { border: 2px solid var(--amber-400); }
 .join-path-label { margin: 0 0 0.15rem; color: var(--amber-ink); font-weight: 800; }
@@ -762,7 +766,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 
 /* ---------- 支持竹韻 ---------- */
 .donate-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.25rem, 6vw, 4rem); }
-.donate-details h2 { margin: 0 0 0.75rem; color: var(--heading); font-size: clamp(1.5rem, 4vw, 2.15rem); }
+.donate-details h2 { margin: 0 0 0.75rem; color: var(--heading); font-size: var(--section-title); }
 .donate-details h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
 .donate-details p { margin: 0.45rem 0 0; }
 .donate-details .section-head h2 { margin: 0; }
@@ -867,7 +871,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .donate-video-controls .btn { min-width: 44px; min-height: 44px; padding-inline: 0; }
   .donate-video-controls .btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-.donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-weight: 700; text-decoration: underline; }
+.donate-video-external { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; margin-top: 0.25rem; font-weight: 700; }
 .donate-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2rem; margin-top: 1rem; }
 /* 三種方式同一種卡片，捐款是主要路徑，多一圈金框。 */
 .donate-card { display: flex; flex-direction: column; align-items: flex-start; scroll-margin-top: 5rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
@@ -906,7 +910,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 }
 /* 用 em：把瀏覽器字級調大時退回單欄，窄卡片才放得下按鈕。 */
 @media (min-width: 60em) {
-  .donate-cards { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .donate-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .donate-card-main { padding: 1.75rem 2rem; }
   /* 表單展開後捐款卡很高，改回單欄，捐琴卡排在下面，旁邊不留一大片空白。 */
   .donate-cards:has(.donate-inline[open]) { grid-template-columns: minmax(0, 1fr); }
@@ -957,7 +961,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-support h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
 .finance-support p { margin: 0.35rem 0 1rem; }
 .finance-support .page-actions { margin: 0; }
-.finance-breakdown h2 { margin: 0 0 0.35rem; color: var(--heading); font-size: 1.35rem; }
+.finance-breakdown h2 { margin: 0 0 0.35rem; color: var(--heading); font-size: var(--section-title); }
 .finance-breakdown h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 /* 欄名和下方的百分比、金額用同一組欄寬對齊。 */
 .finance-breakdown h2 small { display: grid; grid-template-columns: 3.6rem minmax(4.8rem, auto); color: var(--ink-soft); font-size: 1rem; font-weight: 500; text-align: right; }
@@ -987,7 +991,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 /* ---------- 內文 ---------- */
 .prose { overflow-wrap: anywhere; }
 .prose h1 { color: var(--heading); }
-.prose h2 { color: var(--heading); margin: 2.5rem 0 0.75rem; font-size: 1.5rem; scroll-margin-top: 5.5rem; }
+.prose h2 { color: var(--heading); margin: 2.5rem 0 0.75rem; font-size: var(--section-title); scroll-margin-top: 5.5rem; }
 .prose h2:first-child { margin-top: 0; }
 .prose h3 { color: var(--ink); margin: 1.75rem 0 0.5rem; font-size: 1.15rem; }
 .prose p, .prose li { color: var(--ink); }
@@ -1016,7 +1020,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 /* ---------- 聯絡我們 ---------- */
 .section-sub > h2 { margin-bottom: 1rem; }
 .about-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.5rem); }
-.about-page h2 { margin: 0 0 0.85rem; color: var(--heading); font-size: clamp(1.35rem, 3vw, 1.75rem); }
+.about-page h2 { margin: 0 0 0.85rem; color: var(--heading); font-size: var(--section-title); }
 .about-activities, .about-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 2rem); }
 .about-activities > div { display: flex; flex-direction: column; align-items: flex-start; }
 .about-activities .more-link { margin-top: auto; }
@@ -1157,7 +1161,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-more { display: none; }
 .is-tight.is-narrow .chronology-more { display: inline-flex; }
 .is-tight.is-narrow .page-body:not(.is-filtering) :is(.chronology-kinds, .chronology-decades, .chronology-jump) { display: none; }
-.prose .chronology-after { display: inline-flex; align-items: center; min-height: 1.6rem; font-size: 0.92rem; font-weight: 700; }
+.prose a.chronology-after { display: inline-flex; align-items: center; min-height: 1.6rem; font-size: 0.92rem; font-weight: 700; text-decoration: none; }
+.prose a.chronology-after:hover { text-decoration: underline; }
 .prose .chronology-after::after { content: "\00a0→"; }
 .chronology-none { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .prose .chronology-none p { margin: 0 0 0.75rem; }
@@ -1216,7 +1221,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose .chronology-event-statement, .chronology-event-statement { display: block; margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.6; }
 .chronology-context { color: var(--ink-soft); font-size: 0.92rem; }
 .chronology-source { display: inline-block; min-height: 32px; color: var(--link); font-size: 0.92rem; font-weight: 400; line-height: 1.4; }
-.prose a.chronology-source { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.prose a.chronology-source { text-decoration: none; }
+.prose a.chronology-source:is(:hover, :focus-visible) { text-decoration: underline; }
 /* 箭頭和文字連在一起，不會單獨掉到下一行，底線也不中斷。 */
 .chronology-source::after { content: "\2060\00a0\2060↗"; }
 .chronology-source:is(:hover, :focus-visible) { color: var(--link); text-decoration: underline; }
@@ -1224,7 +1230,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 日期、敘述、來源各占固定一欄，來源一律從同一條線開始。 */
   .chronology-event-body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 0 1.5rem; border-bottom: 1px solid var(--line); }
   .chronology-event-statement { grid-column: 1; grid-row: 1; }
-  .prose .chronology-after { grid-column: 1; grid-row: 3; justify-self: start; }
+  .prose a.chronology-after { grid-column: 1; grid-row: 3; justify-self: start; }
   .chronology-context { grid-column: 1; grid-row: 2; }
   .chronology-source { grid-column: 2; grid-row: 1; justify-self: start; }
   .chronology-item:last-of-type .chronology-event-body { border-bottom: 0; }
@@ -1249,7 +1255,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .chronology-event-body { display: contents; }
   .chronology-event-statement { grid-column: 1 / -1; grid-row: 2; padding-bottom: 0.7rem; }
   .chronology-context { grid-column: 1 / -1; grid-row: 3; margin: -0.5rem 0 0.7rem; }
-  .prose .chronology-after { grid-column: 1 / -1; grid-row: 4; justify-self: start; min-height: 44px; margin: -0.6rem 0 0.3rem; }
+  .prose a.chronology-after { grid-column: 1 / -1; grid-row: 4; justify-self: start; min-height: 44px; margin: -0.6rem 0 0.3rem; }
   .chronology-source { display: block; min-height: 0; text-align: right; grid-row: 1; grid-column: 2; justify-self: end; align-self: baseline; padding: 0.55rem 0; font-size: 0.88rem; line-height: 1.6; }
   .chronology-event-time { align-self: baseline; }
   .chronology-event-time { padding-top: 0.55rem; text-align: left; }
@@ -1531,7 +1537,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight .chronology-list { margin-top: 0; }
 .is-tight.is-narrow .data-status { display: block; }
 .is-tight.is-narrow .data-status :is(a, .link-button) { display: block; min-height: 0; margin: 0.3rem 0 0; }
-.is-tight.is-narrow .prose .chronology-after { display: inline; }
+.is-tight.is-narrow .prose a.chronology-after { display: inline; }
 .is-tight.is-narrow .chronology-source { font-size: 0.84rem; }
 .is-tight.is-narrow .hero-title-line { font-size: min(1.75rem, 17vw); letter-spacing: 0; white-space: normal; }
 .is-tight.is-narrow :is(.page-hero h1, .not-found h1) { font-size: 1.55rem; }

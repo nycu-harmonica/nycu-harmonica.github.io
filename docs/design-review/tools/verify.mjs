@@ -682,6 +682,30 @@ const flows = {
     }
     await close();
   },
+  async 'section titles and arrow links follow one style'() {
+    for (const width of [390, 1440]) {
+      const sizes = new Set(), lined = [];
+      for (const path of ['/', '/about/', '/donate/', '/participate/', '/finance/', '/site-guide/', '/chronology/', '/1151/']) {
+        const { page, close } = await open(path, { width, height: 900 });
+        const seen = await page.evaluate(() => {
+          const shown = (n) => n.offsetParent && !n.closest('.site-header, footer, dialog');
+          return [[...document.querySelectorAll('.section-head h2, .about-page h2, .donate-details h2, .participate h2, .finance-breakdown h2, .page-body > .prose > h2')].filter(shown).map((n) => getComputedStyle(n).fontSize),
+            [...document.querySelectorAll('main a')].filter((n) => shown(n) && /[→↗↓]$/.test((n.textContent + getComputedStyle(n, '::after').content.replaceAll('"', '')).trim()) && getComputedStyle(n).textDecorationLine !== 'none').map((n) => n.textContent.trim())];
+        });
+        seen[0].forEach((size) => sizes.add(size));
+        lined.push(...seen[1].map((text) => path + text));
+        await close();
+      }
+      check(sizes.size === 1, `one section title size at ${width}px`, [...sizes].join(' '));
+      check(!lined.length, `arrow links have no underline at ${width}px`, [...new Set(lined)].slice(0, 6).join(', '));
+    }
+  },
+  async 'programme reads down the left column first'() {
+    const { page, close } = await open('/1151/', { width: 1440, height: 900 });
+    const order = await page.locator('#panel-nycu .concert-program').evaluateAll((lists) => lists.map((list) => { const rows = [...list.children].map((li) => li.getBoundingClientRect()); const half = Math.ceil(rows.length / 2); return rows.every((r, i) => i === 0 || (i === half ? r.left > rows[0].left && Math.abs(r.top - rows[0].top) < 1 : r.top > rows[i - 1].top)); }));
+    check(order.length > 1 && order.every(Boolean), 'programme order', order.join());
+    await close();
+  },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
     await donate.page.bringToFront();

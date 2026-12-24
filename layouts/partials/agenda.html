@@ -38,7 +38,7 @@
         {{- $query := querify "action" "TEMPLATE" "text" .title "dates" $dates "ctz" "Asia/Taipei" "location" .location }}
         <a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="加到日曆：{{ .title }}（Google 日曆）">加到日曆<span aria-hidden="true">&nbsp;↗</span></a>
         {{- end }}
-        <a href="{{ "discord/" | relURL }}" aria-label="到 Discord 詢問：{{ .title }}">到 Discord 詢問</a>
+        <a href="{{ "discord/" | relURL }}" aria-label="到 Discord 詢問：{{ .title }}">Discord 詢問<span aria-hidden="true">&nbsp;→</span></a>
       </p>
     </div>
   </li>
