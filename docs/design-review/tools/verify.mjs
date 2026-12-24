@@ -891,6 +891,9 @@ const flows = {
     const { page, close } = await open('/1151/', { width: 390 });
     const seen = await page.evaluate(async () => { const link = document.querySelector('.concert-program__listen'); link.click(); const dialog = document.querySelector('.concert-video-dialog'); const first = [dialog.open, dialog.querySelectorAll('iframe').length, dialog.querySelector('h2').textContent.length > 0]; await new Promise((done) => setTimeout(done, 300)); return [...first, dialog.querySelectorAll('iframe').length]; });
     check(String(seen) === 'true,0,true,1', 'player opens first', String(seen));
+    await page.keyboard.press('Escape');
+    const heights = await page.evaluate(async () => { const dialog = document.querySelector('.concert-video-dialog'), out = []; const read = () => out.push(dialog.offsetHeight); document.querySelector('.concert-program__listen').click(); read(); await new Promise((done) => setTimeout(done, 400)); read(); dialog.querySelector('.concert-video-dialog__step[data-step="1"]').click(); read(); await new Promise((done) => setTimeout(done, 400)); read(); return out; });
+    check(new Set(heights).size === 1 && heights[0] > 250, 'player window keeps its size while loading', heights.join(' '));
     await page.evaluate(() => { document.querySelector('.concert-video-dialog__step[data-step="1"]').click(); document.querySelector('.concert-video-dialog__close').click(); });
     await page.waitForTimeout(300);
     check(await page.locator('.concert-video-dialog iframe').count() === 0, 'a closed player loads nothing');

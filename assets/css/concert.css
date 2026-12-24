@@ -880,6 +880,8 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   color: var(--cream);
   pointer-events: none;
 }
+/* 高度由外框決定：播放器還沒載入時，視窗就已經是最後的大小。 */
+.concert-video-dialog__player { aspect-ratio: 16 / 9; }
 .concert-video-dialog__player iframe:not(.is-ready) { opacity: 0; }
 .concert-video-dialog__player iframe {
   /* 播放器蓋在「正在載入影片」上面，兩者不會疊字。 */
@@ -887,7 +889,7 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
   z-index: 1;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   border: 0;
   background: #000;
 }

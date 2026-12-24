@@ -119,7 +119,10 @@
 
   // 頁面讀完後先備好目前場次的錄影與相簿縮圖，從主視覺跳過去時不會先看到空色塊。
   function warmCovers() {
-    document.querySelectorAll(".concert-panel:not([data-inactive]) :is(.concert-recording, .concert-album) img").forEach(function (img) { img.loading = "eager"; });
+    document.querySelectorAll(".concert-panel:not([data-inactive]) :is(.concert-recording, .concert-album) img").forEach(function (img) {
+      img.loading = "eager";
+      if (img.decode) img.decode().catch(function () {});
+    });
   }
   if (document.readyState === "complete") warmCovers();
   else window.addEventListener("load", warmCovers);
