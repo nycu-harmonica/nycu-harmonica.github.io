@@ -880,6 +880,8 @@ const flows = {
     await phone.page.waitForTimeout(200);
     const wide = await read(phone.page);
     check(closed[0] === 3 && closed[1] === 0 && wide[1] === 3, 'credits fold', `${closed} | ${wide}`);
+    const keys = await phone.page.evaluate(() => { const summary = document.querySelector('.concert-fold > summary'); summary.focus(); const focused = document.activeElement === summary; summary.click(); return [summary.tabIndex, summary.parentElement.open, focused]; });
+    check(keys[0] === -1 && keys[1], 'credits cannot be folded away on desktop', keys.join(' '));
     await phone.close();
     const linked = await open('/1151/#performers', { width: 390 });
     check(await linked.page.locator('#performers li').first().isVisible(), 'credits open from a link');

@@ -575,8 +575,11 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 #observe-updates-grid[data-observe-mode="loading"] { opacity: 0.85; }
 .observe-status[data-observe-reason="empty"] > .data-status-dot, .data-status[data-sheet-reason="stale"] > .data-status-dot { background: var(--ink-faint); }
 /* 連不上時用驚嘆號，不用圓點：編年史的金色圓點代表重要紀事。 */
-.data-status[data-sheet-reason="network"] > .data-status-dot, .observe-status[data-observe-mode="fallback"]:not([data-observe-reason="empty"]):has(.link-button:not([hidden])) > .data-status-dot { display: grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-top: 0.1em; color: var(--surface); font-size: 0.8rem; font-weight: 800; line-height: 1; }
-.data-status[data-sheet-reason="network"] > .data-status-dot::before, .observe-status[data-observe-mode="fallback"]:not([data-observe-reason="empty"]):has(.link-button:not([hidden])) > .data-status-dot::before { content: "!"; }
+.data-status[data-sheet-reason="network"] > .data-status-dot { display: grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-top: 0.1em; color: var(--surface); font-size: 0.8rem; font-weight: 800; line-height: 1; }
+.data-status[data-sheet-reason="network"] > .data-status-dot::before { content: "!"; }
+/* 分開寫：不支援 :has() 的瀏覽器會丟掉整條規則。 */
+.observe-status[data-observe-mode="fallback"]:not([data-observe-reason="empty"]):has(.link-button:not([hidden])) > .data-status-dot { display: grid; place-items: center; width: 1.15rem; height: 1.15rem; margin-top: 0.1em; color: var(--surface); font-size: 0.8rem; font-weight: 800; line-height: 1; }
+.observe-status[data-observe-mode="fallback"]:not([data-observe-reason="empty"]):has(.link-button:not([hidden])) > .data-status-dot::before { content: "!"; }
 .observe-status[data-observe-reason="empty"] > .link-button { display: none; }
 
 /* ---------- 行事曆 ---------- */

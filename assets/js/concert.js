@@ -126,8 +126,18 @@
 
   // 名單在手機預設收合（見 single.html 的行內程式）；畫面變寬時一律攤開。
   var wideNames = window.matchMedia("(min-width: 640px)");
-  function openNames() { if (wideNames.matches) document.querySelectorAll(".concert-fold").forEach(function (fold) { fold.open = true; }); }
+  // 寬螢幕的標題不是按鈕：不能聚焦，也不會被 Enter 或空白鍵收掉。
+  function openNames() {
+    document.querySelectorAll(".concert-fold").forEach(function (fold) {
+      if (wideNames.matches) fold.open = true;
+      fold.querySelector("summary").tabIndex = wideNames.matches ? -1 : 0;
+    });
+  }
+  document.querySelectorAll(".concert-fold > summary").forEach(function (summary) {
+    summary.addEventListener("click", function (event) { if (wideNames.matches) event.preventDefault(); });
+  });
   wideNames.addEventListener("change", openNames);
+  openNames();
 
   // 原生 details 在停用 JavaScript 時仍可逐首查閱。
   function setupCast() {
