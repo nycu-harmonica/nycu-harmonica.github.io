@@ -103,6 +103,15 @@
     choose('');
     search.focus();
   });
+  // 開始篩選或搜尋時，把工具列捲到頁首下方，結果才會出現在畫面裡，不會停在年表摘要。
+  function showResults() {
+    var bar = document.querySelector('.site-header');
+    var top = tools.getBoundingClientRect().top - (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) - 12;
+    if (top < window.innerHeight * 0.25) return;
+    window.scrollBy({ top: top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+  search.addEventListener('input', function () { if (search.value.trim()) showResults(); });
+  kinds.forEach(function (button) { button.addEventListener('click', function () { if (kind) showResults(); }); });
   document.addEventListener('chronology:render', apply);
   // 文字放大時類型與年代會佔滿好幾排，先收起來，第一筆紀錄就在畫面裡。
   more.addEventListener('click', function () {

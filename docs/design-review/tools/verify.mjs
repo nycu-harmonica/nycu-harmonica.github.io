@@ -921,6 +921,17 @@ const flows = {
       await close();
     }
   },
+  async 'filtering brings the results into view'() {
+    for (const [width, height] of [[390, 844], [320, 568], [1440, 900]]) for (const how of ['filter', 'search']) {
+      const { page, close } = await open('/chronology/', { width, height });
+      if (how === 'filter') await page.click('[data-kind="contest"]');
+      else await page.locator('[data-chronology-search]').pressSequentially('四重奏');
+      await page.waitForTimeout(500);
+      const seen = await page.evaluate(() => { const row = document.querySelector('.chronology-item:not([hidden])').getBoundingClientRect(), box = document.querySelector('.chronology-search').getBoundingClientRect(), bar = document.querySelector('.site-header').getBoundingClientRect().bottom; return [Math.round(row.top), box.top >= bar, innerHeight]; });
+      check(seen[0] < seen[2] - 60 && seen[1], `results after ${how}, ${width}x${height}`, seen.join(' '));
+      await close();
+    }
+  },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
     await donate.page.bringToFront();
