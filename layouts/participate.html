@@ -5,7 +5,7 @@
   {{- /* 手機上兩張卡片上下排：已經決定的人不用先捲過旁聽說明。 */}}
   <nav class="participate-jump" aria-label="選擇加入方式">
     <a class="btn" href="#path-visit">先旁聽</a>
-    <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單</a>
+    <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單 <span aria-hidden="true">↗</span></a>
   </nav>
   <section class="join-path" aria-labelledby="path-visit">
     <p class="join-path-label">想先試試看</p>
@@ -29,7 +29,7 @@
       <li><span><strong>加入 Discord</strong>，接收社課通知、詢問借琴</span></li>
       <li><span><strong>來上社課</strong>{{ with $schedule }}，{{ index (split . "，") 0 }}{{ end }}</span></li>
     </ol>
-    <a class="btn btn-primary btn-large" href="{{ "/join/" | relURL }}">填寫入社表單</a>
+    <a class="btn btn-primary btn-large" href="{{ "/join/" | relURL }}">填寫入社表單 <span aria-hidden="true">↗</span></a>
   </section>
   <figure class="participate-photo">
     <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" loading="lazy" decoding="async">

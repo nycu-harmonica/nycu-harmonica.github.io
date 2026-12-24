@@ -908,8 +908,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 @media (min-width: 60em) {
   .donate-cards { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .donate-card-main { padding: 1.75rem 2rem; }
-  /* 表單展開後捐款卡會變高，捐琴卡維持原來的高度，信箱不會被推到最下面。 */
-  .donate-cards:has(.donate-inline[open]) .donate-card:not(.donate-card-main) { align-self: start; }
+  /* 表單展開後捐款卡很高，改回單欄，捐琴卡排在下面，旁邊不留一大片空白。 */
+  .donate-cards:has(.donate-inline[open]) { grid-template-columns: minmax(0, 1fr); }
   /* 桌面限制高度，表單在框內捲動，下面的內容不會被推到很遠。 */
   .donate-frame { height: 44rem; }
 }
@@ -1141,10 +1141,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .prose .chronology-found { margin: 0; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) {
   .chronology-tools { gap: 0.6rem; }
-  .chronology-kinds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 0.35rem; }
-  .chronology-kinds button { position: relative; padding: 0; }
-  /* 窄按鈕放不下並排的圓點，改放在字的上方。 */
-  .chronology-kinds i { position: absolute; top: 0.3rem; left: 50%; width: 0.45rem; height: 0.45rem; margin: 0 0 0 -0.225rem; }
+  .chronology-kinds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) repeat(5, minmax(0, 1fr)); width: 100%; gap: 0.3rem; }
+  .chronology-kinds button { padding: 0; white-space: nowrap; }
+  .chronology-kinds i { width: 0.5rem; height: 0.5rem; margin-right: 0.2rem; vertical-align: 0.05em; }
   .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
 /* 平板以下，筆數放進搜尋欄右側，不另佔一列，篩選時也不會推動下面的內容。 */
@@ -1269,6 +1268,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
+.website-agent-dialog.is-panel { position: fixed; overflow: auto; z-index: 60; inset: auto 1.5rem 1.5rem auto; margin: 0; }
 .website-agent-dialog::backdrop { background: rgba(4, 24, 31, 0.5); }
 /* 視窗高度跟著對話走（--stage 由 website-agent.js 量出），到上限才在裡面捲動。 */
 .website-agent-dialog { container: agent / inline-size; height: fit-content; }
@@ -1520,7 +1520,6 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .chronology-search input { padding-right: 1rem; }
 .is-tight.is-narrow .prose .chronology-found { position: static; line-height: 1.6; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
-.is-tight.is-narrow .chronology-kinds i { position: static; width: 0.6em; height: 0.6em; margin: 0 0.35em 0 0; }
 .is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
 .is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; }
 .is-tight.is-narrow .donate-inline summary { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; line-height: 1.4; }

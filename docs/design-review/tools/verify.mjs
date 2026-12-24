@@ -625,6 +625,43 @@ const flows = {
     check(asked === 2, 'chat retry question', String(asked));
     await close();
   },
+  async 'desktop chat leaves the page usable'() {
+    const { page, close } = await open('/', { width: 1440, height: 900 });
+    const ask = page.locator('#site-nav [data-agent-open]'), dialog = page.locator('#website-agent-dialog');
+    await ask.click();
+    await page.locator('deep-chat:not([hidden])').waitFor();
+    await page.waitForTimeout(300);
+    const box = await dialog.boundingBox();
+    await page.mouse.move(300, 500);
+    await page.mouse.wheel(0, 900);
+    await page.waitForTimeout(300);
+    const after = await dialog.boundingBox();
+    const moved = await page.evaluate(() => [scrollY, document.querySelector('#website-agent-dialog').matches(':modal')].join());
+    check(moved === '900,false' && Math.abs(box.y - after.y) < 1 && box.x + box.width <= 1440 && after.y + after.height <= 900 && after.y > 64, 'chat panel stays while the page scrolls', `${moved} ${JSON.stringify(after)}`);
+    await page.locator('[data-agenda-past] > summary').click();
+    check(await dialog.isVisible(), 'chat panel stays open while the page is used');
+    await ask.click();
+    await page.keyboard.press('Escape');
+    check(!(await dialog.isVisible()) && await page.evaluate(() => document.activeElement.hasAttribute('data-agent-open')), 'chat panel closes with Escape and returns focus');
+    // A short window or a phone: back to the full dialog.
+    for (const change of ['short', 'phone']) {
+      if (change === 'short') await page.setViewportSize({ width: 1440, height: 500 });
+      else { await page.setViewportSize({ width: 390, height: 844 }); await page.click('#nav-toggle'); }
+      await ask.click();
+      check(await dialog.evaluate((node) => node.matches(':modal')), `chat is a full dialog, ${change === 'short' ? 'short window' : 'phone'}`);
+      await page.keyboard.press('Escape');
+    }
+    await close();
+  },
+  async 'chronology filters fit on one line on phones'() {
+    const { page, close } = await open('/chronology/', { width: 390 });
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const wide = await page.locator('.chronology-kinds button').evaluateAll((nodes) => nodes.filter((n) => n.scrollWidth > n.clientWidth || n.offsetHeight > 48).map((n) => n.textContent));
+      check(!wide.length, `filters at ${width}px`, wide.join(' '));
+    }
+    await close();
+  },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
     await donate.page.bringToFront();

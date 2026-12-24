@@ -332,7 +332,14 @@
     button.addEventListener('click', openDialog);
   });
 
+  // 寬螢幕上是角落的面板，不蓋住也不鎖住頁面，可以邊看邊問；手機、矮視窗與放大文字時是全頁視窗。
+  var wide = window.matchMedia('(min-width: 60em) and (min-height: 37em)');
+
   function openDialog(event) {
+    if (dialog.open) {
+      if (!chat.hidden) chat.focusInput();
+      return;
+    }
     // 從手機選單打開時，選單已經收起，關閉視窗後把焦點還給選單鈕。
     var trigger = event.currentTarget.closest('.site-nav') && document.getElementById('nav-toggle');
     if (trigger && trigger.offsetParent) {
@@ -343,7 +350,10 @@
       window.setTimeout(function () { header.classList.remove('is-instant'); }, 300);
       dialog.addEventListener('close', function () { trigger.focus(); }, { once: true });
     }
-    if (typeof dialog.showModal === 'function') dialog.showModal();
+    var panel = wide.matches && !document.documentElement.classList.contains('is-tight');
+    dialog.classList.toggle('is-panel', panel);
+    if (panel && typeof dialog.show === 'function') dialog.show();
+    else if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     ensureComponent().then(function () { chat.focusInput(); }).catch(function () {});
   }
@@ -355,7 +365,11 @@
   });
 
   dialog.addEventListener('click', function (event) {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog && !dialog.classList.contains('is-panel')) dialog.close();
+  });
+  // 全頁視窗由瀏覽器處理 Escape；角落面板要自己關。
+  dialog.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && dialog.classList.contains('is-panel')) dialog.close();
   });
 
   if (suggestions) {
