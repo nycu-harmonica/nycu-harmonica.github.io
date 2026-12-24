@@ -1834,5 +1834,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "702d17e101c010e108d583a62946756c2368d3cd"
+ },
+ {
+  "round": "21",
+  "set": "r21",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.8,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.7,
+     "色彩": 9.0,
+     "間距與版面": 8.6,
+     "一致性": 8.7,
+     "資訊密度": 8.5,
+     "導覽": 8.8,
+     "狀態與回饋": 9.1,
+     "響應式": 8.8,
+     "文案": 8.7,
+     "無障礙": 8.8,
+     "動畫與轉場": 8.8
+    },
+    "issues": [
+     "large-concert（320 寬、文字 200%）看不到演出頁的頁內導覽，頁首下方只剩空白",
+     "donate 捐款卡要先開表單才看得到匯款方式，匯款後還要再回表單",
+     "home-loading 行事曆骨架與底色對比約 1.05:1，看起來像空白面板",
+     "calendar-loading 手機展開行事曆時自動捲動，把活動清單推出畫面",
+     "concert-shows 曲目列的播放與展開名單區分不足，容易誤開影片",
+     "chronology 的成績紀錄互相矛盾並出現「待核」註記",
+     "chronology 手機版 86 筆紀錄全部展開，捲動很長",
+     "home 近期動態前六張有五張是相近的《竹夢初聲》圖卡",
+     "concert-guestbook-sent 要訪客自行重新整理確認留言是否公開，且沒說要等多久",
+     "discord 與 site-guide 頁首沒有目前位置標示，join 沒有網站頁首",
+     "about 桌面版「重奏與合奏」卡沒有連結，底部留白不齊",
+     "chronology 手機版年代選單的圓角與搜尋、篩選元件不一致",
+     "頁尾 Instagram 帳號與版權列在手機上折行不佳",
+     "finance 手機版占比與金額基線沒有對齊"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "e4c86e261ae3ead18202256cdfa6c2ddc4758e15"
  }
 ]
