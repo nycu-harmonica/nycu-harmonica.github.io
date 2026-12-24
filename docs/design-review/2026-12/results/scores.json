@@ -1920,5 +1920,49 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "af14e10858c78460fd96d027fe2b333ad73ebabc"
+ },
+ {
+  "round": "23",
+  "set": "r23",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 8.9,
+     "字體排印": 8.7,
+     "色彩": 8.9,
+     "間距與版面": 8.4,
+     "一致性": 8.6,
+     "資訊密度": 8.4,
+     "導覽": 8.7,
+     "狀態與回饋": 9.1,
+     "響應式": 8.9,
+     "文案": 8.6,
+     "無障礙": 8.8,
+     "動畫與轉場": 8.6
+    },
+    "issues": [
+     "donate／donate-form：匯款方式只在 Google 表單內，捐款者要來回兩次",
+     "donate-form desktop：展開表單後右欄留下約 700px 高的空白",
+     "agent-answer desktop：角落小視窗卻用全頁遮罩，不能邊看頁面邊問",
+     "chronology mobile：86 筆全部展開，難以看到早期歷史重點",
+     "chronology：「待核」等校對備註直接對外顯示",
+     "home desktop：近期動態前六張有五張是同款竹夢初聲圖卡，含過期公告",
+     "home desktop：近期動態第 6 張圖片左緣內縮，與標題不齊",
+     "concert-shows：「壓軸 ↓」看不出是跳轉，且與展開按鈕外觀相同",
+     "participate／join／donate：前往 Google 表單的按鈕箭頭規則不一致",
+     "motion/phone-menu：收起時文字先消失，剩空的深色面板",
+     "motion/calendar-loading：展開行事曆時頁面自動捲動，失去原本位置",
+     "large-concert：媒體卡文字對齊不一，節目單被三張大圖推後",
+     "chronology mobile：「重要」篩選鈕的圓點幾乎貼著文字",
+     "screen-song：正在演奏的金色直條與編號太擠，也未對齊同欄",
+     "not-found／finance／about：段末只剩兩三個字的斷行"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "8db45209cbef75598ac1f74b4699f77840e82877"
  }
 ]
