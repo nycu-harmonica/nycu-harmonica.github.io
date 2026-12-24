@@ -227,7 +227,7 @@ const flows = {
     const { page, close } = await open('/chronology/', { width: 390, height: 844 });
     const jump = page.locator('[data-chronology-jump] select');
     const first = await page.evaluate(() => ({ options: [...document.querySelectorAll('[data-chronology-jump] option')].map((o) => o.textContent), links: document.querySelector('[data-chronology-decades]').offsetHeight, record: Math.round(document.querySelector('.chronology-item').getBoundingClientRect().top), story: Math.round(document.querySelector('.chronology-story').getBoundingClientRect().top), search: Math.round(document.querySelector('.chronology-search').getBoundingClientRect().top) }));
-    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.story < 260 && first.search < 900 && first.record < 1200, 'decade select', JSON.stringify(first));
+    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.story < 260 && first.search < 800 && first.record < 1200, 'decade select', JSON.stringify(first));
     for (const decade of ['1980', '1980', '1970']) {
       await jump.selectOption(`decade-${decade}`);
       await page.waitForTimeout(300);
