@@ -2181,5 +2181,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "ff669a2dc63846b6fb8db3569b7463d386c74257"
+ },
+ {
+  "round": "29",
+  "set": "r29",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.9,
+    "scores": {
+     "資訊層級": 9.2,
+     "字體排印": 9.0,
+     "色彩": 9.2,
+     "間距與版面": 8.9,
+     "一致性": 9.0,
+     "資訊密度": 8.8,
+     "導覽": 9.0,
+     "狀態與回饋": 9.4,
+     "響應式": 9.0,
+     "文案": 8.8,
+     "無障礙": 9.0,
+     "動畫與轉場": 9.0
+    },
+    "issues": [
+     "chronology：2015–2016 合奏成績 91.2 特優與官方 89.62 優等並列且寫「待核」，史料互相矛盾",
+     "large-agent：文字放大 200% 時回答被淡出截斷，後續按鈕不在畫面內",
+     "home desktop：近期動態前五張有四張封面相同，且含過期內容",
+     "chronology desktop：86 筆全為文字列，缺少影像與年代導言",
+     "participate：借琴與社課異動只能靠 Discord，沒有替代聯絡方式",
+     "donate desktop：捐贈口琴卡留白過大，展開表單後兩欄變堆疊",
+     "donate：匯款方式只能進 Google 表單查看，流程來回",
+     "finance／donate：收支差額 −6,396 未說明如何補足",
+     "concert-shows：播放與展開演奏者名單只靠圖示區分",
+     "home-calendar：導覽「行事曆」與落點標題不同，日曆入口有三種",
+     "discord：外部邀請按鈕使用站內箭頭 →",
+     "concert-player 50ms 時無回饋；calendar-loading 展開時頁面同時捲動",
+     "screen：QR 下方空間未利用，且只導向官網",
+     "concert 手機分頁「留言板」未選取時低 1px"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "3fc894bf3971388a43c2dc66402d00033514419f"
  }
 ]
