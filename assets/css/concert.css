@@ -869,7 +869,8 @@ html:not(.concert-tabs-ready) .concert-wrap:has(.concert-panel :target) .concert
 .concert-video-dialog__external:hover { color: var(--cream); }
 .concert-video-dialog button:hover:not(:disabled) { background: var(--cream); color: var(--ink); }
 .concert-video-dialog button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-.concert-video-dialog button:disabled { color: #c6c6d8; background: transparent; border-color: transparent; font-weight: 400; cursor: default; }
+/* 停用時保留外框，看得出是同一種按鈕、只是暫時不能按。 */
+.concert-video-dialog button:disabled { color: #c6c6d8; background: transparent; border-color: #c6c6d855; border-style: dashed; font-weight: 400; cursor: default; }
 .concert-video-dialog__step .icon { width: 1em; height: 1em; }
 .concert-video-dialog__stage { position: relative; background: #070818; }
 .concert-video-dialog__loading {

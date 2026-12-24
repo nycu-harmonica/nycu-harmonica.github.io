@@ -96,7 +96,7 @@
       <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ replace (lang.FormatNumberCustom 0 $totals.net) "-" "−" }}</dd></div>
     </dl>
     <p>{{ if lt $totals.net 0 }}支出比收入多 {{ lang.FormatNumberCustom 0 (sub 0 $totals.net) }} 元，{{ end }}支出以混音器、喇叭、麥克風等演出器材為主。</p>
-    <a class="more-link" href="{{ .RelPermalink }}">查看各項支出與收入<span aria-hidden="true">→</span></a>
+    <div class="donate-finance-actions"><a class="btn btn-primary" href="#donate-form">看捐款方式</a><a class="more-link" href="{{ .RelPermalink }}">查看各項支出與收入<span aria-hidden="true">→</span></a></div>
   </section>
   {{ end }}
 

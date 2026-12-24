@@ -226,8 +226,8 @@ const flows = {
   async 'phones jump between decades with one select that follows the page'() {
     const { page, close } = await open('/chronology/', { width: 390, height: 844 });
     const jump = page.locator('[data-chronology-jump] select');
-    const first = await page.evaluate(() => ({ options: [...document.querySelectorAll('[data-chronology-jump] option')].map((o) => o.textContent), links: document.querySelector('[data-chronology-decades]').offsetHeight, record: Math.round(document.querySelector('.chronology-item').getBoundingClientRect().top) }));
-    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.record < 500, 'decade select', JSON.stringify(first));
+    const first = await page.evaluate(() => ({ options: [...document.querySelectorAll('[data-chronology-jump] option')].map((o) => o.textContent), links: document.querySelector('[data-chronology-decades]').offsetHeight, record: Math.round(document.querySelector('.chronology-item').getBoundingClientRect().top), story: Math.round(document.querySelector('.chronology-story').getBoundingClientRect().top), search: Math.round(document.querySelector('.chronology-search').getBoundingClientRect().top) }));
+    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.story < 260 && first.search < 900 && first.record < 1200, 'decade select', JSON.stringify(first));
     for (const decade of ['1980', '1980', '1970']) {
       await jump.selectOption(`decade-${decade}`);
       await page.waitForTimeout(300);
@@ -671,13 +671,13 @@ const flows = {
     }
     await close();
   },
-  async 'chronology filters fit their buttons on phones'() {
+  async 'chronology filters fit their buttons and keep apart on phones'() {
     const { page, close } = await open('/chronology/', { width: 390 });
     for (const [width, size] of [[320, 16], [360, 16], [390, 16], [360, 20], [390, 24]]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
       await page.waitForTimeout(150);
-      const wide = await page.locator('.chronology-kinds button').evaluateAll((nodes) => nodes.filter((n, i, all) => { const range = document.createRange(); range.selectNodeContents(n); const text = range.getBoundingClientRect(), box = n.getBoundingClientRect(); return text.left < box.left || text.right > box.right || (parseFloat(getComputedStyle(document.documentElement).fontSize) === 16 && box.top !== all[0].getBoundingClientRect().top); }).map((n) => n.textContent));
+      const wide = await page.locator('.chronology-kinds button').evaluateAll((nodes) => nodes.filter((n, i, all) => { const range = document.createRange(); range.selectNodeContents(n); const text = range.getBoundingClientRect(), box = n.getBoundingClientRect(); return text.left < box.left || text.right > box.right || (parseFloat(getComputedStyle(document.documentElement).fontSize) === 16 && (box.top - all[0].getBoundingClientRect().top > 60 || all.some((other) => { const r = other.getBoundingClientRect(); return other !== n && r.top === box.top && Math.max(r.left - box.right, box.left - r.right) < 7; }))); }).map((n) => n.textContent));
       check(!wide.length, `filters at ${width}px, ${size}px text`, wide.join(' '));
     }
     await close();
@@ -904,6 +904,22 @@ const flows = {
     const dot = await page.locator('[data-sheet-status]').evaluate((n) => [n.dataset.sheetReason, getComputedStyle(n.querySelector('.data-status-dot'), '::before').content]);
     check(dot[0] === 'stale' || dot[1].includes('!'), 'timeline status mark', dot.join(' '));
     await close();
+  },
+  async 'history summary leads to the records'() {
+    for (const width of [390, 1440]) {
+      const { page, close } = await open('/chronology/', { width, height: 900 });
+      const rows = JSON.parse(readFileSync(new URL('../../../data/generated/chronology_events.json', import.meta.url), 'utf8'));
+      const events = Array.isArray(rows) ? rows : rows.events || rows.items;
+      const links = await page.locator('[data-chronology-story]').evaluateAll((nodes) => nodes.map((n) => [n.hash.replace('#record-', ''), !!document.querySelector(n.hash), !!n.querySelector('small')]));
+      check(links.length >= 7 && links.every((l) => l[1]), `history summary targets, ${width}px`, String(links.length));
+      check(links.every(([id, , marked]) => { const row = events.find((e) => e.id === id); return marked === /待核/.test(row.tags + row.evidence); }), `the summary marks exactly the unconfirmed records, ${width}px`, JSON.stringify(links));
+      await page.click('[data-kind="class"]');
+      await page.locator('[data-chronology-story]').nth(4).click();
+      await page.waitForTimeout(400);
+      const seen = await page.evaluate(() => { const item = document.querySelector(location.hash), bars = [...document.querySelectorAll('.site-header, .chronology-jump:not([hidden])')].filter((n) => getComputedStyle(n).display !== 'none').map((n) => n.getBoundingClientRect().bottom); return [item.hidden, item.getBoundingClientRect().top >= Math.max(...bars) - 1, item.getBoundingClientRect().bottom <= innerHeight]; });
+      check(String(seen) === 'false,true,true', `summary jump shows the record, ${width}px`, String(seen));
+      await close();
+    }
   },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');

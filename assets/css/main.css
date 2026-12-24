@@ -942,6 +942,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
+.donate-finance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1rem; }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
 .donate-finance .finance-totals > div { padding-inline: clamp(0.35rem, 2vw, 1.25rem); }
 .donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; overflow-wrap: anywhere; }
@@ -977,7 +978,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-totals .finance-negative { color: var(--amber-ink); }
 .finance-note { margin: 0.9rem 0 0; }
 .finance-note a { text-decoration: underline; }
-.donate-video-controls .btn:disabled { border-color: transparent; background: none; color: var(--ink-soft); cursor: default; }
+.donate-video-controls .btn:disabled { border-style: dashed; background: none; color: var(--ink-soft); cursor: default; }
 .finance-page .finance-totals:has(+ .finance-note) { margin-bottom: 0; }
 .finance-note + .finance-breakdown { margin-top: 2rem; }
 .finance-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
@@ -1160,6 +1161,34 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-jump select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: right calc(1rem + 5px) center, right 1rem center; background-size: 6px 6px; background-repeat: no-repeat; flex: 1; min-width: 0; min-height: 44px; padding: 0 2.4rem 0 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background-color: var(--surface); color: var(--heading); font: inherit; }
 @media (forced-colors: active) { .chronology-jump select { appearance: auto; background-image: none; padding-right: 1rem; } }
 .chronology-jump select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* 開頭的年表摘要：一條線串起幾個轉折點，點了跳到下方的紀錄。 */
+.prose .chronology-story h2 { margin: 0 0 1rem; }
+.chronology-story { margin: 0 0 2.5rem; }
+.prose .chronology-story ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 0; margin: 0; padding: 0; list-style: none; }
+.prose .chronology-story li { position: relative; margin: 0; padding: 0; }
+.chronology-story li::before { content: ""; position: absolute; top: 0.45rem; left: 0; right: 0; height: 2px; background: var(--line); }
+.chronology-story li::after { content: ""; position: absolute; top: 0; left: 0; width: 1rem; height: 1rem; border-radius: 50%; background: var(--amber-400); box-shadow: 0 0 0 4px var(--bg); }
+.prose .chronology-story a { display: grid; gap: 0.1rem; padding: 1.5rem 1rem 0.4rem 0; color: var(--ink); text-decoration: none; line-height: 1.5; }
+.chronology-story-year { color: var(--amber-ink); font-weight: 750; font-variant-numeric: tabular-nums; }
+.chronology-story strong { color: var(--heading); font-size: 1.12rem; }
+.chronology-story a > span:last-child { color: var(--ink-soft); font-size: 0.95rem; }
+.chronology-story small { margin-left: 0.4rem; padding: 0.05rem 0.45rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8rem; white-space: nowrap; }
+.chronology-story a:is(:hover, :focus-visible) strong { color: var(--link); text-decoration: underline; }
+@media (max-width: 899px) { .prose .chronology-story ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .chronology-story { margin-bottom: 1.5rem; }
+  .prose .chronology-story ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .chronology-story li::before { top: 0.9rem; bottom: -0.9rem; left: calc(0.5rem - 1px); right: auto; width: 2px; height: auto; }
+  .chronology-story li:last-child::before { display: none; }
+  .chronology-story li::after { top: 0.75rem; }
+  .prose .chronology-story a { grid-template-columns: 5rem minmax(0, 1fr); gap: 0 0.5rem; min-height: 44px; padding: 0.45rem 0 0.45rem 1.75rem; }
+  .chronology-story a > span:last-child { grid-column: 2; }
+}
+.is-tight.is-narrow .prose .chronology-story a { grid-template-columns: minmax(0, 1fr); }
+.is-tight.is-narrow .chronology-story a > span:last-child { grid-column: 1; }
+.chronology-item[id] { scroll-margin-top: 8.5rem; }
+.chronology-item:is(:target, .is-found) { animation: decade-found 1.4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .chronology-item:is(:target, .is-found) { animation: decade-found 1.4s step-end !important; } }
 .chronology-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1rem 0 0; }
 .chronology-search { flex: 1 1 15rem; max-width: 22rem; }
 .chronology-search input { min-width: 0; font-size: 1rem; width: 100%; min-height: 48px; padding: 0 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; }
@@ -1174,9 +1203,9 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 @media (max-width: 639px) {
   .chronology-tools { gap: 0.6rem; }
   /* 一般字級剛好一行；文字放大時換行，字不會超出框線。 */
-  .chronology-kinds { width: 100%; gap: 0.3rem; }
-  .chronology-kinds button { flex: 1 0 auto; padding: 0 clamp(0px, 7vw - 22.4px, 0.3rem); white-space: nowrap; }
-  .chronology-kinds i { width: 0.5rem; height: 0.5rem; margin-right: 0.2rem; vertical-align: 0.05em; }
+  /* 排成兩列，每顆都夠寬，相鄰兩顆不容易誤點。 */
+  .chronology-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 0.5rem; }
+  .chronology-kinds button { padding: 0; white-space: nowrap; }
   .prose:has(.chronology-timeline) > .data-status[data-sheet-mode="live"] { display: none; }
 }
 /* 平板以下，筆數放進搜尋欄右側，不另佔一列，篩選時也不會推動下面的內容。 */

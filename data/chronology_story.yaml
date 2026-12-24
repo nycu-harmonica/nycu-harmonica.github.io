@@ -1,0 +1,35 @@
+# 編年史開頭的年表摘要，每一則連到下方對應的紀錄。
+# 只濃縮試算表既有的內容，不加新的說法。「待核」依試算表的 tags 與 evidence 欄自動標示，不在這裡填。
+# 紀錄從試算表移除時，這裡對應的一則會自動不顯示。
+- id: founding-1968
+  year: "1968"
+  title: 創社
+  text: 早期稱交大口琴社
+- id: first-camp-1981
+  year: "1981"
+  title: 第一屆口琴營
+  text: 之後成為寒暑假的傳統
+- id: first-national-competition-72
+  year: 1983–84
+  title: 首次參加全國賽
+  text: 全國大專口琴比賽，甲等
+- id: eight-years-excellent-82
+  year: 1993 起
+  title: 連續八年優等
+  text: 全國學生音樂比賽
+- id: first-place-2000-2001
+  year: 2000–01
+  title: 全國賽優等第一名
+  text: 2003–04 年再次獲得
+- id: result-105-2017-ensemble
+  year: 2016–17
+  title: 合奏 91.2 分特優
+  text: 全國學生音樂比賽
+- id: revival-announcement-2026
+  year: 2026/06
+  title: 宣布復社
+  text: 9 月恢復每週社課
+- id: joint-concert-nycu-2026
+  year: 2026/12
+  title: 《竹夢初聲》
+  text: 與清大聯合成發兩場

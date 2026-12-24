@@ -39,7 +39,7 @@
           nowPlaying.querySelector("[data-now-credit]").textContent = shown.dataset.programCredit;
           // 換曲時淡入，大螢幕上不會突然跳一下；第一次載入和減少動態時直接顯示。
           if (before !== undefined && before !== String(selected) && !calm.matches && nowPlaying.animate) {
-            stage.querySelector(".portal-screen-copy").animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+            stage.querySelector(".portal-screen-copy").animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
           }
         }
       }

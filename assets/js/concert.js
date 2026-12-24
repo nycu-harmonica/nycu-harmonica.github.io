@@ -140,6 +140,7 @@
     summary.addEventListener("click", function (event) { if (wideNames.matches) event.preventDefault(); });
   });
   if (wideNames.addEventListener) wideNames.addEventListener("change", openNames);
+  else if (wideNames.addListener) wideNames.addListener(openNames);
   openNames();
 
   // 原生 details 在停用 JavaScript 時仍可逐首查閱。
