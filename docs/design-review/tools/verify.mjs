@@ -717,6 +717,24 @@ const flows = {
     }
     await close();
   },
+  async 'button arrows follow the text at large sizes'() {
+    for (const [width, size] of [[360, 22], [320, 32]]) for (const path of ['/participate/', '/discord/', '/donate/']) {
+      const { page, close } = await open(path, { width });
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; window.dispatchEvent(new Event('resize')); }, size);
+      await page.waitForTimeout(300);
+      const bad = await page.locator('main .btn:visible').evaluateAll((nodes) => nodes.flatMap((node) => {
+        const arrow = node.querySelector(':scope > span[aria-hidden]');
+        if (!arrow || !/[→↗]/.test(arrow.textContent)) return [];
+        const range = document.createRange(); range.setStart(node, 0); range.setEndBefore(arrow);
+        const words = [...range.getClientRects()].filter((r) => r.width > 1), last = words.at(-1), mark = arrow.getBoundingClientRect(), box = node.getBoundingClientRect();
+        const lines = new Set(words.map((r) => Math.round(r.top / 8))).size, middle = (Math.min(...words.map((r) => r.top)) + Math.max(...words.map((r) => r.bottom))) / 2;
+        return mark.left - last.right > size() || Math.abs(mark.top - last.top) > size() * 0.6 || Math.abs(middle - (box.top + box.height / 2)) > size() * 0.35 || lines > 3 ? [node.textContent.trim().replace(/\s+/g, ' ')] : [];
+        function size() { return parseFloat(getComputedStyle(node).fontSize); }
+      }));
+      check(!bad.length, `button arrows ${path} ${width}px ${size}px text`, bad.join(', '));
+      await close();
+    }
+  },
   async 'footer links stay on one line on phones'() {
     const { page, close } = await open('/about/', { width: 390 });
     const tall = await page.locator('.footer-links a').evaluateAll((nodes) => nodes.filter((n) => n.querySelector('span').getClientRects().length > 1 || n.offsetHeight > 46).map((n) => n.textContent.trim()));

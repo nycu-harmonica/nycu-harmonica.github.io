@@ -1555,8 +1555,11 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .hero-facts dd { font-size: 1rem; }
 .is-tight.is-narrow .join-path dd strong { font-size: 0.9rem; }
 .is-tight.is-narrow :is(.footer-col ul, .footer-links) { grid-template-columns: minmax(0, 1fr); }
-/* 文字折成兩行時，箭頭緊跟在文字旁邊，整組置中。 */
-.is-tight.is-narrow .btn.is-phrased:has(> [aria-hidden]) > span:not([aria-hidden]) { width: min-content; }
+/* 文字折成兩行時，箭頭接在最後一個詞後面，整組置中。 */
+.is-tight.is-narrow .btn:has(> span[aria-hidden]) { display: block; align-content: center; text-align: center; }
+.is-tight.is-narrow .btn > span[aria-hidden] { margin-inline-start: 0.25em; }
+/* 不可斷行的連接字元，箭頭不會自己落到下一行。 */
+.is-tight.is-narrow .btn > span[aria-hidden]::before { content: "\2060"; }
 .is-tight.is-narrow .btn { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; overflow-wrap: normal; }
 .is-tight.is-narrow :not(h1) > .nowrap { white-space: normal; }
 .is-tight :is(.chronology-decades, .chronology-jump) { margin-inline: 0; padding-inline: 0; }
