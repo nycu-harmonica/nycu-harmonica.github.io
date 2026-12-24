@@ -461,6 +461,19 @@ const flows = {
     check(opened && closed && reset === 'false,false,0', 'folded desktop menu', `${opened} ${closed} ${reset}`);
     await close();
   },
+  async 'main menu is listed without JavaScript'() {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, locale: 'zh-TW' });
+    await installRoutes(context, base, { data: 'normal', agent: 'ok', submit: 'ok' });
+    const page = await context.newPage();
+    const seen = [];
+    for (const path of ['/about/', '/1151/']) for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(base + path, { waitUntil: 'load' });
+      if (!(await page.locator('#site-nav a[href="/chronology/"]').isVisible()) || await page.locator('#nav-toggle').isVisible()) seen.push(path + width);
+    }
+    check(!seen.length, 'menu without JavaScript', seen.join(' '));
+    await context.close();
+  },
   async 'opening the calendar leaves the event list on screen'() {
     const { page, close } = await open('/#calendar', { width: 390, height: 844, delay: 1500 });
     await page.locator('[data-agenda-full] summary').click();

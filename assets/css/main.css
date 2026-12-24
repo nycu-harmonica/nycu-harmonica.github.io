@@ -318,6 +318,15 @@ p, li, dd { text-wrap: pretty; }
   .site-header .brand { flex: 1; min-width: 0; padding-block: 4px; }
   .site-header .brand-name { font-size: 1rem; letter-spacing: 0; }
 }
+/* 沒有 JavaScript 時選單鈕打不開選單，改為直接列出連結；頁首因此較高，不固定在畫面上。 */
+@media (scripting: none) {
+  .site-header { position: relative; }
+  @container header (width < 67.5rem) {
+    .nav-toggle { display: none; }
+    .site-nav { position: static; visibility: visible; clip-path: none; width: 100%; max-height: none; padding: 0; }
+    .site-nav ul { display: flex; flex-wrap: wrap; justify-content: center; }
+  }
+}
 
 /* ---------- 首頁演出回顧卡 ---------- */
 /* 海報標準字的子集只有 3 KB，和演出頁共用同一個檔案。 */

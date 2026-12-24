@@ -89,19 +89,6 @@
   /* 和其他頁同高；文字放大時不跟著變高，固定列才不會吃掉畫面。 */
   .concert-page :is(.header-inner, .brand) { min-height: min(4rem, 64px); }
 }
-@media (scripting: none) {
-  .concert-page .nav-toggle { display: none; }
-  .concert-page .site-nav:not(.open) {
-    display: block;
-    visibility: visible;
-    clip-path: none;
-    position: static;
-    width: 100%;
-    max-height: none;
-    padding: 0;
-  }
-  .concert-page .site-nav ul { display: flex; flex-wrap: wrap; justify-content: center; }
-}
 
 .concert-hero__copy {
   width: 100%;
