@@ -561,10 +561,11 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
   padding: 0.75rem 1.5rem 1.5rem;
   text-align: center;
   color: var(--ink-soft);
-  /* 議程列骨架：日曆還沒畫出來時，看得出這裡會是一列一列的活動。 */
+  /* 議程列骨架：左邊日期、右邊標題，日曆還沒畫出來時就看得出是一列一列的活動。 */
+  --skeleton: color-mix(in srgb, var(--line-strong) 45%, var(--surface-2));
   background:
-    linear-gradient(90deg, var(--surface-2) 0 4.5rem, transparent 4.5rem),
-    repeating-linear-gradient(180deg, transparent 0 1.1rem, var(--surface-sunk) 1.1rem 1.9rem, transparent 1.9rem 3.6rem);
+    repeating-linear-gradient(180deg, transparent 0 0.9rem, var(--skeleton) 0.9rem 2.1rem, transparent 2.1rem 3.6rem),
+    repeating-linear-gradient(180deg, transparent 0 1.1rem, var(--skeleton) 1.1rem 1.9rem, transparent 1.9rem 3.6rem);
   background-color: var(--surface-2);
   background-position: 1.25rem 4rem, 7rem 4rem;
   background-size: 3.25rem calc(100% - 5rem), calc(100% - 9rem) calc(100% - 5rem);
@@ -942,11 +943,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-list > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: 0.3rem 0.75rem;
   padding: 0.6rem 0;
 }
 .finance-list dd { margin: 0; font-weight: 650; text-align: right; }
-.finance-list dd { display: grid; grid-template-columns: 3.6rem minmax(4.8rem, auto); justify-content: end; }
+.finance-list dd { display: grid; grid-template-columns: 3.6rem minmax(4.8rem, auto); align-items: baseline; justify-content: end; }
 .finance-share { color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; }
 .finance-list > div::after {
   content: "";
@@ -1110,7 +1112,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .prose:has(> .data-status[data-sheet-mode="loading"]) .chronology-found::after { content: "同步中…"; font-size: 0.95rem; }
 }
 .chronology-jump { display: none; position: sticky; z-index: 5; top: 4rem; align-items: center; gap: 0.75rem; margin: 0.75rem -1.25rem 0; padding: 0.5rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font-weight: 700; }
-.chronology-jump select { flex: 1; min-width: 0; min-height: 44px; padding: 0 0.75rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--heading); font: inherit; }
+.chronology-jump select { flex: 1; min-width: 0; min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--heading); font: inherit; }
 .chronology-jump select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .chronology-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1rem 0 0; }
 .chronology-search { flex: 1 1 15rem; max-width: 22rem; }

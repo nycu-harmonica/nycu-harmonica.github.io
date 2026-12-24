@@ -12,7 +12,7 @@
       </span>
     </a>
     {{- /* 每一頁、每種寬度都是同一顆主要按鈕。 */}}
-    <a class="btn btn-small header-join btn-primary" href="{{ "/participate/" | relURL }}"{{ if $isJoin }} aria-current="page"{{ end }}>加入社團</a>
+    <a class="btn btn-small header-join btn-primary" href="{{ "/participate/" | relURL }}"{{ if $isJoin }} aria-current="page"{{ else if eq .RelPermalink ("/discord/" | relURL) }} aria-current="true"{{ end }}>加入社團</a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟選單">
       <span class="nav-toggle-bar"></span>
       <span class="nav-toggle-bar"></span>

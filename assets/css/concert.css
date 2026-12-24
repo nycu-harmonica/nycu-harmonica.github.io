@@ -454,6 +454,9 @@
   .concert-nav a { min-height: 1.75rem; }
 }
 /* 不固定時，下緣接上場次區的底色，和切換鈕之間留一段空白。 */
+.concert-menu-item[hidden] { display: none; }
+.concert-menu-title { padding: .4rem .75rem 0; color: var(--gold); font-weight: 700; }
+.concert-menu-last { margin-bottom: .5rem; padding-bottom: .5rem; border-bottom: 1px solid #f8d9a338; }
 .concert-nav.is-static { position: relative; top: auto; border-bottom: 1rem solid #f1c49e; }
 @media (scripting: none), (max-height: 30em) {
   .concert-page { --nav-offset: 0px; }

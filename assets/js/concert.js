@@ -471,10 +471,27 @@
     }
 
     // 以實際列高留出錨點和鍵盤焦點的空間。文字放大或段落連結換行時，只固定主選單。
+    // 文字放大後段落列不再固定，改把同一組連結放進一直都在的主選單最前面。
+    var menuList = header.querySelector(".site-nav ul");
+    var pageItems = [document.createElement("li")].concat(links.map(function (link) {
+      var li = document.createElement("li");
+      var copy = document.createElement("a");
+      copy.href = link.hash;
+      copy.textContent = link.getAttribute("aria-label") || link.textContent.trim();
+      li.append(copy);
+      return li;
+    }));
+    pageItems[0].textContent = "這一頁";
+    pageItems[0].className = "concert-menu-title";
+    pageItems[pageItems.length - 1].classList.add("concert-menu-last");
+    pageItems.forEach(function (li) { li.classList.add("concert-menu-item"); li.hidden = true; });
+    menuList.prepend.apply(menuList, pageItems);
+
     function measure() {
       var height = header.offsetHeight;
       document.body.style.setProperty("--header-height", height + "px");
       nav.classList.toggle("is-static", height > 68 || nav.firstElementChild.offsetHeight > 48);
+      pageItems.forEach(function (li) { li.hidden = !nav.classList.contains("is-static"); });
       offset = getComputedStyle(header).position === "sticky" ? height : 0;
       var sticky = getComputedStyle(nav).position === "sticky";
       canCollapse = sticky && offset > 0 && window.innerWidth < 600;

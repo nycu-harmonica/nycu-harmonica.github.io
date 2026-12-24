@@ -405,6 +405,30 @@ const flows = {
     check(bottoms.length > 1 && Math.max(...bottoms) - Math.min(...bottoms) <= 1, 'event action line', bottoms.join(' '));
     await close();
   },
+  async 'the concert sections move into the menu when their bar cannot stay pinned'() {
+    const { page, close } = await open('/1151/', { width: 320, height: 700 });
+    const entries = page.locator('.concert-menu-item a');
+    check(!(await entries.first().isVisible()), 'no section links in the menu at normal size');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => scrollTo({ top: 3000, behavior: 'instant' }));
+    await page.click('#nav-toggle');
+    await page.waitForTimeout(300);
+    check(await entries.count() === 5 && await entries.first().isVisible(), 'section links in the menu', String(await entries.count()));
+    await entries.filter({ hasText: '製作名單' }).click();
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => [document.querySelector('#credits').getBoundingClientRect().top, document.querySelector('.site-header').getBoundingClientRect().bottom, document.querySelector('#nav-toggle').getAttribute('aria-expanded')]);
+    check(Math.abs(seen[0] - seen[1]) < 40 && seen[2] === 'false', 'menu jump to the credits', seen.join(' '));
+    await close();
+  },
+  async 'opening the calendar leaves the event list on screen'() {
+    const { page, close } = await open('/#calendar', { width: 390, height: 844, delay: 1500 });
+    await page.locator('[data-agenda-full] summary').click();
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => { const rows = [...document.querySelectorAll('[data-agenda-item]:not([hidden])')].map((n) => n.getBoundingClientRect()); return [Math.round(rows.at(-1).bottom), document.querySelector('.site-header').offsetHeight, Math.round(document.querySelector('.calendar-loading').getBoundingClientRect().bottom)]; });
+    check(seen[0] > seen[1] + 60 && seen[2] < 844, 'event list stays while the calendar opens', seen.join(' '));
+    await close();
+  },
   async 'every upcoming event offers a next step'() {
     const { page, close } = await open('/');
     const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));
