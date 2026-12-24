@@ -2268,5 +2268,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "2b0d444764f488f24f2a6348a92197e39f58cec9"
+ },
+ {
+  "round": "31",
+  "set": "r31",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.8,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.7,
+     "色彩": 9.0,
+     "間距與版面": 8.5,
+     "一致性": 8.8,
+     "資訊密度": 8.5,
+     "導覽": 8.9,
+     "狀態與回饋": 9.2,
+     "響應式": 8.9,
+     "文案": 8.7,
+     "無障礙": 8.6,
+     "動畫與轉場": 8.6
+    },
+    "issues": [
+     "[資訊層級][donate、donate-form][desktop／mobile] 匯款方式要先開表單才看得到，頁面沒有直接列出",
+     "[間距與版面][agent-open、agent-answer][desktop] 問答面板蓋住第三張活動卡與「怎麼加入」",
+     "[資訊密度][chronology][desktop／mobile] 86 筆紀錄全是文字，沒有照片，重要紀錄不夠突出",
+     "[間距與版面][chronology][desktop] 年代側欄以下長段空白",
+     "[文案][chronology][desktop／mobile] 「待核」等內部校對註記直接露出",
+     "[無障礙][chronology][mobile] 七個篩選鈕擠在一列，間距約 5px",
+     "[動畫與轉場][screen-songs、screen-fullscreen][screen] 換曲時主標區幾乎全淡，像閃一下",
+     "[動畫與轉場][concert-cast][mobile] 「看全部演出者」瞬間全開，與單曲展開節奏不一致",
+     "[無障礙][home-video、concert-video][desktop／mobile] 不可用的「上一首」失去外框，不像停用狀態",
+     "[一致性][about-contact][desktop／mobile] 社群連結方框與膠囊按鈕形狀不一",
+     "[資訊密度][donate][desktop／mobile] 重複放近期影片，拉長頁面且沒有收在捐款行動",
+     "[導覽][participate、discord][desktop／mobile] 目前頁只靠按鈕下方短線，線索較弱",
+     "[一致性][finance、concert][desktop／mobile] 「上學期」與「第一學期」用語不一",
+     "[狀態與回饋][chronology][mobile] 同步完成後沒有桌面版的「已是最新紀錄」提示"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "2c78d9136fe96426b8b78ce8dd3049a939ebde13"
  }
 ]
