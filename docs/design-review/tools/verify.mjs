@@ -421,6 +421,19 @@ const flows = {
     check(Math.abs(seen[0] - seen[1]) < 40 && seen[2] === 'false', 'menu jump to the credits', seen.join(' '));
     await close();
   },
+  async 'larger desktop text leaves the concert header as it was'() {
+    const { page, close } = await open('/1151/', { width: 1440, height: 900 });
+    const read = () => page.evaluate(() => [document.querySelectorAll('.concert-menu-item:not([hidden])').length, document.querySelector('.site-header').offsetHeight, getComputedStyle(document.querySelector('.concert-nav')).position]);
+    const before = await read();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '20px'; });
+    await page.waitForTimeout(300);
+    const large = await read();
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await page.waitForTimeout(300);
+    const after = await read();
+    check(large[0] === 0 && large[1] <= 84 && String(before) === String(after), 'concert header at 20px desktop text', JSON.stringify([before, large, after]));
+    await close();
+  },
   async 'opening the calendar leaves the event list on screen'() {
     const { page, close } = await open('/#calendar', { width: 390, height: 844, delay: 1500 });
     await page.locator('[data-agenda-full] summary').click();

@@ -491,7 +491,9 @@
       var height = header.offsetHeight;
       document.body.style.setProperty("--header-height", height + "px");
       nav.classList.toggle("is-static", height > 68 || nav.firstElementChild.offsetHeight > 48);
-      pageItems.forEach(function (li) { li.hidden = !nav.classList.contains("is-static"); });
+      // 只放進摺疊選單；桌面橫向導覽列放不下這些項目。
+      var folded = getComputedStyle(toggle).display !== "none";
+      pageItems.forEach(function (li) { li.hidden = !(folded && nav.classList.contains("is-static")); });
       offset = getComputedStyle(header).position === "sticky" ? height : 0;
       var sticky = getComputedStyle(nav).position === "sticky";
       canCollapse = sticky && offset > 0 && window.innerWidth < 600;
