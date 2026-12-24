@@ -24,6 +24,8 @@
     var cjk = /^[\u4e00-\u9fff]+$/;
     root.querySelectorAll(PHRASED).forEach(function (el) {
       if (el.classList.contains('is-phrased')) return;
+      // 較長的段落照一般規則換行，行尾才不會參差。
+      if (el.tagName === 'P' && el.textContent.trim().length > 40) return;
       el.classList.add('is-phrased');
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       var nodes = [];

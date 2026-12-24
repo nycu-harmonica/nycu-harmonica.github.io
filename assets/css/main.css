@@ -911,6 +911,8 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 /* 用 em：把瀏覽器字級調大時退回單欄，窄卡片才放得下按鈕。 */
 @media (min-width: 60em) {
   .donate-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 並排的兩張卡同樣的內距（主卡外框多 1px），標題才在同一條線上。 */
+  .donate-card { padding: calc(1.75rem + 1px) calc(2rem + 1px); }
   .donate-card-main { padding: 1.75rem 2rem; }
   /* 表單展開後捐款卡很高，改回單欄，捐琴卡排在下面，旁邊不留一大片空白。 */
   .donate-cards:has(.donate-inline[open]) { grid-template-columns: minmax(0, 1fr); }
@@ -1241,7 +1243,12 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   .page-body:has(.chronology-timeline) { max-width: none; }
   .chronology-layout { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 3rem; align-items: start; margin-top: 1rem; }
   .chronology-decades { top: 5.5rem; flex-direction: column; margin: 0; padding: 0; overflow: visible; border: 0; background: none; }
-  .prose .chronology-decades a { padding-inline: 1.1rem; }
+  /* 寬螢幕的年代列是目錄，只會跳到該處：用左側線條，和會改變清單的篩選鈕分開。 */
+  .chronology-decades { gap: 0; }
+  .prose .chronology-decades a { padding-inline: 1rem 0.5rem; border-width: 0 0 0 3px; border-radius: 0; background: none; }
+  .prose .chronology-decades a[aria-current] { border-color: var(--amber-400); background: none; color: var(--heading); }
+  .prose .chronology-decades a:not([aria-current]) { font-weight: 500; }
+  .chronology-decades a:focus-visible { border-radius: 4px; }
   .chronology-decade-count { margin-left: auto; }
   .chronology-decade { scroll-margin-top: 5.5rem; }
   .chronology-decade:first-child { padding-top: 0; }
@@ -1466,7 +1473,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .footer-brand a { display: inline-flex; align-items: center; gap: 0.4rem; }
 .footer-col h2 { margin: 0 0 0.35rem; font-size: 0.9rem; color: #b9e0ea; letter-spacing: 0.1em; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; }
-@media (max-width: 639px) { .footer-inner { grid-template-columns: minmax(0, 1fr); } .footer-col ul, .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; } }
+@media (max-width: 639px) { .footer-inner { grid-template-columns: minmax(0, 1fr); } .footer-col ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; } }
 .footer-col li a, .footer-links a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
 .footer-links { display: grid; }
 .footer-bottom {
@@ -1548,6 +1555,8 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .hero-facts dd { font-size: 1rem; }
 .is-tight.is-narrow .join-path dd strong { font-size: 0.9rem; }
 .is-tight.is-narrow :is(.footer-col ul, .footer-links) { grid-template-columns: minmax(0, 1fr); }
+/* 文字折成兩行時，箭頭緊跟在文字旁邊，整組置中。 */
+.is-tight.is-narrow .btn.is-phrased:has(> [aria-hidden]) > span:not([aria-hidden]) { width: min-content; }
 .is-tight.is-narrow .btn { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; overflow-wrap: normal; }
 .is-tight.is-narrow :not(h1) > .nowrap { white-space: normal; }
 .is-tight :is(.chronology-decades, .chronology-jump) { margin-inline: 0; padding-inline: 0; }
