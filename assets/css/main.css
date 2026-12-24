@@ -918,16 +918,20 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   /* 並排的兩張卡同樣的內距（主卡外框多 1px），標題才在同一條線上。 */
   .donate-card { padding: calc(1.75rem + 1px) calc(2rem + 1px); }
   .donate-card-main { padding: 1.75rem 2rem; }
-  /* 展開的表單放在兩張卡下方、占滿整列；兩張卡留在原位，旁邊也不會空一大片。 */
-  .donate-cards { position: relative; --form-height: 44rem; }
-  .donate-cards:has(.donate-embed.is-failed) { --form-height: 22rem; }
-  .donate-cards:has(.donate-inline[open]) { padding-bottom: calc(var(--form-height) + 1.25rem); }
-  .donate-inline .donate-embed { position: absolute; inset: auto 0 0; max-width: none; height: var(--form-height); margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); }
-  .donate-inline .donate-fallback { height: 100%; border: 0; }
-  /* 內容已經移到卡片下方，卡片裡不留它的那一列間距，高度才不變。 */
-  .donate-card-actions:has(.donate-inline[open]) { row-gap: 0; }
   /* 桌面限制高度，表單在框內捲動，下面的內容不會被推到很遠。 */
-  .donate-frame { height: 100%; max-width: 46rem; margin-inline: auto; }
+  .donate-frame { height: 44rem; }
+  /* 展開的表單放在兩張卡下方、占滿整列；兩張卡留在原位，旁邊也不會空一大片。
+     不支援 :has() 的瀏覽器無法預留空間，表單照舊在卡片裡展開。 */
+  @supports selector(:has(*)) {
+    .donate-cards { position: relative; --form-height: 44rem; }
+    .donate-cards:has(.donate-embed.is-failed) { --form-height: 22rem; }
+    .donate-cards:has(.donate-inline[open]) { padding-bottom: calc(var(--form-height) + 1.25rem); }
+    .donate-inline .donate-embed { position: absolute; inset: auto 0 0; max-width: none; height: var(--form-height); margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: auto; background: var(--bg); }
+    .donate-inline .donate-fallback { min-height: 100%; border: 0; }
+    /* 內容已經移到卡片下方，卡片裡不留它的那一列間距，高度才不變。 */
+    .donate-card-actions:has(.donate-inline[open]) { row-gap: 0; }
+    .donate-frame { height: 100%; max-width: 46rem; margin-inline: auto; }
+  }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
 .donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }

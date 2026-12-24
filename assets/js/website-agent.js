@@ -239,11 +239,11 @@
       showSources = payload.sources;
     } catch (error) {
       var message = error && error.name === 'AbortError'
-        ? '查詢時間較久，請稍後再試，或直接查看社團行事曆。'
+        ? '查詢時間較久，請稍後再試，或直接看接下來的活動。'
         : (error.message || '竹韻問答目前暫時無法使用。');
       showSources = [
         { label: '加入社團', url: 'https://harmonica.nycu.club/participate/' },
-        { label: '社團行事曆', url: 'https://harmonica.nycu.club/#calendar' },
+        { label: '接下來的活動', url: 'https://harmonica.nycu.club/#calendar' },
         { label: 'Discord', url: 'https://harmonica.nycu.club/discord/' }
       ];
       retryText = latest.text;
