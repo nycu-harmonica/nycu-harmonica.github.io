@@ -546,6 +546,12 @@
 
     var body = doc.createElement('div');
     body.className = 'chronology-event-body';
+    if (isKey) {
+      var keyLabel = doc.createElement('span');
+      keyLabel.className = 'sr-only';
+      keyLabel.textContent = '重要紀事';
+      body.append(keyLabel);
+    }
     var statement = doc.createElement('p');
     statement.className = 'chronology-event-statement';
     statement.textContent = row.statement;

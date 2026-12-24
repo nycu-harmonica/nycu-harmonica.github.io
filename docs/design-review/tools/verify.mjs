@@ -741,6 +741,27 @@ const flows = {
     check(!tall.length, 'footer links', tall.join(', '));
     await close();
   },
+  async 'concert first screen says what the dates open'() {
+    for (const [width, size] of [[1440, 16], [820, 16], [390, 16], [320, 16], [360, 24], [320, 32]]) {
+      const { page, close } = await open('/1151/', { width, height: 900 });
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+      await page.waitForTimeout(200);
+      const bad = await page.evaluate(() => {
+        const rows = (node) => { const range = document.createRange(); range.selectNodeContents(node); return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top / 10))).size; };
+        const one = [...document.querySelectorAll('.concert-hero__cta time, .concert-hero__act, .concert-hero__venue, .concert-hero__go')].filter((n) => n.offsetParent && rows(n) !== 1).map((n) => n.textContent);
+        const links = [...document.querySelectorAll('.concert-links a')].filter((n) => n.offsetHeight < 44 || n.offsetHeight > 70 || n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent.trim());
+        return [...one, ...links, document.documentElement.scrollWidth > innerWidth ? 'overflow' : ''].filter(Boolean);
+      });
+      check(!bad.length, `concert first screen ${width}px, ${size}px text`, bad.join(', '));
+      await close();
+    }
+  },
+  async 'key records are named for screen readers'() {
+    const { page, close } = await open('/chronology/');
+    const seen = await page.evaluate(() => { const items = [...document.querySelectorAll('.chronology-item')]; return [items.filter((n) => n.matches('.is-key')).length, items.filter((n) => /重要紀事/.test(n.textContent) !== n.matches('.is-key')).length]; });
+    check(seen[0] > 0 && seen[1] === 0, 'key record label', seen.join(' '));
+    await close();
+  },
   async 'copy buttons confirm in text'() {
     const donate = await open('/donate/');
     await donate.page.bringToFront();

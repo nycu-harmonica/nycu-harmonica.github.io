@@ -156,11 +156,13 @@
         var top = content.getBoundingClientRect().top;
         // 另一區收合時按鈕可能被往上帶出畫面，所以按鈕也要還在頁首下方才不必捲。
         var header = document.querySelector('.site-header').offsetHeight;
-        if (!fold.open || (button.getBoundingClientRect().top >= header && top < window.innerHeight * 0.45)) return;
+        // 內容露出這麼多就看得到載入提示，不必再捲。
+        var room = Math.min(240, window.innerHeight * 0.4);
+        if (!fold.open || (button.getBoundingClientRect().top >= header && top < window.innerHeight - room)) return;
         var how = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
         // 按鈕被帶出畫面才捲回按鈕；否則只捲到內容剛好露出來，上面正在看的清單還留在畫面上。
         if (button.getBoundingClientRect().top < header) button.scrollIntoView({ block: 'start', behavior: how });
-        else window.scrollBy({ top: top - window.innerHeight * 0.45, behavior: how });
+        else window.scrollBy({ top: top - window.innerHeight + room, behavior: how });
       }, 0);
     });
   });

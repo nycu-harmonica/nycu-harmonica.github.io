@@ -125,9 +125,13 @@
     });
     thread.appendChild(sources);
     fitStage();
-    // 從這一題的開頭讀起，不要一打開就停在長答案的結尾；文字放大時直接從回答開始。
-    var asked = thread.querySelectorAll(tight ? '.ai-message-text, .error-message-text' : '.user-message-text');
+    // 從這一題的開頭讀起，不要一打開就停在長答案的結尾；文字放大、提問佔掉太多畫面時才直接從回答開始。
+    var asked = thread.querySelectorAll('.user-message-text');
     var last = asked[asked.length - 1];
+    if (tight && last && last.offsetHeight > thread.clientHeight * 0.45) {
+      asked = thread.querySelectorAll('.ai-message-text, .error-message-text');
+      last = asked[asked.length - 1];
+    }
     if (last) thread.scrollTop += last.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8;
   }
 
