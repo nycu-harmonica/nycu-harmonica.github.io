@@ -665,7 +665,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .page-hero { padding-block: 2.25rem 2.5rem; background: var(--hero-bg); color: #fff; }
 .page-hero h1 { margin: 0; max-width: 46rem; font-size: clamp(1.8rem, 3.3vw, 2.75rem); line-height: 1.25; }
 .page-hero a:not(.btn) { color: #fff; }
-.page-hero a:not(.btn):hover { color: var(--amber-400); }
+.page-hero a:not(.btn):hover { color: #f8d9a3; }
 .page-hero :focus-visible, .header-join:focus-visible { outline-color: #fff; }
 .page-hero .page-lede { color: #e2f2f6; }
 .page-hero-kicker { margin: 0 0 0.5rem; color: #f8d9a3; font-size: 0.95rem; font-weight: 750; }
@@ -679,7 +679,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .page-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 1.35rem; }
 .page-hero-actions > a:not(.btn) { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-weight: 700; text-decoration: underline; }
 @media (min-width: 760px) { .page-hero-photo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media print { .page-hero, .page-hero :is(.page-lede, .page-hero-kicker, figcaption, a:not(.btn)) { background: none; color: #000; } }
+@media print { .page-hero, .page-hero :is(.page-lede, .page-hero-kicker, figcaption, a:not(.btn)) { background: none; color: #000; } .page-hero-actions { display: none; } }
 @media (max-width: 639px) { .page-hero { padding-block: 1.5rem; } .page-hero .page-lede { margin-top: 0.5rem; } }
 .page-lede { margin: 0.75rem 0 0; max-width: 42rem; color: var(--ink-soft); font-size: 1.05rem; }
 .page-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
@@ -920,6 +920,7 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-contact a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-weight: 650; }
 .donate-contact a span { text-decoration: underline; }
 .donate-contact__copy { min-width: min(9rem, 100%); }
+.donate-card .donate-contact { align-self: stretch; }
 .donate-contact__copy.is-copied { border-color: var(--success); color: var(--success); background: var(--surface-2); }
 .donate-contact__copy > span:not(.donate-contact__label) { display: contents; }
 .donate-contact__copy:not(.is-copied) .donate-contact__check-icon,
