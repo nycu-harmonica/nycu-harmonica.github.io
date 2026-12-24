@@ -2094,5 +2094,48 @@
   "average": null,
   "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
   "commit": "48d7a247f4ce631c80a75b236b21839def5a76dd"
+ },
+ {
+  "round": "27",
+  "set": "r27",
+  "briefSha256": "01d0214ec8d683054862eb1203817e08e7abdc7f4978ba84f10842eac7942415",
+  "reviews": {
+   "claude-opus-5-6": {
+    "overall": 8.7,
+    "scores": {
+     "資訊層級": 9.0,
+     "字體排印": 8.7,
+     "色彩": 8.8,
+     "間距與版面": 8.5,
+     "一致性": 8.7,
+     "資訊密度": 8.6,
+     "導覽": 8.8,
+     "狀態與回饋": 9.2,
+     "響應式": 8.9,
+     "文案": 8.8,
+     "無障礙": 8.8,
+     "動畫與轉場": 8.6
+    },
+    "issues": [
+     "finance／donate：支出比收入多 6,396 元，沒有說明差額如何支應",
+     "home：定期社課沒有顯示下一堂日期或停課期間",
+     "large-agent：文字放大時回答被切斷，沒有捲動提示",
+     "home desktop：近期動態首屏 6 張有 5 張是同一套演出圖樣",
+     "chronology desktop：篩選列與年代標題太近，左欄下方空白",
+     "phone-menu：收起時文字先消失，留下空白面板",
+     "about／home：動作連結有三種樣式",
+     "participate／discord／site-guide：目前位置標示不一致或缺少",
+     "screen-song：曲目框大片留白，作者資訊偏小",
+     "screen-songs：換曲時整個版面近似硬切",
+     "home／participate 與 about／donate 重複使用同一張照片",
+     "chronology mobile：年代選單箭頭貼住右框",
+     "agent-open desktop：問答視窗蓋住活動卡",
+     "large-agent／home：社名與影片標題斷行不佳"
+    ]
+   }
+  },
+  "average": null,
+  "stopped": "Opus 5.6 below 9.5, other reviewers not asked",
+  "commit": "0187392798d3954a0304fe666db12bd37d7eefaf"
  }
 ]
