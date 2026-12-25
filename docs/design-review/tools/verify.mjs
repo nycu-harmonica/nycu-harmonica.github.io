@@ -911,6 +911,19 @@ const flows = {
       await close();
     }
   },
+  async 'the calendar fold names the held events it contains'() {
+    for (const [width, size] of [[1440, 16], [390, 16], [320, 16], [320, 32]]) {
+      const { page, close } = await open('/', { width, height: 844 });
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; window.dispatchEvent(new Event('resize')); }, size);
+      await page.waitForTimeout(250);
+      const button = page.locator('[data-agenda-full] > summary'), closed = await button.innerText();
+      await button.click();
+      const seen = await page.evaluate(() => [document.querySelectorAll('.agenda-months li').length, document.querySelector('.agenda-held').offsetHeight > 0, document.querySelector('[data-calendar-embed]').offsetHeight > 0, document.documentElement.scrollWidth - innerWidth]);
+      const box = await button.boundingBox();
+      check(/行事曆與已辦活動/.test(closed) && /收合行事曆與已辦活動/.test(await button.innerText()) && seen[0] > 5 && seen[1] && seen[2] && seen[3] <= 0 && box.x >= 0 && box.x + box.width <= width && box.height >= 44, `calendar and held events, ${width}px, ${size}px text`, `${closed} ${seen} ${JSON.stringify(box)}`);
+      await close();
+    }
+  },
   async 'old links still land below the header'() {
     for (const path of ['/#join', '/#calendar', '/#updates', '/#recent-videos', '/about/#join', '/about/#support', '/about/#about-social', '/about/#videos', '/donate/#donate-form', '/donate/#donate-finance']) {
       const { page, close } = await open(path, { width: 390, height: 844 });
