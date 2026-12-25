@@ -343,6 +343,7 @@ p, li, dd { text-wrap: pretty; }
 .hero-class { margin: 1rem 0 0; color: #dfe9ec; }
 .hero-class b { margin-right: 0.6em; color: var(--amber-400); }
 .hero-class a, .hero-photo a { color: #fff; }
+.hero-class a { text-decoration: underline; }
 .hero :focus-visible { outline-color: #fff; }
 .hero-photo { margin: 0; }
 .hero-photo img { display: block; width: 100%; height: auto; }
@@ -920,8 +921,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-contact__copy:not(.is-copied) .donate-contact__check-icon,
 .donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
 .donate-contact__status { color: var(--ink-soft); }
-@media (min-width: 800px) {
-}
 
 /* ---------- 公開帳務 ---------- */
 .finance-page { padding-top: 2rem; font-variant-numeric: tabular-nums; }
@@ -1587,4 +1586,4 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (min-width: 60em) { .donate-story { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
 @media (min-width: 760px) { .about-actions { grid-template-columns: minmax(0, 1fr); } }
 #about-social { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0.5rem 0 0; }
-.recent-videos[id] { scroll-margin-top: 5rem; }
+.recent-videos[id], #recent-videos, #support, #about-social, #donate-finance { scroll-margin-top: 5rem; }

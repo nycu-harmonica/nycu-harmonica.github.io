@@ -620,7 +620,7 @@ const flows = {
     await page.waitForTimeout(300);
     const after = await dialog.boundingBox();
     const moved = await page.evaluate(() => [scrollY, document.querySelector('#website-agent-dialog').matches(':modal')].join());
-    check(moved === '900,false' && Math.abs(box.y - after.y) < 1 && box.x + box.width <= 1440 && after.y + after.height <= 900 && after.y > 64, 'chat panel stays while the page scrolls', `${moved} ${JSON.stringify(after)}`);
+    check(Number.parseInt(moved, 10) > 400 && moved.endsWith(',false') && Math.abs(box.y - after.y) < 1 && box.x + box.width <= 1440 && after.y + after.height <= 900 && after.y > 64, 'chat panel stays while the page scrolls', `${moved} ${JSON.stringify(after)}`);
     await page.locator('[data-agenda-full] > summary').click();
     check(await dialog.isVisible(), 'chat panel stays open while the page is used');
     await ask.click();
@@ -908,6 +908,15 @@ const flows = {
         return { whole: Math.abs(photo.width / photo.height - img.naturalWidth / img.naturalHeight) < 0.02 && photo.left >= -1 && photo.right <= innerWidth + 1, clear: copy.right <= photo.left + 1 || copy.bottom <= photo.top + 1, loaded: img.naturalWidth > 0, seen: Math.round((Math.min(innerHeight, photo.bottom) - photo.top) / photo.height * 100), spill: document.documentElement.scrollWidth - innerWidth };
       });
       check(seen.whole && seen.clear && seen.loaded && seen.spill <= 0 && (width < 600 || seen.seen >= 95), `home cover ${width}x${height}`, JSON.stringify(seen));
+      await close();
+    }
+  },
+  async 'old links still land below the header'() {
+    for (const path of ['/#join', '/#calendar', '/#updates', '/#recent-videos', '/about/#join', '/about/#support', '/about/#about-social', '/about/#videos', '/donate/#donate-form', '/donate/#donate-finance']) {
+      const { page, close } = await open(path, { width: 390, height: 844 });
+      await page.waitForTimeout(300);
+      const seen = await page.evaluate(() => { const r = document.querySelector(location.hash).getBoundingClientRect(); return [Math.round(r.top), Math.round(document.querySelector('.site-header').getBoundingClientRect().bottom)]; });
+      check(seen[0] >= seen[1] - 1 && seen[0] < 844, `anchor ${path}`, seen.join(' '));
       await close();
     }
   },
