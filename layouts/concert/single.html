@@ -73,8 +73,6 @@
     </nav>
     <nav class="concert-links" aria-label="更多回顧">
       <a href="{{ $semesterAlbum }}" target="_blank" rel="noopener">共享相簿 <span aria-hidden="true">↗</span></a>
-      {{ with $concert.credits }}<a href="#credits">製作名單 <span aria-hidden="true">↓</span></a>{{ end }}
-      {{ with $concert.guestbook }}<a href="#guestbook">留言板 <span aria-hidden="true">↓</span></a>{{ end }}
       {{- with $concert.poster }}
       <a class="concert-download" id="poster" href="{{ . | relURL }}" download="{{ $concert.title }}海報.jpg">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下載海報

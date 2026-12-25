@@ -28,15 +28,11 @@
       <h3{{ if hasPrefix .title "《" }} class="is-quoted"{{ end }}>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</h3>
       {{- $place := index (split .location ", ") 0 }}
       <p>{{ with .note }}<span class="agenda-note">{{ . }}</span>{{ end }}{{ if .tentative }}{{ else if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
-      {{- /* 每筆都有下一步：日期確定的可以加到自己的日曆，其他問題到 Discord 問。 */}}
-      <p class="agenda-actions">
-        {{- if not .tentative }}
-        {{- $dates := cond .all_day (printf "%s/%s" ($start.Format "20060102") (($end.AddDate 0 0 1).Format "20060102")) (printf "%s/%s" ($start.Format "20060102T150405") ($end.Format "20060102T150405")) }}
-        {{- $query := querify "action" "TEMPLATE" "text" .title "dates" $dates "ctz" "Asia/Taipei" "location" .location }}
-        <a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="加到日曆：{{ .title }}（Google 日曆）">加到日曆<span aria-hidden="true">&nbsp;↗</span></a>
-        {{- end }}
-        <a href="{{ "discord/" | relURL }}" aria-label="到 Discord 詢問：{{ .title }}">Discord 詢問<span aria-hidden="true">&nbsp;→</span></a>
-      </p>
+      {{- if not .tentative }}
+      {{- $dates := cond .all_day (printf "%s/%s" ($start.Format "20060102") (($end.AddDate 0 0 1).Format "20060102")) (printf "%s/%s" ($start.Format "20060102T150405") ($end.Format "20060102T150405")) }}
+      {{- $query := querify "action" "TEMPLATE" "text" .title "dates" $dates "ctz" "Asia/Taipei" "location" .location }}
+      <p class="agenda-actions"><a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="加到日曆：{{ .title }}（Google 日曆）">加到日曆<span aria-hidden="true">&nbsp;↗</span></a></p>
+      {{- end }}
     </div>
   </li>
   {{- end }}
@@ -48,30 +44,8 @@
 </div>
 </div>
 <div class="agenda-folds">
-{{- with $data.held }}
-<details class="agenda-full agenda-past" name="agenda" data-agenda-past>
-  <summary><span class="when-closed">看這學年已過的活動</span><span class="when-open">收合已過的活動</span></summary>
-  {{- $months := slice }}{{ range . }}{{ $months = $months | append .month }}{{ end }}
-  <div class="agenda-months">
-    {{- range $month := uniq $months }}
-    <section>
-      <h3>{{ (time.AsTime (printf "%s-01" $month)).Format "2006 年 1 月" }}</h3>
-      <ul>
-        {{- range where $data.held "month" $month }}
-        {{- $row := . }}
-        <li>
-          <span class="agenda-days">{{ range $i, $day := .days }}{{ if $i }}、{{ end }}{{ $from := time.AsTime (index $day 0) }}{{ $to := time.AsTime (index $day 1) }}<span class="nowrap">{{ $from.Format "1/2" }}{{ if ne (index $day 0) (index $day 1) }}–{{ $to.Format "1/2" }}{{ end }}</span>{{ end }}</span>
-          <span><b>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</b> {{ range site.Data.calendar_notes }}{{ if and (eq .title $row.title) (eq .day (index (index $row.days 0) 0)) }}<a class="agenda-note" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .text }}</a>{{ end }}{{ end }}{{ with index (split .location ", ") 0 }}{{ if not (in $row.title .) }}<small>{{ . }}</small>{{ end }}{{ end }}</span>
-        </li>
-        {{- end }}
-      </ul>
-    </section>
-    {{- end }}
-  </div>
-</details>
-{{- end }}
-<details class="agenda-full" name="agenda" data-agenda-full>
-  <summary><span class="when-closed">展開完整 Google 行事曆</span><span class="when-open">收合 Google 行事曆</span></summary>
+<details class="agenda-full" data-agenda-full>
+  <summary><span class="when-closed">看完整行事曆</span><span class="when-open">收合行事曆</span></summary>
   <p class="calendar-note">時間皆為臺灣時間。{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}<a class="more-link" href="{{ $calendarURL | safeURL }}" target="_blank" rel="noopener noreferrer">在 Google 日曆開啟<span aria-hidden="true">↗</span></a></p>
   <div class="calendar-embed" data-calendar-embed data-embed>
     <div class="calendar-fallback">
@@ -86,6 +60,25 @@
     </div>
     <iframe src="{{ $calendarURL | safeURL }}" title="竹韻口琴社公開活動行事曆（Google 日曆）" loading="lazy"></iframe>
   </div>
+  {{- with $data.held }}
+  <h3 class="agenda-held">這學年辦過的活動</h3>
+  {{- $months := slice }}{{ range . }}{{ $months = $months | append .month }}{{ end }}
+  <div class="agenda-months">
+    {{- range $month := uniq $months }}
+    <section>
+      <h4>{{ (time.AsTime (printf "%s-01" $month)).Format "2006 年 1 月" }}</h4>
+      <ul>
+        {{- range where $data.held "month" $month }}
+        {{- $row := . }}
+        <li>
+          <span class="agenda-days">{{ range $i, $day := .days }}{{ if $i }}、{{ end }}{{ $from := time.AsTime (index $day 0) }}{{ $to := time.AsTime (index $day 1) }}<span class="nowrap">{{ $from.Format "1/2" }}{{ if ne (index $day 0) (index $day 1) }}–{{ $to.Format "1/2" }}{{ end }}</span>{{ end }}</span>
+          <span><b>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</b> {{ range site.Data.calendar_notes }}{{ if and (eq .title $row.title) (eq .day (index (index $row.days 0) 0)) }}<a class="agenda-note" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .text }}</a>{{ end }}{{ end }}{{ with index (split .location ", ") 0 }}{{ if not (in $row.title .) }}<small>{{ . }}</small>{{ end }}{{ end }}</span>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </div>
+  {{- end }}
 </details>
 </div>
-{{ partial "home-concert.html" . }}

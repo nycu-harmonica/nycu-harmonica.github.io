@@ -11,18 +11,6 @@
 {{- $notes := site.Data.chronology_notes | default dict -}}
 {{- $kinds := dict "演出" "show" "曲目" "show" "跨校" "show" "活動" "event" "社群" "event" "比賽" "contest" "教學" "class" "社課" "class" -}}
 {{ $events := site.Data.generated.chronology_events | default (slice) }}
-{{- /* 先給故事，再給清單：幾則摘要連到下方對應的紀錄。 */}}
-{{ with site.Data.chronology_story }}
-<section class="chronology-story" aria-labelledby="chronology-story-title">
-  <h2 id="chronology-story-title">從創社到復社</h2>
-  <ol>
-    {{- range . }}{{ $story := . }}{{ range first 1 (where $events "id" .id) }}
-    {{- $pending := or (in .tags "待核") (in .evidence "待核") }}{{ with $story }}
-    <li><a href="#record-{{ .id }}" data-chronology-story><span class="chronology-story-year">{{ .year }}</span><strong>{{ .title }}</strong><span>{{ .text }}{{ if $pending }}<small>待核</small>{{ end }}</span></a></li>
-    {{- end }}{{ end }}{{ end }}
-  </ol>
-</section>
-{{ end }}
 {{ with site.Data.generated.last_sync }}{{ $synced := time.Format "2006/01/02" .updated_at }}
 <p class="data-status" data-sheet-status data-sheet-mode="fallback" data-fallback-time="{{ $synced }}" aria-live="polite"><span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ $synced }} 整理的 {{ len $events }} 筆紀錄</span><button class="link-button" type="button" data-sheet-retry hidden>重新載入</button></p>
 {{ end }}

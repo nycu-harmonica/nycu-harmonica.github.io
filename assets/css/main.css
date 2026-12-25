@@ -331,53 +331,41 @@ p, li, dd { text-wrap: pretty; }
   }
 }
 
-/* ---------- 首頁演出回顧卡 ---------- */
-/* 海報標準字的子集只有 3 KB，和演出頁共用同一個檔案。 */
-@font-face { font-family: "Concert Title"; src: url("/fonts/1151/concert-title.woff2") format("woff2"); font-weight: 900; font-display: swap; }
-.home-concert { display: grid; overflow: hidden; color: #fff7e7; background: #1d1b3a; border-radius: var(--radius-lg); }
-.home-concert img { width: 100%; height: 100%; min-height: 0; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 73%; }
-.home-concert-copy { padding: 1.2rem 1.4rem 1.4rem; }
-.home-concert-copy p { margin: 0; }
-.home-concert-copy .home-concert-kicker { color: #f8d9a3; font-size: 0.95rem; font-weight: 700; }
-.home-concert-copy .home-concert-title { margin: 0.1rem 0 0.2rem; font-family: "Concert Title", "Noto Serif TC", "Noto Serif CJK TC", serif; font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 900; line-height: 1.3; }
-.home-concert-copy .btn { margin-top: 0.85rem; }
-.home-concert-copy .btn:focus-visible { outline-color: #fff; }
-@media (min-width: 620px) and (max-width: 959px) {
-  .home-concert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
-  .home-concert img { order: 1; aspect-ratio: 3 / 2; }
-}
-
 /* ---------- Hero ---------- */
-.hero { position: relative; overflow: hidden; background: var(--hero-bg); color: #fff; }
-.hero-inner { display: grid; }
-.hero-copy { position: relative; z-index: 1; min-width: 0; padding: 2rem 0 0; }
-.hero h1 { margin: 0 0 0.6rem; color: #e5f4f8; font-size: clamp(1.25rem, 4.6vw, 1.6rem); font-weight: 700; line-height: 1.25; }
-.hero-title-line { display: block; margin-top: 0.15rem; color: #fff; font-size: min(14vw, clamp(2.4rem, 11vw, 4.5rem)); font-weight: 900; letter-spacing: 0.05em; }
+/* 舞台照的背景本來就是黑的，主視覺用同一個黑，照片整張放進來也看不出邊框。
+   文字和照片各占一塊，不疊在一起；照片不裁切，每個人都在畫面裡。 */
+.hero { background: #060606; color: #fff; }
+.hero-copy { min-width: 0; padding: 1.75rem 1.25rem 1.25rem; scroll-margin-top: 4rem; }
+.hero h1 { margin: 0 0 0.5rem; color: #dfe9ec; font-size: clamp(1.1rem, 4.4vw, 1.35rem); font-weight: 600; line-height: 1.3; }
+.hero-title-line { display: block; margin-top: 0.1rem; color: #fff; font-size: min(14vw, clamp(2.4rem, 11vw, 4rem)); font-weight: 900; letter-spacing: 0.04em; }
 @media (min-width: 20rem) { .hero-title-line { white-space: nowrap; } }
-.hero-subtitle { margin: 0 0 1.35rem; color: #e5f4f8; font-size: 1.08rem; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.hero-players { width: min(100%, 27rem); height: auto; margin: 0.5rem auto 0; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.28)); }
-/* 主視覺下緣的資訊列：新生最先問的時間、地點與資格，不用離開首屏。 */
-.hero-facts-bar { background: var(--surface); border-bottom: 1px solid var(--line); }
-.hero-facts { display: grid; margin: 0 auto; }
-.hero-facts > div { padding: 0.9rem 0; }
-.hero-facts > div + div { border-top: 1px solid var(--line); }
-.hero-facts dt { color: var(--amber-ink); font-size: 0.95rem; font-weight: 800; }
-.hero-facts dd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin: 0; color: var(--heading); font-size: 1.12rem; font-weight: 700; }
-@media (min-width: 640px) and (max-width: 1079px) { .hero-facts dd { display: block; } .hero-facts dd a { display: block; width: fit-content; } }
-.hero-facts a { padding: 0.35rem 0; font-size: 1rem; text-decoration: underline; }
-@media (min-width: 680px) {
-  .hero-title-line { font-size: clamp(2.6rem, 6.2vw, 4.5rem); }
-  .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: end; gap: 1.5rem; min-height: 25rem; }
-  .hero-copy { align-self: center; padding: 2.5rem 0; }
-  .hero-players { width: 100%; max-width: 40rem; margin: 1.5rem 0 0; justify-self: end; }
-  .hero-facts { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
-  .hero-facts > div + div { padding-left: 3rem; border-top: 0; border-left: 1px solid var(--line); }
+.hero-subtitle { margin: 0 0 1.1rem; color: #dfe9ec; font-size: 1.08rem; }
+.hero-class { margin: 1rem 0 0; color: #dfe9ec; }
+.hero-class b { margin-right: 0.6em; color: var(--amber-400); }
+.hero-class a, .hero-photo a { color: #fff; }
+.hero :focus-visible { outline-color: #fff; }
+.hero-photo { margin: 0; }
+.hero-photo img { display: block; width: 100%; height: auto; }
+.hero-photo figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0.15rem 1.25rem 0.6rem; color: #c3ced2; font-size: 0.9rem; }
+.hero-photo figcaption a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-size: 1rem; font-weight: 700; }
+@media (min-width: 640px) and (max-width: 59.99em) { .hero-copy { padding: 2.25rem 1.25rem 1.5rem; } }
+@media (min-width: 60em) {
+  /* 文字對齊內容欄左緣，照片往右延伸到畫面邊緣，大螢幕上照片也夠大。 */
+  .hero-inner { display: grid; grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 23.5rem) minmax(0, 47.75rem) minmax(0, 1fr); align-items: center; }
+  .hero-copy { grid-column: 2; padding: 1.5rem 0; }
+  .hero-photo { grid-column: 3 / -1; width: 100%; max-width: min(96rem, 150vh - 9rem); }
+  /* 只淡掉照片邊緣的地板，最靠邊的人都在淡出範圍以外。 */
+  .hero-photo img { -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 97%, transparent); mask-image: linear-gradient(to right, transparent, #000 6%, #000 97%, transparent); }
+  .hero-photo figcaption { padding-inline: 3rem 1.25rem; }
+}
+/* 手機首頁的主視覺已經有「加入社團」，頁首不再放第二顆；選單裡仍有。 */
+@media (max-width: 59.99em) {
+  body:has(.hero) .header-join { display: none; }
+  body:has(.hero) .nav-join-item { display: block; }
 }
 
 /* ---------- 接下來的活動 ---------- */
 .home-now { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; scroll-margin-top: 4rem; }
-.home-now > .home-concert { margin-top: 1rem; }
 .agenda { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
 .agenda li { display: grid; grid-template-columns: minmax(5.2rem, max-content) minmax(0, 1fr); gap: 0 1rem; align-items: center; padding: 0.95rem 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 640px) { .agenda li { grid-template-columns: 6.4rem minmax(0, 1fr); column-gap: 1.5rem; } }
@@ -389,13 +377,10 @@ p, li, dd { text-wrap: pretty; }
 .agenda h3 { margin: 0; font-size: 1.12rem; line-height: 1.5; text-wrap: pretty; }
 .agenda-body p { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0.15rem 0 0; color: var(--ink-soft); }
 .agenda .is-now .agenda-body p:not(.agenda-actions)::before { content: "進行中"; padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-weight: 700; }
-/* 桌機把活動排成一列卡片，「展開」緊接在下面；演出回顧自成一條橫幅，長短不同也不會留下空欄。 */
+/* 桌機把活動排成一列，「看完整行事曆」緊接在下面。 */
 @media (min-width: 960px) {
-  .agenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; border-top: 0; }
-  .agenda li { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 1.25rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-  .home-concert { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
-  .home-concert img { order: 1; aspect-ratio: 3 / 1; }
-  .home-concert-copy { padding: 1.5rem 2rem; }
+  .agenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem 2.5rem; border-top: 0; }
+  .agenda li { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 1.25rem; padding: 1rem 0 0; border: 0; border-top: 2px solid var(--line); }
 }
 .agenda-note { padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-size: 0.92rem; font-weight: 700; }
 /* 行首的書名號往左凸出半格，字才和下面幾行對齊。 */
@@ -426,7 +411,8 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .agenda-months { display: grid; gap: 1.5rem 3rem; padding: 0.5rem 0 1.25rem; }
 .agenda-months section { break-inside: avoid; }
 @media (min-width: 960px) { .agenda-months { display: block; columns: 2; column-gap: 3rem; } .agenda-months section { margin-bottom: 1.5rem; } }
-.agenda-months h3 { margin: 0 0 0.3rem; color: var(--heading); font-size: 1.05rem; }
+.agenda-held { margin: 1.5rem 0 0.25rem; color: var(--heading); font-size: 1.2rem; }
+.agenda-months h4 { margin: 0 0 0.3rem; color: var(--heading); font-size: 1.05rem; }
 .agenda-months ul { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
 .agenda-months li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
 .agenda-days { color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -453,7 +439,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
   gap: 1rem;
   margin-bottom: 1.25rem;
 }
-.section-head h2, .section-sub h2, .home-about h2, .recent-videos h2 {
+.section-head h2, .section-sub h2, .recent-videos h2 {
   margin: 0;
   font-size: var(--section-title);
   color: var(--heading);
@@ -481,17 +467,6 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .strip-controls span { display: grid; }
 .section + .section { padding-top: 1rem; }
 
-.home-about { display: grid; gap: 1.25rem 3rem; align-items: start; }
-.home-about .prose { max-width: var(--content); }
-.home-about .prose p { margin: 0.65rem 0 0.25rem; }
-.home-about-points { margin: 1.1rem 0 0.75rem; border-top: 1px solid var(--line); }
-.home-about-points > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
-.home-about-points dt { color: var(--heading); font-weight: 750; }
-.home-about-points dd { margin: 0; }
-.home-about > img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-lg); }
-@media (min-width: 760px) {
-  .home-about { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
-}
 
 /* ---------- Cards ---------- */
 .card-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
@@ -668,7 +643,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .is-failed .calendar-fallback, .is-failed .donate-fallback { position: static; padding: 2.5rem 1.25rem; background: var(--surface-2); }
 /* 展開後捲到這裡時，上方留出頁首和展開鈕的高度。 */
 [data-agenda-full] > .calendar-note, .agenda-months, [data-donate-inline] > .donate-embed { scroll-margin-top: 8rem; }
-:is([data-agenda-full], [data-agenda-past], [data-donate-inline]) > summary { scroll-margin-top: 5rem; }
+:is([data-agenda-full], [data-donate-inline]) > summary { scroll-margin-top: 5rem; }
 .calendar-note { margin: -0.5rem 0 1rem; color: var(--ink-soft); }
 .calendar-note a:not(.more-link) { text-decoration: underline; }
 .calendar-note .more-link { margin-inline-start: 0.75rem; }
@@ -788,9 +763,6 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .donate-milestones p { margin: 0; }
 .donate-dates { display: grid; align-content: start; }
 .donate-milestones strong { display: block; color: var(--heading); }
-.donate-concert { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-.donate-concert img { display: block; width: 100%; height: auto; }
-.donate-concert > span { display: block; padding: 0.75rem 1rem; font-weight: 750; }
 .thumbnail-strip {
   position: relative;
   display: grid;
@@ -809,20 +781,16 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 }
 .thumbnail-strip.is-moving { scrollbar-width: none; scroll-snap-type: none; }
 .thumbnail-strip > li { scroll-snap-align: start; }
-.observe-update-strip {
-  grid-auto-columns: min(84vw, 21rem);
-  align-items: stretch;
-  padding: 0;
-  scrollbar-width: none;
-}
+.observe-update-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 900px) { .observe-update-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
 #observe-updates-grid { display: grid; gap: 0.65rem; }
 body:has(.thumbnail-strip) { overflow-x: clip; }
 /* 縮圖列滿版捲動，但第一張對齊內容欄。 */
-.recent-videos .thumbnail-strip, #observe-updates-grid .thumbnail-strip { --edge: max(1.25rem, calc(50vw - 590px + 1.25rem)); margin-inline: calc(50% - 50vw); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+.recent-videos .thumbnail-strip { --edge: max(1.25rem, calc(50vw - 590px + 1.25rem)); margin-inline: calc(50% - 50vw); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
 .thumbnail-strip { scrollbar-width: none; }
 .donate-video-media { min-width: 0; }
 /* 寬螢幕剛好排滿四張，第五張只在內容欄外露出一角。 */
-@media (min-width: 1180px) { .recent-videos .thumbnail-strip { grid-auto-columns: calc((71.25rem - 3 * 0.65rem) / 4); } .observe-update-strip { grid-auto-columns: calc((71.25rem - 2 * 0.65rem) / 3); } }
+@media (min-width: 1180px) { .recent-videos .thumbnail-strip { grid-auto-columns: calc((71.25rem - 3 * 0.65rem) / 4); } }
 .donate-video-preview { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-sm); background: var(--brand-950); cursor: pointer; }
 .donate-video-play {
   position: absolute;
@@ -942,9 +910,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
   }
 }
 .donate-finance { padding: clamp(0.85rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-2); }
-.donate-finance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1rem; }
-.donate-finance .finance-totals { margin: 1rem 0; background: var(--surface); font-variant-numeric: tabular-nums; }
-.donate-finance .finance-totals > div { padding-inline: clamp(0.35rem, 2vw, 1.25rem); }
 .donate-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; overflow-wrap: anywhere; }
 .donate-contact a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; font-weight: 650; }
 .donate-contact a span { text-decoration: underline; }
@@ -956,7 +921,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-contact__copy.is-copied .donate-contact__copy-icon { display: none; }
 .donate-contact__status { color: var(--ink-soft); }
 @media (min-width: 800px) {
-  .donate-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- 公開帳務 ---------- */
@@ -982,10 +946,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .finance-page .finance-totals:has(+ .finance-note) { margin-bottom: 0; }
 .finance-note + .finance-breakdown { margin-top: 2rem; }
 .finance-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; margin-bottom: 1.5rem; }
-.finance-support { margin-top: 1.75rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-.finance-support h3 { margin: 0; color: var(--heading); font-size: 1.15rem; }
-.finance-support p { margin: 0.35rem 0 1rem; }
-.finance-support .page-actions { margin: 0; }
 .finance-breakdown h2 { margin: 0 0 0.35rem; color: var(--heading); font-size: var(--section-title); }
 .finance-breakdown h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 /* 欄名和下方的百分比、金額用同一組欄寬對齊。 */
@@ -1161,31 +1121,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .chronology-jump select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-position: right calc(1rem + 5px) center, right 1rem center; background-size: 6px 6px; background-repeat: no-repeat; flex: 1; min-width: 0; min-height: 44px; padding: 0 2.4rem 0 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background-color: var(--surface); color: var(--heading); font: inherit; }
 @media (forced-colors: active) { .chronology-jump select { appearance: auto; background-image: none; padding-right: 1rem; } }
 .chronology-jump select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-/* 開頭的年表摘要：一條線串起幾個轉折點，點了跳到下方的紀錄。 */
-.prose .chronology-story h2 { margin: 0 0 1rem; }
-.chronology-story { margin: 0 0 2.5rem; }
-.prose .chronology-story ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 0; margin: 0; padding: 0; list-style: none; }
-.prose .chronology-story li { position: relative; margin: 0; padding: 0; }
-.chronology-story li::before { content: ""; position: absolute; top: 0.45rem; left: 0; right: 0; height: 2px; background: var(--line); }
-.chronology-story li::after { content: ""; position: absolute; top: 0; left: 0; width: 1rem; height: 1rem; border-radius: 50%; background: var(--amber-400); box-shadow: 0 0 0 4px var(--bg); }
-.prose .chronology-story a { display: grid; gap: 0.1rem; padding: 1.5rem 1rem 0.4rem 0; color: var(--ink); text-decoration: none; line-height: 1.5; }
-.chronology-story-year { color: var(--amber-ink); font-weight: 750; font-variant-numeric: tabular-nums; }
-.chronology-story strong { color: var(--heading); font-size: 1.12rem; }
-.chronology-story a > span:last-child { color: var(--ink-soft); font-size: 0.95rem; }
-.chronology-story small { margin-left: 0.4rem; padding: 0.05rem 0.45rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8rem; white-space: nowrap; }
-.chronology-story a:is(:hover, :focus-visible) strong { color: var(--link); text-decoration: underline; }
-@media (max-width: 899px) { .prose .chronology-story ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) {
-  .chronology-story { margin-bottom: 1.25rem; }
-  .prose .chronology-story ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .chronology-story li::before { top: 0.7rem; bottom: -0.7rem; left: calc(0.5rem - 1px); right: auto; width: 2px; height: auto; }
-  .chronology-story li:last-child::before { display: none; }
-  .chronology-story li::after { top: 0.55rem; }
-  .prose .chronology-story a { grid-template-columns: 5rem minmax(0, 1fr); gap: 0 0.5rem; min-height: 44px; padding: 0.25rem 0 0.25rem 1.75rem; }
-  .chronology-story a > span:last-child { grid-column: 2; }
-}
-.is-tight.is-narrow .prose .chronology-story a { grid-template-columns: minmax(0, 1fr); }
-.is-tight.is-narrow .chronology-story a > span:last-child { grid-column: 1; }
 .chronology-item[id] { scroll-margin-top: 8.5rem; }
 .chronology-item:is(:target, .is-found) { animation: decade-found 1.4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .chronology-item:is(:target, .is-found) { animation: decade-found 1.4s step-end !important; } }
@@ -1608,9 +1543,7 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow :is(.page-hero h1, .not-found h1) { font-size: 1.55rem; }
 .is-tight.is-narrow :is(h2, .section-head h2, .donate-details h2, .about-page h2, .participate h2) { font-size: 1.3rem; }
 .is-tight.is-narrow :is(.section, .page-hero, .hero-copy) { padding-block: 1.25rem; }
-.is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section, .finance-support) { padding: 0.75rem; }
-.is-tight.is-narrow .home-about-points > div { grid-template-columns: minmax(0, 1fr); }
-.is-tight.is-narrow .hero-facts dd { font-size: 1rem; }
+.is-tight.is-narrow :is(.join-path, .donate-card, .about-activities > div, .about-actions > section) { padding: 0.75rem; }
 .is-tight.is-narrow .join-path dd strong { font-size: 0.9rem; }
 .is-tight.is-narrow :is(.footer-col ul, .footer-links) { grid-template-columns: minmax(0, 1fr); }
 /* 文字折成兩行時，箭頭接在最後一個詞後面，整組置中。 */
@@ -1649,3 +1582,9 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
   }
   .card:hover { transform: none; }
 }
+
+.finance-support { margin: 1.5rem 0 0; }
+@media (min-width: 60em) { .donate-story { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
+@media (min-width: 760px) { .about-actions { grid-template-columns: minmax(0, 1fr); } }
+#about-social { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0.5rem 0 0; }
+.recent-videos[id] { scroll-margin-top: 5rem; }

@@ -27,7 +27,7 @@ EXTRA = {'毛哥EM': '攝影社員 A', '陳Q老師': '指導老師 A', '小E老�
 # A person named in the public chronology; read from the data so the name is not repeated here.
 CHRONOLOGY = re.compile(r'社課由(\w{3})指導')
 SUFFIX = re.compile(r'(老師|教授)$')
-PHOTO_DIRS = ('images/1151/collage', 'images/portal-history', 'images/portal-welcome')
+PHOTO_DIRS = ('images/home', 'images/1151/collage', 'images/portal-history', 'images/portal-welcome')
 
 
 def collect(node, found):

@@ -39,7 +39,7 @@ export const STATES = [
   { id: 'home-error', path: '/', anchor: '#calendar', data: 'error', steps: OPEN_CALENDAR },
   { id: 'home-empty', path: '/', anchor: '#calendar', data: 'empty' },
   { id: 'home-menu-open', path: '/', sizes: M, steps: [['click', '#nav-toggle']], viewportOnly: true },
-  { id: 'home-video', path: '/', steps: [['click', '[data-video-id]']], viewportOnly: true },
+  { id: 'home-video', path: '/', steps: [['clickIfVisible', 'a#recent-videos'], ['click', '[data-video-id]']], viewportOnly: true },
   // The narrowest phone with text at 200 %
   { id: 'large-home', path: '/', sizes: ['large'] },
   { id: 'large-participate', path: '/participate/', sizes: ['large'] },

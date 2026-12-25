@@ -27,7 +27,7 @@
   {{ with resources.Get "js/sheet-live.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}
-  {{ if or .IsHome (eq .Layout "donate") }}
+  {{ if eq .Layout "about" }}
   {{ range slice "js/thumbnail-strip.js" "js/donate-videos.js" }}{{ with resources.Get . | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}{{ end }}

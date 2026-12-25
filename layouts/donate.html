@@ -9,7 +9,6 @@
       <div class="page-hero-actions">
         <a class="btn btn-primary btn-large" href="#donate-form">看捐款方式</a>
         {{ if $email }}<a class="btn btn-ghost btn-large" href="#donate-instruments">捐贈口琴</a>{{ end }}
-        <a href="{{ "/finance/" | relURL }}">先看公開帳務<span aria-hidden="true">→</span></a>
       </div>
     </div>
     <figure>
@@ -72,35 +71,21 @@
         {{ if site.GetPage "/1151" }}
         <li>
           <span class="donate-dates"><time datetime="2026-12-04">2026/12/04</time><time datetime="2026-12-08">2026/12/08</time></span>
-          <p><strong>《竹夢初聲》</strong>與清大口琴社聯合成發，在兩校各辦一場免費演出。</p>
+          <p><strong><a href="{{ "/1151/" | relURL }}">《竹夢初聲》</a></strong>與清大口琴社聯合成發，在兩校各辦一場免費演出。</p>
         </li>
         {{ end }}
       </ol>
     </div>
-    {{ with site.GetPage "/1151" }}
-    <a class="donate-concert" href="{{ .RelPermalink }}">
-      <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="" loading="lazy" decoding="async">
-      <span>查看《{{ .Title }}》曲目與場次 <span aria-hidden="true">→</span></span>
-    </a>
-    {{ end }}
-  </section>
-
   {{ with site.GetPage "/finance" }}
   {{ $totals := partial "finance-totals.html" . }}
-  <section class="donate-finance" aria-labelledby="donate-finance">
+  <div class="donate-finance">
     <h2 id="donate-finance">這學期的公開帳務</h2>
-    <p>截至 <time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time> 的已入帳收支・新臺幣</p>
-    <dl class="finance-totals">
-      <div><dt>總收入</dt><dd>{{ lang.FormatNumberCustom 0 $totals.income }}</dd></div>
-      <div><dt>總支出</dt><dd>{{ lang.FormatNumberCustom 0 $totals.expenses }}</dd></div>
-      <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ replace (lang.FormatNumberCustom 0 $totals.net) "-" "−" }}</dd></div>
-    </dl>
-    <p>{{ if lt $totals.net 0 }}支出比收入多 {{ lang.FormatNumberCustom 0 (sub 0 $totals.net) }} 元，{{ end }}支出以混音器、喇叭、麥克風等演出器材為主。</p>
-    <div class="donate-finance-actions"><a class="btn btn-primary" href="#donate-form">看捐款方式</a><a class="more-link" href="{{ .RelPermalink }}">查看各項支出與收入<span aria-hidden="true">→</span></a></div>
-  </section>
+    <p class="donate-finance-date">截至 <time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time></p>
+    <p>收入 {{ lang.FormatNumberCustom 0 $totals.income }} 元，支出 {{ lang.FormatNumberCustom 0 $totals.expenses }} 元，以演出器材為主。</p>
+    <a class="more-link" href="{{ .RelPermalink }}">看公開帳務<span aria-hidden="true">→</span></a>
+  </div>
   {{ end }}
+  </section>
 
-
-  {{ partial "recent-videos.html" . }}
 </div>
 {{ end }}

@@ -16,9 +16,9 @@ const at = (page, selector) => page.locator(selector).first();
 // mark(label) names the moment an action starts; the strip samples after it.
 const FLOWS = {
   'phone-menu': { path: '/', view: PHONE, run: async (page, mark) => { await mark('點開選單'); await page.click('#nav-toggle'); await page.waitForTimeout(700); await mark('點 × 收起'); await page.click('#nav-toggle'); await page.waitForTimeout(500); } },
-  'video-strip': { path: '/', view: DESK, prepare: (page) => at(page, '#donate-video-track').scrollIntoViewIfNeeded(), run: async (page, mark) => {
+  'video-strip': { path: '/about/', view: DESK, prepare: (page) => at(page, '#donate-video-track').scrollIntoViewIfNeeded(), run: async (page, mark) => {
     await mark('放著不動'); await page.waitForTimeout(1200);
-    const controls = at(page, '[data-strip-controls="donate-video-track"], #recent-videos');
+    const controls = at(page, '[data-strip-controls="donate-video-track"], .recent-videos');
     if (await controls.locator('[data-strip-step="1"]').count()) { await mark('按「往後」'); await controls.locator('[data-strip-step="1"]').click(); await page.waitForTimeout(1000); }
     await mark('點影片開播放視窗'); await page.locator('[data-video-id]:visible').nth(3).click(); await page.waitForTimeout(700); } },
   'chat': { path: '/', view: PHONE, delay: 1200, run: async (page, mark) => { await page.click('#nav-toggle'); await page.waitForTimeout(400); await mark('從選單點「詢問竹韻」'); await at(page, '#site-nav [data-agent-open]').click(); await page.waitForTimeout(1300); await mark('點「如何加入？」（回應延遲 1.2 秒）'); await at(page, '[data-agent-question]').click(); await page.waitForTimeout(2200); } },

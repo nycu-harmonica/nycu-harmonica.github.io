@@ -93,7 +93,7 @@ const flows = {
     await close();
   },
   async 'video strip: arrows, pause, dialog and focus return'() {
-    const { page, close } = await open('/', { width: 1440, height: 900, motion: 'no-preference' });
+    const { page, close } = await open('/about/', { width: 1440, height: 900, motion: 'no-preference' });
     const track = page.locator('#donate-video-track');
     await track.scrollIntoViewIfNeeded();
     const controls = page.locator('[data-strip-controls="donate-video-track"]');
@@ -188,8 +188,8 @@ const flows = {
     check(await shown() === all, 'chronology filter reset');
     await close();
   },
-  async 'home videos step through and stop at both ends'() {
-    const { page, close } = await open('/');
+  async 'videos step through and stop at both ends'() {
+    const { page, close } = await open('/about/');
     await page.locator('#donate-video-track li:not([aria-hidden]) [data-video-id]').first().click();
     const read = () => page.evaluate(() => [document.querySelector('[data-video-playing]').textContent, document.querySelector('[data-video-count]').textContent]);
     const first = await read();
@@ -226,8 +226,8 @@ const flows = {
   async 'phones jump between decades with one select that follows the page'() {
     const { page, close } = await open('/chronology/', { width: 390, height: 844 });
     const jump = page.locator('[data-chronology-jump] select');
-    const first = await page.evaluate(() => ({ options: [...document.querySelectorAll('[data-chronology-jump] option')].map((o) => o.textContent), links: document.querySelector('[data-chronology-decades]').offsetHeight, record: Math.round(document.querySelector('.chronology-item').getBoundingClientRect().top), story: Math.round(document.querySelector('.chronology-story').getBoundingClientRect().top), search: Math.round(document.querySelector('.chronology-search').getBoundingClientRect().top) }));
-    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.story < 260 && first.search < 800 && first.record < 1200, 'decade select', JSON.stringify(first));
+    const first = await page.evaluate(() => ({ options: [...document.querySelectorAll('[data-chronology-jump] option')].map((o) => o.textContent), links: document.querySelector('[data-chronology-decades]').offsetHeight, record: Math.round(document.querySelector('.chronology-item').getBoundingClientRect().top), search: Math.round(document.querySelector('.chronology-search').getBoundingClientRect().top) }));
+    check(first.options.length === 7 && first.options[0] === '2020 年代（11 筆）' && first.links === 0 && first.search < 300 && first.record < 620, 'decade select', JSON.stringify(first));
     for (const decade of ['1980', '1980', '1970']) {
       await jump.selectOption(`decade-${decade}`);
       await page.waitForTimeout(300);
@@ -335,8 +335,8 @@ const flows = {
     check(Math.abs(await page.evaluate(() => scrollY) - at) < 2, 'closing the calendar does not scroll');
     await close();
   },
-  async 'opened folds keep their button on screen, one agenda fold at a time'() {
-    for (const [path, fold, width] of [['/donate/', '[data-donate-inline]', 1280], ['/donate/', '[data-donate-inline]', 390], ['/', '[data-agenda-full]', 1280], ['/', '[data-agenda-past]', 390]]) {
+  async 'opened folds keep their button on screen'() {
+    for (const [path, fold, width] of [['/donate/', '[data-donate-inline]', 1280], ['/donate/', '[data-donate-inline]', 390], ['/', '[data-agenda-full]', 1280], ['/', '[data-agenda-full]', 390]]) {
       const { page, close } = await open(path, { width, height: 800 });
       const button = page.locator(`${fold} summary`);
       await button.evaluate((n) => scrollTo({ top: n.getBoundingClientRect().top + scrollY - 700, behavior: 'instant' }));
@@ -347,23 +347,6 @@ const flows = {
       check(seen[0] >= seen[1] && seen[2] < 700, `opened fold ${path} ${fold} ${width}`, seen.join(' '));
       await close();
     }
-    const { page, close } = await open('/', { width: 1280 });
-    await page.locator('[data-agenda-past] summary').click();
-    await page.locator('[data-agenda-full] summary').click();
-    check(await page.locator('[name=agenda][open]').count() === 1, 'one agenda fold at a time');
-    await close();
-  },
-  async 'switching agenda folds on a phone follows the button'() {
-    // Without scroll anchoring (not every browser has it) the closing list pulls the button away.
-    const { page, close } = await open('/', { width: 390, height: 844 });
-    await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
-    await page.locator('[data-agenda-past] summary').click();
-    await page.locator('[data-agenda-full] summary').scrollIntoViewIfNeeded();
-    await page.locator('[data-agenda-full] summary').click();
-    await page.waitForTimeout(400);
-    const seen = await page.evaluate(() => { const n = document.querySelector('[data-agenda-full] summary'); return [n.getBoundingClientRect().top, document.querySelector('.site-header').offsetHeight, n.nextElementSibling.getBoundingClientRect().top].map(Math.round); });
-    check(seen[0] >= seen[1] && seen[2] < 600, 'agenda fold after switching on a phone', seen.join(' '));
-    await close();
   },
   async 'the concert section bar sticks again after the text shrinks back'() {
     const { page, close } = await open('/1151/');
@@ -544,7 +527,7 @@ const flows = {
     const { page, close } = await open('/');
     const rows = await page.locator('[data-agenda-item]:visible').evaluateAll((items) => items.map((item) => ({ pending: /時間.*待公告/.test(item.textContent), links: [...item.querySelectorAll('.agenda-actions a')].map((a) => a.href) })));
     const dates = rows.flatMap((row) => row.links).filter((href) => href.includes('calendar/render')).map((href) => new URL(href).searchParams.get('dates'));
-    check(rows.length > 0 && rows.every((row) => row.links.some((href) => href.endsWith('/discord/')) && row.links.some((href) => href.includes('calendar/render')) === !row.pending), 'event actions', JSON.stringify(rows.map((row) => row.links.length)));
+    check(rows.length > 0 && rows.every((row) => row.links.length <= 1 && row.links.some((href) => href.includes('calendar/render')) === !row.pending), 'event actions', JSON.stringify(rows.map((row) => row.links.length)));
     check(dates.includes('20270104/20270108') && dates.includes('20270113T193000/20270113T220000'), 'add-to-calendar dates', dates.join(' '));
     await close();
   },
@@ -585,7 +568,7 @@ const flows = {
     const { page, close } = await open('/', { data: 'error' });
     const status = page.locator('#observe-updates-status');
     check((await status.boundingBox()).width > 100 && (await status.innerText()).includes('暫時抓不到'), 'updates fallback notice');
-    check(await page.locator('#observe-update-track > li:not([data-strip-copy])').count() > 5, 'updates fallback posts');
+    check(await page.locator('#observe-update-track > li:not([data-strip-copy])').count() === 3, 'updates fallback posts');
     await close();
   },
   async 'chat answers, reports errors and recovers when the component is blocked'() {
@@ -638,7 +621,7 @@ const flows = {
     const after = await dialog.boundingBox();
     const moved = await page.evaluate(() => [scrollY, document.querySelector('#website-agent-dialog').matches(':modal')].join());
     check(moved === '900,false' && Math.abs(box.y - after.y) < 1 && box.x + box.width <= 1440 && after.y + after.height <= 900 && after.y > 64, 'chat panel stays while the page scrolls', `${moved} ${JSON.stringify(after)}`);
-    await page.locator('[data-agenda-past] > summary').click();
+    await page.locator('[data-agenda-full] > summary').click();
     check(await dialog.isVisible(), 'chat panel stays open while the page is used');
     await ask.click();
     await page.keyboard.press('Escape');
@@ -860,7 +843,7 @@ const flows = {
       await page.waitForTimeout(300);
       const bad = await page.locator('#observe-update-track > li:not([data-strip-copy])').evaluateAll((items) => items.filter((li) => { const em = parseFloat(getComputedStyle(document.documentElement).fontSize), title = li.querySelector('.observe-update-title'), date = li.querySelector('.observe-update-date'); return title.clientWidth < em * 5 || date.getClientRects().length > 1 || date.offsetHeight > em * 1.8; }).length);
       const total = await page.locator('#observe-update-track > li:not([data-strip-copy])').count();
-      check(total > 10 && bad === 0, `update cards ${width}px, ${size}px text`, `${bad}/${total}`);
+      check(total === 3 && bad === 0, `update cards ${width}px, ${size}px text`, `${bad}/${total}`);
       await close();
     }
   },
@@ -905,22 +888,6 @@ const flows = {
     check(dot[0] === 'stale' || dot[1].includes('!'), 'timeline status mark', dot.join(' '));
     await close();
   },
-  async 'history summary leads to the records'() {
-    for (const width of [390, 1440]) {
-      const { page, close } = await open('/chronology/', { width, height: 900 });
-      const rows = JSON.parse(readFileSync(new URL('../../../data/generated/chronology_events.json', import.meta.url), 'utf8'));
-      const events = Array.isArray(rows) ? rows : rows.events || rows.items;
-      const links = await page.locator('[data-chronology-story]').evaluateAll((nodes) => nodes.map((n) => [n.hash.replace('#record-', ''), !!document.querySelector(n.hash), !!n.querySelector('small')]));
-      check(links.length >= 7 && links.every((l) => l[1]), `history summary targets, ${width}px`, String(links.length));
-      check(links.every(([id, , marked]) => { const row = events.find((e) => e.id === id); return marked === /待核/.test(row.tags + row.evidence); }), `the summary marks exactly the unconfirmed records, ${width}px`, JSON.stringify(links));
-      await page.click('[data-kind="class"]');
-      await page.locator('[data-chronology-story]').nth(4).click();
-      await page.waitForTimeout(400);
-      const seen = await page.evaluate(() => { const item = document.querySelector(location.hash), bars = [...document.querySelectorAll('.site-header, .chronology-jump:not([hidden])')].filter((n) => getComputedStyle(n).display !== 'none').map((n) => n.getBoundingClientRect().bottom); return [item.hidden, item.getBoundingClientRect().top >= Math.max(...bars) - 1, item.getBoundingClientRect().bottom <= innerHeight]; });
-      check(String(seen) === 'false,true,true', `summary jump shows the record, ${width}px`, String(seen));
-      await close();
-    }
-  },
   async 'filtering brings the results into view'() {
     for (const [width, height] of [[390, 844], [320, 568], [1440, 900]]) for (const how of ['filter', 'search']) {
       const { page, close } = await open('/chronology/', { width, height });
@@ -929,6 +896,27 @@ const flows = {
       await page.waitForTimeout(500);
       const seen = await page.evaluate(() => { const row = document.querySelector('.chronology-item:not([hidden])').getBoundingClientRect(), box = document.querySelector('.chronology-search').getBoundingClientRect(), bar = document.querySelector('.site-header').getBoundingClientRect().bottom; return [Math.round(row.top), box.top >= bar, innerHeight]; });
       check(seen[0] < seen[2] - 60 && seen[1], `results after ${how}, ${width}x${height}`, seen.join(' '));
+      await close();
+    }
+  },
+  async 'home cover shows the whole group and stays clear of the text'() {
+    for (const [width, height] of [[2560, 1440], [1920, 1080], [1440, 900], [1366, 768], [1024, 768], [820, 1180], [390, 844], [320, 568]]) {
+      const { page, close } = await open('/', { width, height });
+      const seen = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect(), photo = box('.hero-photo img'), copy = box('.hero-copy'), img = document.querySelector('.hero-photo img');
+        // The people fill 7–96 % of the width and 8–99 % of the height of the uncropped photo.
+        return { whole: Math.abs(photo.width / photo.height - img.naturalWidth / img.naturalHeight) < 0.02 && photo.left >= -1 && photo.right <= innerWidth + 1, clear: copy.right <= photo.left + 1 || copy.bottom <= photo.top + 1, loaded: img.naturalWidth > 0, seen: Math.round((Math.min(innerHeight, photo.bottom) - photo.top) / photo.height * 100), spill: document.documentElement.scrollWidth - innerWidth };
+      });
+      check(seen.whole && seen.clear && seen.loaded && seen.spill <= 0 && (width < 600 || seen.seen >= 95), `home cover ${width}x${height}`, JSON.stringify(seen));
+      await close();
+    }
+  },
+  async 'home stays short: one join button up front, three events, three posts'() {
+    for (const width of [390, 1440]) {
+      const { page, close } = await open('/', { width, height: 900 });
+      const seen = await page.evaluate(() => ({ events: document.querySelectorAll('[data-agenda-item]:not([hidden])').length, posts: document.querySelectorAll('#observe-update-track > li').length, headings: [...document.querySelectorAll('main h2')].filter((n) => n.offsetParent).length, joins: [...document.querySelectorAll('.header-join, .hero .btn')].filter((n) => n.offsetParent).length, height: document.documentElement.scrollHeight }));
+      check(seen.events <= 3 && seen.posts === 3 && seen.headings === 2 && seen.joins === (width < 960 ? 1 : 2) && seen.height < (width < 960 ? 3000 : 2000), `short home ${width}px`, JSON.stringify(seen));
+      for (const id of ['calendar', 'join', 'updates', 'recent-videos']) check(await page.locator('#' + id).count() === 1, `home keeps #${id}`);
       await close();
     }
   },

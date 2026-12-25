@@ -103,7 +103,7 @@
     choose('');
     search.focus();
   });
-  // 開始篩選或搜尋時，把工具列捲到頁首下方，結果才會出現在畫面裡，不會停在年表摘要。
+  // 開始篩選或搜尋時，把工具列捲到頁首下方，結果才會出現在畫面裡，不會停在頁首。
   function showResults() {
     var bar = document.querySelector('.site-header');
     var top = tools.getBoundingClientRect().top - (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) - 12;
@@ -122,15 +122,6 @@
   window.addEventListener('scroll', function () {
     if (!frame) frame = window.requestAnimationFrame(mark);
   }, { passive: true });
-  // 從年表摘要跳到紀錄：正在篩選時先清掉，目標才不會被藏起來。
-  document.addEventListener('click', function (event) {
-    var link = event.target.closest('[data-chronology-story]');
-    var item = link && document.getElementById(link.hash.slice(1));
-    if (!item) return;
-    if (item.hidden) { kind = ''; search.value = ''; kinds.forEach(function (button) { button.setAttribute('aria-pressed', String(!button.dataset.kind)); }); apply(); }
-    document.documentElement.style.scrollBehavior = 'auto';
-    window.setTimeout(function () { document.documentElement.style.scrollBehavior = ''; }, 200);
-  });
   // 跳年代時直接到位，不一路捲過幾十筆；目標標題短暫提示。
   document.addEventListener('click', function (event) {
     var link = event.target.closest('[data-chronology-decades] a');
