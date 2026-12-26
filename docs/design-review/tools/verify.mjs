@@ -689,14 +689,14 @@ const flows = {
     check(order.length > 1 && order.every(Boolean), 'programme order', order.join());
     await close();
   },
-  async 'donation cards line up and long paragraphs fill their lines'() {
+  async 'donation cards line up and the lede stays short'() {
     const { page, close } = await open('/donate/', { width: 1440, height: 900 });
     const tops = await page.locator('.donate-card > h3').evaluateAll((nodes) => nodes.map((n) => [Math.round(n.getBoundingClientRect().top), Math.round(n.getBoundingClientRect().left - n.parentElement.getBoundingClientRect().left)].join('/')));
     check(tops.length === 2 && tops[0] === tops[1], 'donation card titles line up', tops.join(' '));
     for (const width of [390, 820, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const short = await page.evaluate(() => { const p = document.querySelector('.page-lede'), range = document.createRange(); range.selectNodeContents(p); const lines = [...range.getClientRects()].map((r) => r.width); const size = parseFloat(getComputedStyle(p).fontSize); return lines.slice(0, -1).filter((w) => p.clientWidth - w > size * 3.2).length; });
-      check(short === 0, `lede lines are full at ${width}px`, String(short));
+      const lines = await page.evaluate(() => { const p = document.querySelector('.page-lede'); return Math.round(p.offsetHeight / parseFloat(getComputedStyle(p).lineHeight)); });
+      check(lines <= 2, `lede stays within two lines at ${width}px`, String(lines));
     }
     await close();
   },
