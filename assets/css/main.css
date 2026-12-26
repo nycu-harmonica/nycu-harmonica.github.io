@@ -1582,5 +1582,6 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .finance-support { margin: 1.5rem 0 0; }
 @media (min-width: 60em) { .donate-story { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
 @media (min-width: 760px) { .about-actions { grid-template-columns: minmax(0, 1fr); } }
+#about-social > span { display: contents; }
 #about-social { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0.5rem 0 0; }
 .recent-videos[id], #recent-videos, #support, #about-social, #donate-finance { scroll-margin-top: 5rem; }

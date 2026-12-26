@@ -55,7 +55,7 @@
       {{ partial "donate-contact.html" . }}
       {{ end }}
       {{- /* 頁尾已有的社群不重複，只列這裡才有的連結。 */}}
-      <p id="about-social"><a class="more-link" id="support" href="{{ "/donate/" | relURL }}">支持竹韻<span aria-hidden="true">→</span></a>{{ range site.Data.generated.links | default (slice) }}{{ if and (in .show_in "about") (not (in .show_in "footer")) }}<a class="more-link" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}<span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</p>
+      <p id="about-social"><a class="more-link" id="support" href="{{ "/donate/" | relURL }}">支持竹韻<span aria-hidden="true">→</span></a><span data-sheet-links="about-only">{{ range site.Data.generated.links | default (slice) }}{{ if and (in .show_in "about") (not (in .show_in "footer")) }}<a class="more-link" data-sheet-link-key="{{ .key }}" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}<span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</span></p>
     </section>
   </div>
 

@@ -151,7 +151,9 @@ def test_term_end_is_recorded_even_when_discord_is_down() -> None:
         pass
     finally:
         feeds.fetch, feeds.save, feeds.class_hours_current = keep
-    assert saved[0][0] == "discord.json" and saved[0][1]["class_hours_current"] is False and saved[0][1]["description"]
+    assert saved[0][0] == "discord.json" and saved[0][1]["class_hours_current"] is False
+    # 社團可以把說明清空，所以只要求保留原本的內容。
+    assert saved[0][1]["description"] == feeds.json.loads((feeds.OUT / "discord.json").read_text(encoding="utf-8"))["description"]
 
 
 def test_class_hours_expire_with_the_term() -> None:

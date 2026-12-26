@@ -414,29 +414,40 @@
     return row.show_in.length === 0 || row.show_in.indexOf(location) !== -1;
   }
 
+  // 關於頁只列頁尾沒有的連結，條件和 layouts/about.html 相同。
+  function onlyOnAbout(row) {
+    return row.show_in.indexOf('about') !== -1 && row.show_in.indexOf('footer') === -1;
+  }
+
   function createLink(doc, row, location) {
     var anchor = doc.createElement('a');
     anchor.dataset.sheetLinkKey = row.key;
     anchor.href = row.url;
     anchor.target = '_blank';
     anchor.rel = location === 'footer' ? 'me noopener' : 'noopener';
+    if (location === 'about-only') {
+      anchor.className = 'more-link';
+      var arrow = doc.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      anchor.append(row.label, arrow);
+      return anchor;
+    }
     var icon = cloneIcon(doc, row.key === 'discord' ? 'discord' : row.icon);
     if (icon) anchor.append(icon);
     var label = doc.createElement('span');
     label.textContent = row.label;
     anchor.append(label);
-    if (location !== 'about') return anchor;
-    var item = doc.createElement('li');
-    item.append(anchor);
-    return item;
+    return anchor;
   }
 
   function renderLinks(doc, links) {
     doc.querySelectorAll('[data-sheet-links]').forEach(function (container) {
       var location = container.dataset.sheetLinks;
-      var rows = links.filter(function (row) { return includeLink(row, location); });
+      var aboutOnly = location === 'about-only';
+      var rows = links.filter(function (row) { return aboutOnly ? onlyOnAbout(row) : includeLink(row, location); });
       var items = rows.map(function (row) { return createLink(doc, row, location); });
-      if (!items.length) items = [createPlaceholder(doc, '社群連結更新中。')];
+      if (!items.length && !aboutOnly) items = [createPlaceholder(doc, '社群連結更新中。')];
       container.replaceChildren.apply(container, items);
     });
     var discord = links.find(function (row) { return row.key === 'discord' && includeLink(row, 'join'); });
