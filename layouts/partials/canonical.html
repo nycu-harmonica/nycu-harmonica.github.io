@@ -1,0 +1,7 @@
+{{- /* 預覽可能掛在子目錄。只保留相對於該次建置根目錄的頁面路徑。 */ -}}
+{{- $official := "https://harmonica.nycu.club/" -}}
+{{- $canonical := printf "%s%s" $official (strings.TrimPrefix site.BaseURL .Permalink) -}}
+<link rel="canonical" href="{{ $canonical }}">
+{{- if or (ne site.BaseURL $official) (eq .Type "join") }}
+<meta name="robots" content="noindex,follow">
+{{- end }}

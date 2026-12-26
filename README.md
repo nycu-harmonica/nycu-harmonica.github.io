@@ -18,6 +18,8 @@ hugo server          # http://localhost:1313
 hugo --gc --minify   # 正式建置,輸出到 public/
 ```
 
+本機預覽只供本機檢查。以其他 `baseURL` 預覽時，頁面會標示 `noindex`，並將 canonical 指向正式站的對應頁面。這項設定無法限制誰能開啟網站。
+
 Fresh checkout 不需執行任何同步腳本即可建置,因為生成內容與公開 CSV 快照都已提交在 repo 中。
 
 檢查版面時建議至少看三種寬度:375px(手機)、768px(平板)、1280px(桌面)。
