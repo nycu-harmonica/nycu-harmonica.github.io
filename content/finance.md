@@ -1,7 +1,9 @@
 ---
 title: 115 學年度上學期帳務
 description: 查看竹韻口琴社 115 學年度上學期各項支出與收入。
+parent: /donate
 layout: finance
+hideLede: true
 periodStart: "2026-08-09"
 periodEnd: "2026-12-02"
 income:

@@ -11,14 +11,7 @@
   </main>
   {{ partial "footer.html" . }}
   {{ partial "announcement.html" . }}
-  {{ with site.Params.websiteAgent }}{{ if .enabled }}
-  {{ partial "website-agent.html" . }}
-  {{ $deepChat := resources.Get "vendor/deep-chat/deepChat.bundle.js" | fingerprint }}
-  <script id="website-agent-config" type="application/json">{{ dict "endpoint" .endpoint "componentUrl" $deepChat.RelPermalink "maxQuestionChars" (.maxQuestionChars | default 500) | jsonify | safeJS }}</script>
-  {{ with resources.Get "js/website-agent.js" | minify | fingerprint }}
-  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
-  {{ end }}
-  {{ end }}{{ end }}
+  {{ partial "website-agent-mount.html" . }}
   {{ $sheetSource := readFile "scripts/sources.json" | transform.Unmarshal }}
   {{ $sheetConfig := dict "sheetId" $sheetSource.sheet_id "tabs" $sheetSource.tabs "refreshMs" 60000 }}
   {{ with site.Params.chronologyContribute }}{{ if and .enabled .url .gid (time.Now.Before (time.AsTime .expires)) }}
@@ -34,12 +27,17 @@
   {{ with resources.Get "js/sheet-live.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}
-  {{ if or .IsHome (eq .Layout "donate") }}
+  {{ if eq .Layout "about" }}
   {{ range slice "js/thumbnail-strip.js" "js/donate-videos.js" }}{{ with resources.Get . | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}{{ end }}
   {{ end }}
-  {{ if .IsHome }}{{ with resources.Get "js/observe-updates.js" | minify | fingerprint }}
+  {{ if .HasShortcode "chronology-timeline" }}{{ with resources.Get "js/chronology.js" | minify | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{ end }}{{ end }}
+  {{ if .IsHome }}{{ with resources.Get "js/agenda.js" | minify | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{ end }}{{ with resources.Get "js/observe-updates.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}{{ end }}
 </body>

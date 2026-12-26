@@ -24,6 +24,11 @@
     '分類': 'category', '標籤': 'tags', '敘述': 'statement', '一句話': 'statement',
     '來源': 'source_label', '證據': 'evidence'
   };
+  // 編年史的篩選類型，要和 layouts/shortcodes/chronology-timeline.html 一致。
+  var CHRONOLOGY_KINDS = {
+    '演出': 'show', '曲目': 'show', '跨校': 'show', '活動': 'event', '社群': 'event',
+    '比賽': 'contest', '教學': 'class', '社課': 'class'
+  };
   var SPECS = {
     gallery_albums: {
       required: ['slug', 'title', 'date'],
@@ -217,7 +222,8 @@
         category: boundedText(row.category, 'category'),
         tags: chronologyTags(row.tags),
         statement: chronologyStatement(row.statement),
-        source_label: boundedText(row.source_label, 'source_label'),
+        // 和靜態版相同的顯示名稱：去掉整理工具的內部代號。
+        source_label: boundedText(row.source_label, 'source_label').replace(/^Hermes 社史整理.*$/, '社史整理').replace(/^Club Portal$/, '陽明交大 Club Portal'),
         source_url: sourceUrl,
         evidence: row.evidence ? boundedText(row.evidence, 'evidence') : ''
       };
@@ -408,29 +414,40 @@
     return row.show_in.length === 0 || row.show_in.indexOf(location) !== -1;
   }
 
+  // 關於頁只列頁尾沒有的連結，條件和 layouts/about.html 相同。
+  function onlyOnAbout(row) {
+    return row.show_in.indexOf('about') !== -1 && row.show_in.indexOf('footer') === -1;
+  }
+
   function createLink(doc, row, location) {
     var anchor = doc.createElement('a');
     anchor.dataset.sheetLinkKey = row.key;
     anchor.href = row.url;
     anchor.target = '_blank';
     anchor.rel = location === 'footer' ? 'me noopener' : 'noopener';
-    var icon = cloneIcon(doc, row.icon);
+    if (location === 'about-only') {
+      anchor.className = 'more-link';
+      var arrow = doc.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      anchor.append(row.label, arrow);
+      return anchor;
+    }
+    var icon = cloneIcon(doc, row.key === 'discord' ? 'discord' : row.icon);
     if (icon) anchor.append(icon);
     var label = doc.createElement('span');
     label.textContent = row.label;
     anchor.append(label);
-    if (location !== 'about') return anchor;
-    var item = doc.createElement('li');
-    item.append(anchor);
-    return item;
+    return anchor;
   }
 
   function renderLinks(doc, links) {
     doc.querySelectorAll('[data-sheet-links]').forEach(function (container) {
       var location = container.dataset.sheetLinks;
-      var rows = links.filter(function (row) { return includeLink(row, location); });
+      var aboutOnly = location === 'about-only';
+      var rows = links.filter(function (row) { return aboutOnly ? onlyOnAbout(row) : includeLink(row, location); });
       var items = rows.map(function (row) { return createLink(doc, row, location); });
-      if (!items.length) items = [createPlaceholder(doc, '社群連結更新中。')];
+      if (!items.length && !aboutOnly) items = [createPlaceholder(doc, '社群連結更新中。')];
       container.replaceChildren.apply(container, items);
     });
     var discord = links.find(function (row) { return row.key === 'discord' && includeLink(row, 'join'); });
@@ -514,9 +531,13 @@
 
   function createChronologyItem(doc, row) {
     var item = doc.createElement('article');
-    item.className = 'chronology-item';
+    var highlights = doc.querySelector && doc.querySelector('[data-highlights]');
+    var isKey = highlights && (' ' + highlights.dataset.highlights + ' ').indexOf(' ' + row.id + ' ') !== -1;
+    item.className = isKey ? 'chronology-item is-key' : 'chronology-item';
+    item.id = 'record-' + row.id;
     item.dataset.chronologyEvent = '';
     item.dataset.chronologyId = row.id;
+    item.dataset.kind = CHRONOLOGY_KINDS[row.category] || 'club';
 
     var timeBox = doc.createElement('div');
     timeBox.className = 'chronology-event-time';
@@ -537,6 +558,12 @@
 
     var body = doc.createElement('div');
     body.className = 'chronology-event-body';
+    if (isKey) {
+      var keyLabel = doc.createElement('span');
+      keyLabel.className = 'sr-only';
+      keyLabel.textContent = '重要紀事';
+      body.append(keyLabel);
+    }
     var statement = doc.createElement('p');
     statement.className = 'chronology-event-statement';
     statement.textContent = row.statement;
@@ -546,17 +573,102 @@
     source.target = '_blank';
     source.rel = 'noopener';
     source.textContent = row.source_label;
-    body.append(statement, source);
+    body.append(statement);
+    // 官方成績頁只查得到全國學生音樂比賽；只有分數的紀錄補上賽事名稱。
+    if (row.source_url.indexOf('https://web.arte.gov.tw/') === 0) {
+      var context = doc.createElement('span');
+      context.className = 'chronology-context';
+      context.textContent = '全國學生音樂比賽';
+      body.append(context);
+    }
+    body.append(source);
+    if (row.after) {
+      var after = doc.createElement('a');
+      after.className = 'chronology-after';
+      after.setAttribute('href', row.after.url);
+      after.textContent = row.after.text;
+      body.append(after);
+    }
     item.append(timeBox, body);
     return item;
   }
 
+  // 和靜態版一樣，活動前寫的「預定」改用社團已公開的結果（data/chronology_notes.yaml）。
+  function withOutcomes(doc, events) {
+    var notes = {};
+    try { notes = JSON.parse(doc.querySelector('[data-chronology-notes]').textContent) || {}; } catch (_error) { return events; }
+    return events.map(function (row) {
+      var note = notes[row.id];
+      return note && row.statement.indexOf(String(note.when || '預定')) !== -1 ? Object.assign({}, row, { statement: note.statement || row.statement, after: note }) : row;
+    });
+  }
+
   function renderChronology(doc, events) {
+    events = withOutcomes(doc, events);
     var root = doc.querySelector('[data-sheet-chronology]');
     if (!root) return;
     var list = root.querySelector('[data-sheet-chronology-list]');
     if (!list) return;
-    list.replaceChildren.apply(list, events.map(function (row) { return createChronologyItem(doc, row); }));
+    // 內容沒變就不重畫（包含開頁時和靜態版相同的情況），避免打斷正在閱讀或用鍵盤瀏覽的人。
+    var shown = Array.from(list.querySelectorAll('[data-chronology-event]')).map(function (item) {
+      var source = item.querySelector('.chronology-source');
+      var time = item.querySelector('time');
+      return [item.dataset.chronologyId, item.dataset.kind, time.dateTime, time.getAttribute('aria-label'),
+        item.querySelector('.chronology-event-statement').textContent, source.textContent, source.href].join('\n');
+    });
+    var next = events.map(function (row) {
+      return [row.id, CHRONOLOGY_KINDS[row.category] || 'club', row.sort_date, row.date_label, row.statement, row.source_label, row.source_url].join('\n');
+    });
+    // site.js 會把數字和單位之間換成不換行空格，比對時視為相同。
+    var same = function (rows) { return rows.join('\n\n').replace(/\u00a0/g, ' '); };
+    if (same(shown) === same(next)) return;
+    var focused = doc.activeElement;
+    var focusedItem = focused && list.contains(focused) && focused.closest('[data-chronology-event]');
+    var focusedDecade = focused && focused.closest && focused.closest('[data-chronology-decades] a');
+    var restore = focusedItem ? '[data-chronology-id="' + focusedItem.dataset.chronologyId + '"] .chronology-source'
+      : focusedDecade ? '[data-chronology-decades] a[href="' + focusedDecade.getAttribute('href') + '"]' : '';
+    var decades = [];
+    events.forEach(function (row) {
+      var name = row.sort_date.slice(0, 3) + '0';
+      var last = decades[decades.length - 1];
+      if (!last || last.name !== name) decades.push(last = { name: name, rows: [] });
+      last.rows.push(row);
+    });
+    list.replaceChildren.apply(list, decades.map(function (decade) {
+      var section = doc.createElement('section');
+      section.className = 'chronology-decade';
+      section.id = 'decade-' + decade.name;
+      section.setAttribute('aria-labelledby', section.id + '-title');
+      var heading = doc.createElement('h2');
+      heading.id = section.id + '-title';
+      heading.textContent = decade.name + ' 年代';
+      section.append(heading);
+      decade.rows.forEach(function (row) { section.append(createChronologyItem(doc, row)); });
+      return section;
+    }));
+    var nav = doc.querySelector('[data-chronology-decades]');
+    if (nav) nav.replaceChildren.apply(nav, decades.map(function (decade) {
+      var link = doc.createElement('a');
+      link.setAttribute('href', '#decade-' + decade.name);
+      var suffix = doc.createElement('span');
+      suffix.className = 'chronology-decade-unit';
+      suffix.textContent = ' 年代';
+      var count = doc.createElement('span');
+      count.className = 'chronology-decade-count';
+      count.textContent = String(decade.rows.length);
+      var unit = doc.createElement('span');
+      unit.className = 'sr-only';
+      unit.textContent = ' 筆';
+      count.append(unit);
+      link.append(decade.name, suffix, count);
+      return link;
+    }));
+    // 先由 chronology.js 重新套用篩選與年代標示，再還原焦點。
+    doc.dispatchEvent(new Event('chronology:render'));
+    // 原本那筆已被移除或被篩掉時，焦點退到搜尋欄，不掉回頁首。
+    var target = restore && doc.querySelector(restore);
+    if (restore && (!target || !target.getClientRects().length)) target = doc.querySelector('[data-chronology-search]') || (nav && nav.querySelector('a'));
+    if (target) target.focus({ preventScroll: true });
   }
 
   // 社史限時回報:表單回覆分頁的寬鬆讀取。只做展示消毒(純文字 + https 連結),
@@ -649,26 +761,30 @@
     renderAlbumPage(doc, data.gallery_albums);
     renderChronology(doc, data.chronology_events);
     setSheetStatus(doc, 'live', function () {
-      return '社團公開資料已是最新（' + formatTaipei(fetchedAt).slice(11, 16) + ' 讀取）';
+      return '已是最新紀錄';
     });
   }
 
   // 狀態列：loading → live，或保留建置時的備份並說明原因；已成功過就不再降級。
-  function setSheetStatus(doc, mode, text) {
+  function setSheetStatus(doc, mode, text, reason) {
     if (!doc || typeof doc.querySelectorAll !== 'function') return;
     doc.querySelectorAll('[data-sheet-status]').forEach(function (node) {
       if (mode !== 'live' && node.dataset.sheetMode === 'live') return;
       node.dataset.sheetMode = mode;
+      node.dataset.sheetReason = reason || '';
+      var retry = typeof node.querySelector === 'function' && node.querySelector('[data-sheet-retry]');
+      if (retry) retry.hidden = mode !== 'fallback';
       var target = (typeof node.querySelector === 'function' && node.querySelector('[data-status-text]')) || node;
       target.textContent = text(node.dataset.fallbackTime ? node.dataset.fallbackTime + ' ' : '');
     });
   }
 
   function fallbackStatus(error) {
-    return function (time) {
-      var shown = '先顯示 ' + time + '整理的備份資料';
-      if (error && error.reason === 'network') return '暫時連不上 Google 試算表，' + shown;
-      return 'Google 試算表的資料暫時無法使用，' + shown;
+    return function () {
+      // 紀錄含活動前就排定的項目與後來補上的結果，寫同步日期反而對不上，只說明來源。
+      var shown = '先顯示網站保存的紀錄';
+      if (error && error.reason === 'network') return '暫時連不上最新資料，' + shown;
+      return '這次沒有讀到新的紀錄，' + shown;
     };
   }
 
@@ -688,7 +804,7 @@
       await refreshContribute(config, doc, options);
       return true;
     } catch (error) {
-      setSheetStatus(doc, 'fallback', fallbackStatus(error));
+      setSheetStatus(doc, 'fallback', fallbackStatus(error), error && error.reason === 'network' ? 'network' : 'stale');
       return false;
     }
   }
@@ -704,8 +820,12 @@
       lastAttempt = Date.now();
       try { await refreshSheetData({ document: doc, config: config }); } finally { inFlight = false; }
     }
-    setSheetStatus(doc, 'loading', function () { return '正在同步社團公開資料…'; });
-    run();
+    function begin() {
+      setSheetStatus(doc, 'loading', function () { return '正在同步社團公開資料…'; });
+      run();
+    }
+    begin();
+    doc.querySelectorAll('[data-sheet-retry]').forEach(function (button) { button.addEventListener('click', begin); });
     global.setInterval(run, config.refreshMs);
     doc.addEventListener('visibilitychange', function () {
       if (doc.visibilityState !== 'hidden' && Date.now() - lastAttempt > 10000) run();

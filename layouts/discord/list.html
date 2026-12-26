@@ -5,7 +5,7 @@
 {{ end }}
 
 <div class="discord-stage">
-  <section class="discord-invite" data-discord-card data-live="loading" data-api-url="https://discord.com/api/v10/invites/uEQDCbnY8P?with_counts=true&amp;with_expiration=true">
+  <section class="discord-invite" data-discord-card data-live="offline" data-api-url="https://discord.com/api/v10/invites/uEQDCbnY8P?with_counts=true&amp;with_expiration=true">
     <div class="discord-banner" aria-hidden="true">
       <span class="discord-banner-note discord-banner-note-one">♪</span>
       <span class="discord-banner-note discord-banner-note-two">♫</span>
@@ -17,28 +17,73 @@
       <img class="discord-server-icon" src="{{ "images/bamboo-logo.webp" | relURL }}" width="128" height="128" alt="竹韻口琴社藍白識別圖">
 
       <div class="discord-heading">
-        <h1 data-seo-heading>加入<span class="discord-name" data-discord-name>陽明交大竹韻口琴社</span> Discord</h1>
+        <h1 data-seo-heading><span data-discord-name>陽明交大竹韻口琴社</span> Discord</h1>
       </div>
 
-      <div class="discord-counts" aria-label="Discord 伺服器人數">
-        <span><i class="discord-status-online" aria-hidden="true"></i><strong data-discord-online>—</strong> 位上線</span>
-        <span><i class="discord-status-member" aria-hidden="true"></i><strong data-discord-members>—</strong> 位成員</span>
+      <div class="discord-presence">
+        <div class="discord-counts" aria-label="Discord 伺服器人數">
+          <span><i class="discord-status-online" aria-hidden="true"></i><strong data-discord-online></strong> 位上線</span>
+          <span><i class="discord-status-member" aria-hidden="true"></i><strong data-discord-members></strong> 位成員</span>
+        </div>
+        <div class="discord-live-line"><p class="discord-live-status" role="status" aria-live="polite" data-discord-status></p><button type="button" data-discord-retry hidden>重新載入</button></div>
       </div>
 
-      <p class="discord-description" data-discord-description>接收社課通知、詢問借琴，或和社員交流口琴。</p>
+      <ul class="discord-topics" aria-label="加入後可以做什麼">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 21h4"/></svg>
+          接收社課通知
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-18 12 12)"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M2 10h20M2 14h20M6 10v4m4-4v4m4-4v4m4-4v4"/></g></svg>
+          詢問借琴
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4zM8 9h8m-8 4h5"/></svg>
+          和社員交流
+        </li>
+      </ul>
+      <p class="discord-description">
+        {{ with partial "class-schedule.html" . }}
+        <span data-discord-description{{ with site.Data.class_schedule }} data-known="定期社課：{{ .matches }}"{{ end }}>定期社課：{{ . }}</span>
+        <small data-discord-notice>異動以 Discord 公告為準。</small>
+        {{ else }}
+        <span data-discord-description>社課時間與地點</span>
+        <small data-discord-notice>請查看 Discord 公告。</small>
+        {{ end }}
+      </p>
 
       <div class="discord-actions">
-        <a class="discord-join-button" href="{{ $inviteURL }}" data-discord-join>
-          <span>接受 Discord 邀請</span><span aria-hidden="true">→</span>
+        <a class="btn btn-primary btn-large discord-join-button" href="{{ $inviteURL }}" data-discord-join>
+          接受 Discord 邀請<span aria-hidden="true">↗</span>
         </a>
-        <button class="discord-copy-button" type="button" data-copy-invite data-invite-url="{{ $inviteURL }}">
-          複製邀請連結
+        <button class="btn discord-copy-button" type="button" data-copy-invite data-invite-url="{{ $inviteURL }}" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>複製邀請連結</span>
+          <span class="discord-copied">{{ partial "icon.html" (dict "name" "check") }}已複製邀請連結</span>
         </button>
       </div>
-
-      <p class="discord-live-status" role="status" aria-live="polite" data-discord-status>正在向 Discord 取得目前人數…</p>
+      <p class="discord-copy-status" role="status" data-copy-status></p>
+      <input class="discord-copy-url" aria-label="Discord 邀請連結" readonly hidden value="{{ $inviteURL }}">
     </div>
   </section>
+  {{- /* 有 JavaScript 時一開始就留好人數列和複製按鈕的位置，資料回來時卡片不會跳動。 */}}
+  <script>
+    (function () {
+      var card = document.querySelector("[data-discord-card]");
+      var copy = card.querySelector("[data-copy-invite]");
+      var status = card.querySelector("[data-discord-status]");
+      card.dataset.live = "loading";
+      copy.hidden = false;
+      status.textContent = "正在取得 Discord 人數…";
+      // discord.js 沒有載入或中途出錯時，回到沒有人數、不顯示複製按鈕的樣子，不停在讀取中。
+      window.addEventListener("load", function () {
+        if (card.hasAttribute("data-ready")) return;
+        card.dataset.live = "offline";
+        copy.hidden = true;
+        status.textContent = "";
+      });
+    })();
+  </script>
 
 </div>
 {{ end }}

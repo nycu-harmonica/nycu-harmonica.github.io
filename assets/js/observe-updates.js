@@ -146,6 +146,13 @@
     return { generatedAt: payload.generatedAt, source: source, items: items };
   }
 
+  // 卡片標題略過開頭的招呼語與表情符號；完整標題仍在 aria-label。
+  // 規則要和 layouts/partials/observe-update-preview.html 一致。
+  function shortTitle(title) {
+    var text = title.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').replace(/^各位[^，！～]{0,16}[，！～]\s*/, '');
+    return text || title;
+  }
+
   function createUpdatePreview(doc, item) {
     var preview = doc.createElement('li');
     var link = doc.createElement('a');
@@ -164,7 +171,16 @@
       picture.setAttribute('width', String(item.image.width));
       picture.setAttribute('height', String(item.image.height));
     }
-    link.append(picture);
+    var caption = doc.createElement('span');
+    caption.className = 'observe-update-caption';
+    var title = doc.createElement('span');
+    title.className = 'observe-update-title';
+    title.textContent = shortTitle(item.title);
+    var date = doc.createElement('span');
+    date.className = 'observe-update-date';
+    date.textContent = item.postedAtLocal.slice(0, 10);
+    caption.append(date, title);
+    link.append(picture, caption);
     preview.append(link);
     return preview;
   }
@@ -172,7 +188,8 @@
   function renderUpdates(doc, grid, status, normalized) {
     var rows = Array.from(grid.children);
     var previews = rows.map(function () { return []; });
-    normalized.items.forEach(function (item, index) {
+    // 首頁只放最新幾則，其餘在「全部動態」。
+    normalized.items.slice(0, Number(grid.dataset.limit) || undefined).forEach(function (item, index) {
       previews[index % rows.length].push(createUpdatePreview(doc, item));
     });
     rows.forEach(function (row, index) {
@@ -187,6 +204,8 @@
   // 狀態列分成 loading / live / fallback 三種；訪客永遠看得到目前畫面是哪一份資料。
   function setStatus(status, mode, text) {
     status.dataset.observeMode = mode;
+    var retry = typeof status.querySelector === 'function' ? status.querySelector('[data-observe-retry]') : null;
+    if (retry) retry.hidden = mode !== 'fallback';
     var target = typeof status.querySelector === 'function' ? status.querySelector('[data-status-text]') : null;
     (target || status).textContent = text;
   }
@@ -194,8 +213,8 @@
   function fallbackText(status, reason) {
     var time = status.dataset && status.dataset.fallbackTime;
     var shown = time ? '先顯示 ' + time + ' 同步的動態' : '先顯示網站內建的動態';
-    if (reason === 'empty') return '竹梅活動觀測站目前沒有收錄到貼文，' + shown;
-    return '暫時連不上竹梅活動觀測站，' + shown;
+    if (reason === 'empty') return '目前沒有新貼文，' + shown;
+    return '暫時抓不到最新貼文，' + shown;
   }
 
   async function refreshObserveUpdates(options) {
@@ -229,6 +248,8 @@
     } catch (error) {
       grid.dataset.observeMode = 'fallback';
       setStatus(status, 'fallback', fallbackText(status, error && error.reason));
+      // 沒有新貼文不是故障：不用警示色，也不請人重試。
+      status.dataset.observeReason = (error && error.reason) || 'failed';
       return false;
     } finally {
       clearTimer(timer);
@@ -244,7 +265,11 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.ObserveUpdates = api;
   if (global.document) {
-    var start = function () { refreshObserveUpdates(); };
+    var start = function () {
+      refreshObserveUpdates();
+      var retry = global.document.querySelector('[data-observe-retry]');
+      if (retry) retry.addEventListener('click', function () { refreshObserveUpdates(); });
+    };
     if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', start);
     else start();
   }

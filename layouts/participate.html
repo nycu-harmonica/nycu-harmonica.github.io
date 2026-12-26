@@ -1,12 +1,38 @@
 {{ define "main" }}
+{{ $schedule := partial "class-schedule.html" . }}
 {{ partial "page-head.html" . }}
-<div class="container section">
-  <article class="prose page-body">
-    {{ .Content }}
-  </article>
-  <div class="page-actions">
-    <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單</a>
-    <a class="btn" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
-  </div>
+<div class="container section participate">
+  {{- /* 手機上兩張卡片上下排：已經決定的人不用先捲過旁聽說明。 */}}
+  <nav class="participate-jump" aria-label="選擇加入方式">
+    <a class="btn" href="#path-visit">先旁聽</a>
+    <a class="btn btn-primary" href="{{ "/join/" | relURL }}">填寫入社表單<span aria-hidden="true">↗</span></a>
+  </nav>
+  <section class="join-path" aria-labelledby="path-visit">
+    <h2 id="path-visit">先旁聽一堂社課</h2>
+    <dl>
+      <div><dt>時間地點</dt><dd>{{ with $schedule }}<strong>{{ . }}</strong>{{ else }}<strong>以 Discord 公告為準</strong>{{ end }}</dd></div>
+      {{ with site.Data.class_schedule }}{{ if in $schedule "活動中心" }}<div><dt>怎麼去</dt><dd>{{ .place }}<a class="join-path-map" href="{{ .map }}" target="_blank" rel="noopener noreferrer">看地圖<span aria-hidden="true"> ↗</span></a></dd></div>{{ end }}{{ end }}
+      <div><dt>借琴</dt><dd>先在 <a href="{{ "/discord/" | relURL }}">Discord 詢問</a></dd></div>
+    </dl>
+    <p class="join-path-note">出發前看一下 Discord 的當週公告。</p>
+    <a class="btn btn-large" data-sheet-join-link href="{{ "/discord/" | relURL }}">加入 Discord</a>
+  </section>
+  <section class="join-path join-path-main" aria-labelledby="path-join">
+    <h2 id="path-join">填寫入社表單</h2>
+    <dl>
+      {{ range .Params.fees }}<div><dt>{{ .label }}社費</dt><dd><strong>{{ .amount }}</strong></dd></div>{{ end }}
+    </dl>
+    <p class="join-path-note">填完後<a href="{{ "/discord/" | relURL }}">加入 Discord</a>，接收社課通知。</p>
+    <a class="btn btn-primary btn-large" href="{{ "/join/" | relURL }}">填寫入社表單<span aria-hidden="true">↗</span></a>
+  </section>
+  <figure class="participate-photo">
+    <img src="{{ "images/1151/collage/lesson.webp" | relURL }}" width="580" height="435" alt="社員在社課練習口琴" loading="lazy" decoding="async">
+  </figure>
+  <section class="participate-faq" aria-labelledby="participate-faq">
+    <h2 id="participate-faq">常見問題</h2>
+    <dl>
+      {{ range .Params.faq }}<div><dt>{{ .q }}</dt><dd>{{ .a }}</dd></div>{{ end }}
+    </dl>
+  </section>
 </div>
 {{ end }}

@@ -1,13 +1,17 @@
-{{ $home := .IsHome }}
 {{ with site.Data.donate_videos }}
-<section class="recent-videos{{ if $home }} section container{{ end }}"{{ if $home }} id="recent-videos"{{ end }} aria-labelledby="donate-videos-title">
-  <h2 id="donate-videos-title">近期影片</h2>
+<section class="recent-videos" id="videos" aria-labelledby="donate-videos-title">
+  <div class="section-head">
+    <h2 id="donate-videos-title">近期影片</h2>
+    <div class="section-tools">{{ partial "strip-controls.html" (dict "track" "donate-video-track" "label" "近期影片捲動控制") }}</div>
+  </div>
   <ul class="thumbnail-strip" id="donate-video-track" tabindex="0" aria-labelledby="donate-videos-title" data-thumbnail-strip data-video-track>
     {{ range . }}
     <li class="donate-video-media">
       <button class="donate-video-preview" type="button" data-video-id="{{ .youtube }}" data-video-title="{{ .title }}" aria-label="播放〈{{ .title }}〉">
         <img src="https://i.ytimg.com/vi/{{ .youtube }}/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async" draggable="false">
+        <span class="donate-video-play" aria-hidden="true">{{ partial "icon.html" (dict "name" "play") }}</span>
       </button>
+      <p class="donate-video-title" aria-hidden="true">{{ .title }}</p>
     </li>
     {{ end }}
   </ul>
@@ -15,11 +19,16 @@
     <div class="donate-video-dialog-heading">
       <h3 id="donate-video-playing" data-video-playing></h3>
       <form method="dialog">
-        <button class="btn btn-small" type="submit" autofocus>關閉</button>
+        <button class="dialog-close" type="submit" aria-label="關閉影片" autofocus>×</button>
       </form>
     </div>
-    <div class="donate-video-player" data-video-player></div>
-    <a class="donate-video-external" target="_blank" rel="noopener" data-video-external>在 YouTube 開啟<span aria-hidden="true"> ↗</span></a>
+    <div class="donate-video-player"><p class="donate-video-loading" role="status" data-video-loading></p><div data-video-player></div></div>
+    <div class="donate-video-controls">
+      <button class="btn btn-small" type="button" data-video-step="-1">{{ partial "icon.html" (dict "name" "prev") }}<span>上一首</span></button>
+      <span data-video-count role="status"></span>
+      <button class="btn btn-small" type="button" data-video-step="1"><span>下一首</span>{{ partial "icon.html" (dict "name" "next") }}</button>
+      <a class="donate-video-external" target="_blank" rel="noopener" data-video-external>在 YouTube 開啟<span aria-hidden="true"> ↗</span></a>
+    </div>
   </dialog>
 </section>
 {{ end }}

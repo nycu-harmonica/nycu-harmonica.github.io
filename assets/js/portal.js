@@ -6,7 +6,9 @@
     const items = [...document.querySelectorAll("[data-program-item]")];
     const songCount = Number(stage.dataset.songCount || items.length);
 
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const setCurrentSong = (songNumber) => {
+      const before = stage.dataset.currentSong;
       const selected = Number.isInteger(songNumber) && songNumber >= 1 && songNumber <= songCount ? songNumber : 0;
       items.forEach((item) => {
         const isCurrent = Number(item.dataset.programItem) === selected;
@@ -28,9 +30,17 @@
         if (shown) {
           const number = current ? selected : 1;
           nowPlaying.dataset.state = current ? "playing" : "upcoming";
-          nowPlaying.querySelector("[data-now-label]").textContent = current ? "正在演奏" : `即將開始・共 ${songCount} 首`;
-          nowPlaying.querySelector("[data-now-title]").textContent = `${String(number).padStart(2, "0")}　${shown.dataset.programTitle}`;
+          nowPlaying.querySelector("[data-now-label]").textContent = current ? "正在演奏" : "開場曲";
+          nowPlaying.querySelector("[data-now-number]").textContent = String(number).padStart(2, "0");
+          nowPlaying.querySelector("[data-now-title]").textContent = shown.dataset.programTitle;
+          // 長曲名縮小成一行；中日文字算兩格寬。
+          const cells = [...shown.dataset.programTitle].reduce((sum, char) => sum + (/[\u2e80-\uffef]/.test(char) ? 2 : 1), 0);
+          nowPlaying.style.setProperty("--title-fit", String(Math.min(1, 15 / cells)));
           nowPlaying.querySelector("[data-now-credit]").textContent = shown.dataset.programCredit;
+          // 換曲時淡入，大螢幕上不會突然跳一下；第一次載入和減少動態時直接顯示。
+          if (before !== undefined && before !== String(selected) && !calm.matches && nowPlaying.animate) {
+            stage.querySelector(".portal-screen-copy").animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+          }
         }
       }
       window.BambooSEO?.setState(current ? {
@@ -42,9 +52,12 @@
 
     setCurrentSong(Number(new URL(window.location.href).searchParams.get("song")));
     const fullscreenButton = document.querySelector("[data-fullscreen-button]");
-    fullscreenButton?.addEventListener("click", () => {
+    stage.querySelector(".portal-screen-controls").hidden = false;
+    fullscreenButton?.addEventListener("click", (event) => {
+      // 用滑鼠或觸控按的就放掉焦點，之後按數字鍵換曲才不會又叫出按鈕；鍵盤操作保留焦點。
+      if (event.detail) fullscreenButton.blur();
       if (document.fullscreenElement) document.exitFullscreen?.();
-      else stage.requestFullscreen?.();
+      else stage.closest("main").requestFullscreen?.();
     });
     document.addEventListener("fullscreenchange", () => {
       if (fullscreenButton) fullscreenButton.textContent = document.fullscreenElement ? "離開全螢幕" : "進入全螢幕";
@@ -56,9 +69,12 @@
       window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => stage.classList.add("is-idle"), 3000);
     };
-    ["pointermove", "pointerdown", "keydown"].forEach((type) => document.addEventListener(type, wake, { passive: true }));
-    wake();
+    ["pointermove", "pointerdown"].forEach((type) => document.addEventListener(type, wake, { passive: true }));
+    // 換曲按鍵不叫出操作提示，觀眾只看到曲目更新。
+    document.addEventListener("keydown", (event) => { if (!/^([0-9]|ArrowLeft|ArrowRight)$/.test(event.key)) wake(); });
+    fullscreenButton?.addEventListener("focus", wake);
     document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
       if (event.key.toLowerCase() === "f") {
         event.preventDefault();
         fullscreenButton?.click();

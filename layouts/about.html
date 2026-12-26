@@ -1,14 +1,16 @@
 {{ define "main" }}
-<header class="about-hero">
-  <div class="container about-hero-inner">
+<header class="page-hero">
+  <div class="container page-hero-photo">
     <div>
       <h1>{{ .Params.heading }}</h1>
       <p class="page-lede">{{ .Params.lede }}</p>
-      <a class="btn btn-primary" href="{{ "/participate/" | relURL }}">加入社團</a>
+      <div class="page-hero-actions">
+        <a class="btn btn-ghost btn-large" href="#join">聯絡與邀演</a>
+      </div>
     </div>
     <figure>
       <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="{{ .Params.ogImageAlt }}" fetchpriority="high" decoding="async">
-      <figcaption>2026 年 8 月復社茶會</figcaption>
+      <figcaption>竹韻復社茶會，2026/08/09</figcaption>
     </figure>
   </div>
 </header>
@@ -19,18 +21,19 @@
     <div class="about-activities">
       <div>
         <h3>入門社課</h3>
-        <p>從吹奏和讀譜開始，零基礎也歡迎旁聽。社課時間與地點以 <a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準。</p>
-        <a class="more-link" href="{{ "/#calendar" | relURL }}">查看行事曆<span aria-hidden="true"> →</span></a>
+        <p>{{ with partial "class-schedule.html" . }}{{ . }}，異動看 {{ else }}時間與地點看 {{ end }}<a href="{{ "discord/" | relURL }}">Discord 公告</a>。</p>
+        <a class="more-link" href="{{ "/#calendar" | relURL }}">接下來的活動<span aria-hidden="true">→</span></a>
       </div>
       <div>
         <h3>重奏與合奏</h3>
-        <p>半音階口琴可吹旋律，和弦口琴負責伴奏，低音口琴補足低音聲部。團練時一起磨合各聲部。</p>
+        <p>半音階口琴吹旋律，和弦口琴伴奏，低音口琴補足低音。</p>
+        <a class="more-link" href="#videos">近期影片<span aria-hidden="true">→</span></a>
       </div>
       <div>
         <h3>演出與交流</h3>
-        <p>從校園快閃到成果發表，社員一起準備曲目，也和其他學校的口琴社合作演出。</p>
+        <p>校園快閃、成果發表，也和他校口琴社合作。</p>
         {{ with site.GetPage "/1151" }}
-        <a class="more-link" href="{{ .RelPermalink }}">《{{ .Title }}》聯合成發<span aria-hidden="true"> →</span></a>
+        <a class="more-link" href="{{ .RelPermalink }}">《{{ .Title }}》聯合成發<span aria-hidden="true">→</span></a>
         {{ end }}
       </div>
     </div>
@@ -40,40 +43,22 @@
     <h2 id="about-history">從交大口琴社到竹韻</h2>
     <div class="prose">
       {{ .Content }}
-      <a class="more-link" href="{{ "/chronology/" | relURL }}">查看歷年活動與史料<span aria-hidden="true"> →</span></a>
+      <a class="more-link" href="{{ "/chronology/" | relURL }}">編年史<span aria-hidden="true">→</span></a>
     </div>
   </section>
 
   <div class="about-actions">
     <section id="join" aria-labelledby="about-contact">
-      <h2 id="about-contact">聯絡我們</h2>
+      <h2 id="about-contact">聯絡與邀演</h2>
       {{ with site.Params.contactEmail }}
-      <p>演出邀約、跨校交流或採訪，請來信附上活動日期、地點與內容。</p>
-      <a href="mailto:{{ . }}">{{ . }}</a>
+      <p>邀演、交流、採訪或贊助，請來信附上日期、地點與內容。</p>
+      {{ partial "donate-contact.html" . }}
       {{ end }}
-    </section>
-    <section id="support" aria-labelledby="about-support">
-      <h2 id="about-support">支持竹韻</h2>
-      <p>捐款或捐贈口琴，協助補齊社課和演出所需的樂器與設備。</p>
-      <ul>
-        <li><a href="{{ "/donate/" | relURL }}">捐款與捐琴方式</a></li>
-        <li><a href="{{ "/finance/" | relURL }}">公開帳務</a></li>
-      </ul>
+      {{- /* 頁尾已有的社群不重複，只列這裡才有的連結。 */}}
+      <p id="about-social"><a class="more-link" id="support" href="{{ "/donate/" | relURL }}">支持竹韻<span aria-hidden="true">→</span></a><span data-sheet-links="about-only">{{ range site.Data.generated.links | default (slice) }}{{ if and (in .show_in "about") (not (in .show_in "footer")) }}<a class="more-link" data-sheet-link-key="{{ .key }}" href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}<span aria-hidden="true">↗</span></a>{{ end }}{{ end }}</span></p>
     </section>
   </div>
 
-  <section aria-labelledby="about-social">
-    {{ $aboutLinks := slice }}
-    {{ range site.Data.generated.links | default (slice) }}
-      {{ $show := .show_in | default (slice) }}
-      {{ if or (eq (len $show) 0) (in $show "about") }}{{ $aboutLinks = $aboutLinks | append . }}{{ end }}
-    {{ end }}
-    <h2 id="about-social">社群連結</h2>
-    <ul class="link-list" data-sheet-links="about">
-      {{ range $aboutLinks }}
-      <li><a data-sheet-link-key="{{ .key }}" href="{{ .url }}" target="_blank" rel="noopener">{{ partial "icon.html" (dict "name" (.icon | default "link")) }}<span>{{ .label }}</span></a></li>
-      {{ end }}
-    </ul>
-  </section>
+  {{ partial "recent-videos.html" . }}
 </div>
 {{ end }}

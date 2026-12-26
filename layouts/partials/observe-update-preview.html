@@ -4,6 +4,7 @@
   <a class="observe-update-media" href="{{ $.link }}" aria-label="{{ $.title }}" target="_blank" rel="noopener noreferrer">
     <img src="{{ .url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"
       {{- with .width }} width="{{ . }}"{{ end }}{{ with .height }} height="{{ . }}"{{ end }}>
+    <span class="observe-update-caption"><span class="observe-update-date">{{ substr $.posted_at_local 0 10 }}</span><span class="observe-update-title">{{ $.title | replaceRE `^[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}\s]+` "" | replaceRE `^各位[^，！～]{0,16}[，！～]\s*` "" }}</span></span>
   </a>
 </li>
 {{ end }}

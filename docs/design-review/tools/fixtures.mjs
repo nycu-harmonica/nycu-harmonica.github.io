@@ -5,15 +5,17 @@
 // Writes into DATA_DIR:
 //   gviz/<tab>.json        Google Visualization tables built from the repo's
 //                          committed last-good CSVs (static/data/*.csv)
-//   observe.json           Observatory /api/source/198.json shape, built from
+//   observe.json           Chumei /api/org/465.json shape, built from
 //                          data/generated/observe_updates.json
-//   assets/<path>          Observatory-cached images used by those posts
-//   discord.json           one real public Discord invite response
+//   assets/, remote/       cached post images, video thumbnails, album covers
+//   guestbook.json         fictional guestbook messages
+//   discord.json           one real public Discord invite response (counts only)
 //   calendar.har           one recording of the public Google Calendar embed
-//   calendar-empty.{har,html}  (unused since round 4; empty mode clears the events reply)
+//   host-404.html          the hosting provider's own 404 page
+// Run deidentify.py data DATA_DIR afterwards.
 // Nothing is written to any production source; every request here is a GET.
 import { chromium } from 'playwright';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const [repo, out] = process.argv.slice(2);
@@ -42,6 +44,7 @@ function parseCsv(text) {
 }
 
 for (const tab of ['chronology_events', 'gallery_albums', 'links']) {
+  copyFileSync(join(repo, 'static/data', `${tab}.csv`), join(out, 'gviz', `${tab}.csv`));
   const [header, ...rows] = parseCsv(readFileSync(join(repo, 'static/data', `${tab}.csv`), 'utf8').replace(/^﻿/, ''));
   const table = {
     cols: header.map((label, index) => ({ id: String.fromCharCode(65 + index), label, type: 'string' })),
@@ -54,20 +57,46 @@ const observe = JSON.parse(readFileSync(join(repo, 'data/generated/observe_updat
 const api = {
   schemaVersion: 1,
   generatedAt: observe.source_generated_at,
-  source: { id: 198, slug: observe.source.slug, name: observe.source.name, pageUrl: observe.source.page_url },
+  org: { id: 465, name: '陽明交大竹韻口琴社', pageUrl: 'https://chumei.observe.tw/org/465/' },
   items: observe.items.map((item) => ({
-    id: item.id, title: item.title, url: item.link, sourceName: item.source, platform: item.platform,
+    id: item.id, title: item.title, url: item.link, platform: item.platform,
     image: item.image, publishedAt: item.posted_at_local.replace(/\//g, '-').replace(' ', 'T') + ':00+08:00',
   })),
 };
 writeFileSync(join(out, 'observe.json'), JSON.stringify(api, null, 2));
-for (const item of observe.items) {
-  if (!item.image) continue;
-  const path = join(out, 'assets', new URL(item.image.url).pathname.replace(/^\/assets\//, ''));
-  if (existsSync(path)) continue;
+
+// Remote images the pages show, cached once. deidentify.py then blurs faces.
+async function cache(url, path) {
+  if (existsSync(path)) return;
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, Buffer.from(await (await fetch(item.image.url)).arrayBuffer()));
+  const response = await fetch(url);
+  if (!response.ok) { console.warn(response.status, url); return; }
+  writeFileSync(path, Buffer.from(await response.arrayBuffer()));
 }
+const remote = {};
+const addRemote = (url) => { remote[url] ||= `remote/${Object.keys(remote).length}.jpg`; };
+for (const { youtube } of JSON.parse(readFileSync(join(repo, 'data/donate_videos.json'), 'utf8'))) addRemote(`https://i.ytimg.com/vi/${youtube}/mqdefault.jpg`);
+for (const [, url] of readFileSync(join(repo, 'data/concert1151.yaml'), 'utf8').matchAll(/(?:thumbnail|cover): (https:\S+)/g)) addRemote(url);
+writeFileSync(join(out, 'remote.json'), JSON.stringify(remote, null, 2));
+await Promise.all([
+  ...observe.items.filter((item) => item.image).map((item) => cache(item.image.url, join(out, 'assets', new URL(item.image.url).pathname.replace(/^\/assets\//, '')))),
+  ...Object.entries(remote).map(([url, path]) => cache(url, join(out, path))),
+]);
+
+// Guestbook: fictional visitors only, never the real messages.
+const say = (ID, Name, Text, CreatedAt, Replies = []) => ({ ID, Name, Text, CreatedAt, ParentMessageID: null, Replies });
+writeFileSync(join(out, 'guestbook.json'), JSON.stringify({
+  messages: [
+    say(3, '路過的琴友', '第一次聽到低音口琴現場，原來整首歌的節拍都是它撐起來的。謝謝兩社的同學！', '2026-12-08T21:12:00+08:00', [
+      { ID: 4, Name: '竹韻小編', Text: '謝謝你來！每週二晚上社課都可以來旁聽。', CreatedAt: '2026-12-09T10:05:00+08:00', ParentMessageID: 3 }]),
+    say(2, 'Listener A', 'The Piazzolla piece was beautiful. Thank you for sharing the recording!', '2026-12-06T09:30:00+08:00'),
+    say(1, '畢業很久的社員', '看到社團復社真的很感動，壓軸大家一起吹的時候眼眶都濕了。', '2026-12-04T22:41:00+08:00'),
+  ],
+  pagination: { page: 1, limit: 20, total: 4, totalPages: 1, hasNext: false, hasPrevious: false },
+}, null, 2));
+
+const notFound = await fetch('https://harmonica.nycu.club/no-such-page/');
+writeFileSync(join(out, 'host-404.html'), await notFound.text());
 
 if (!existsSync(join(out, 'discord.json'))) {
   const response = await fetch('https://discord.com/api/v10/invites/uEQDCbnY8P?with_counts=true&with_expiration=true', { headers: { Accept: 'application/json' } });
@@ -89,19 +118,6 @@ if (!existsSync(join(out, 'calendar.har'))) {
   await page.waitForTimeout(3000);
   await page.screenshot({ path: join(out, 'calendar-recorded.png') });
   await context.close();
-  await browser.close();
-}
-if (!existsSync(join(out, 'calendar-empty.har'))) {
-  // An agenda for a range with no events, served in place of the embed for the
-  // empty state. Recorded as its own HAR so its event request replays too.
-  const browser = await chromium.launch();
-  const empty = await browser.newContext({ recordHar: { path: join(out, 'calendar-empty.har'), urlFilter: /google|gstatic/, content: 'embed' }, locale: 'zh-TW', timezoneId: 'Asia/Taipei' });
-  const emptyPage = await empty.newPage();
-  const response = await emptyPage.goto(CAL + '&dates=20990101%2F20990131', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => null);
-  if (response) writeFileSync(join(out, 'calendar-empty.html'), await response.text());
-  await emptyPage.waitForTimeout(3000);
-  await emptyPage.screenshot({ path: join(out, 'calendar-empty.png') });
-  await empty.close();
   await browser.close();
 }
 console.log('fixtures ready in', out);

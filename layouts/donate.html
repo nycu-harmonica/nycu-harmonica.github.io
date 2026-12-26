@@ -1,89 +1,91 @@
 {{ define "main" }}
 {{ $email := site.Params.contactEmail }}
-<header class="donate-hero">
-  <div class="container donate-hero-inner">
+<header class="page-hero">
+  <div class="container page-hero-photo">
     <div>
-      <p class="donate-eyebrow">支持陽明交大竹韻口琴社</p>
-      <h1>{{ .Params.heading }}</h1>
-      <p class="donate-lede">{{ .Params.lede }}</p>
-      <div class="donate-action">
-        <a class="btn btn-primary btn-large" href="#donate-form">捐款支持竹韻</a>
+      <p class="page-hero-kicker">支持陽明交大竹韻口琴社</p>
+      <h1>{{ range .Params.headingPhrases }}<span class="phrase">{{ . }}</span>{{ else }}{{ .Params.heading }}{{ end }}</h1>
+      <p class="page-lede">{{ .Params.lede }}</p>
+      <div class="page-hero-actions">
+        <a class="btn btn-primary btn-large" href="#donate-form">看捐款方式</a>
         {{ if $email }}<a class="btn btn-ghost btn-large" href="#donate-instruments">捐贈口琴</a>{{ end }}
       </div>
     </div>
     <figure>
       <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="{{ .Params.ogImageAlt }}" fetchpriority="high" decoding="async">
-      <figcaption>2026 年 8 月 9 日，竹韻復社茶會</figcaption>
+      <figcaption>竹韻復社茶會，2026/08/09</figcaption>
     </figure>
   </div>
 </header>
 
 <div class="container section donate-details">
+  <section class="donate-choose" aria-labelledby="donate-ways-title">
+    <h2 id="donate-ways-title">支持方式</h2>
+    <div class="donate-cards">
+      <section class="donate-card donate-card-main" id="donate-form" aria-labelledby="way-money">
+        <h3 id="way-money">捐款</h3>
+        <ol>
+          <li>開啟表單看匯款方式</li>
+          <li>完成匯款</li>
+          <li>回表單填寫資料，可稍後補填</li>
+        </ol>
+        <div class="donate-card-actions">
+          <a class="btn btn-primary" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">開啟表單<span aria-hidden="true">↗</span></a>
+        <details class="donate-inline" data-donate-inline>
+          <summary><span class="when-closed">在本頁填寫</span><span class="when-open">收合表單</span></summary>
+          <div class="donate-embed" data-embed>
+            <div class="donate-fallback">
+              <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入捐款表單…</span></p>
+              <div class="embed-failed" role="status">
+                <p class="embed-failed-title">捐款表單暫時載不出來</p>
+                <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">請重新載入，或在新分頁開啟。</span></p>
+                <div class="embed-failed-actions">
+                  <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
+                  <a class="btn btn-small" href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟表單<span aria-hidden="true">↗</span></a>
+                </div>
+                {{ with $email }}<p><span class="phrase">還是打不開？</span><span class="phrase">匯款方式或匯款後的確認，</span><span class="phrase">都可以來信 <a href="mailto:{{ . }}">{{ . }}</a></span></p>{{ end }}
+              </div>
+            </div>
+            <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
+          </div>
+        </details>
+        </div>
+      </section>
+      {{ with $email }}
+      <section class="donate-card" id="donate-instruments" aria-labelledby="way-instrument">
+        <h3 id="way-instrument">捐贈口琴</h3>
+        <p>歡迎閒置的和弦、低音、半音階或複音口琴，來信可附琴種與照片。</p>
+        {{ partial "donate-contact.html" . }}
+      </section>
+      {{ end }}
+    </div>
+    {{ with $email }}<p id="donate-partners"><a class="more-link" href="{{ "/about/#join" | relURL }}">聯絡與邀演<span aria-hidden="true">→</span></a></p>{{ end }}
+  </section>
+
   <section class="donate-story" aria-labelledby="donate-story-title">
     <div>
       <h2 id="donate-story-title">復社後的第一個學期</h2>
       <ol class="donate-milestones">
-        <li><time datetime="2026-08-09">8/9</time><p><strong>復社茶會</strong>　新舊社員重聚，用演出和社史交流迎接竹韻回來。</p></li>
-        <li><time datetime="2026-09-15">9/15</time><p><strong>恢復定期社課</strong>　從第一堂社課開始，每週二晚間一起學琴、練習合奏。</p></li>
+        <li><time datetime="2026-08-09">2026/08/09</time><p><strong>復社茶會</strong>新舊社員重聚演奏。</p></li>
+        <li><time datetime="2026-09-15">2026/09/15</time><p><strong>恢復定期社課</strong>每週二晚間上課。</p></li>
         {{ if site.GetPage "/1151" }}
         <li>
-          <span class="nowrap"><time datetime="2026-12-04">12/4</time>、<time datetime="2026-12-08">12/8</time></span>
-          <p><strong>《竹夢初聲》</strong>　與清大口琴社籌辦聯合成發，在兩校安排免費演出。</p>
+          <span class="donate-dates"><time datetime="2026-12-04">2026/12/04</time><time datetime="2026-12-08">2026/12/08</time></span>
+          <p><strong><a href="{{ "/1151/" | relURL }}">《竹夢初聲》</a></strong>與清大口琴社聯合成發，兩校各一場。</p>
         </li>
         {{ end }}
       </ol>
     </div>
-    {{ with site.GetPage "/1151" }}
-    <a class="donate-concert" href="{{ .RelPermalink }}">
-      <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="" loading="lazy" decoding="async">
-      <span>查看《{{ .Title }}》曲目與場次 <span aria-hidden="true">→</span></span>
-    </a>
-    {{ end }}
-  </section>
-
-  {{ partial "recent-videos.html" . }}
-
   {{ with site.GetPage "/finance" }}
   {{ $totals := partial "finance-totals.html" . }}
-  <section class="donate-finance" aria-labelledby="donate-finance">
-    <h2 id="donate-finance">這學期的公開帳務</h2>
-    <p>截至 <time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time> 的已入帳收支・新臺幣</p>
-    <dl class="finance-totals">
-      <div><dt>總收入</dt><dd>{{ lang.FormatNumberCustom 0 $totals.income }}</dd></div>
-      <div><dt>總支出</dt><dd>{{ lang.FormatNumberCustom 0 $totals.expenses }}</dd></div>
-      <div><dt>收支差額</dt><dd{{ if lt $totals.net 0 }} class="finance-negative"{{ end }}>{{ lang.FormatNumberCustom 0 $totals.net }}</dd></div>
-    </dl>
-    <p>支出以混音器、喇叭、麥克風等演出器材為主。</p>
-    <a class="more-link" href="{{ .RelPermalink }}">查看各項支出與收入<span aria-hidden="true"> →</span></a>
-  </section>
+  <div class="donate-finance">
+    <h2 id="donate-finance">公開帳務</h2>
+    <p class="donate-finance-date">截至 <time datetime="{{ .Params.periodEnd }}">{{ time.Format "2006/01/02" .Params.periodEnd }}</time></p>
+    <p>收入 {{ lang.FormatNumberCustom 0 $totals.income }} 元，支出 {{ lang.FormatNumberCustom 0 $totals.expenses }} 元。</p>
+    <a class="more-link" href="{{ .RelPermalink }}">看明細<span aria-hidden="true">→</span></a>
+  </div>
   {{ end }}
-
-  <section aria-labelledby="donate-ways-title">
-    <h2 id="donate-ways-title">支持方式</h2>
-    <div class="donate-support" id="donate-form">
-      <div class="donate-side">
-        <div class="donate-intro">
-          <h3>捐款</h3>
-          <p>表單內有匯款方式，匯款後可在同一份表單填寫資料供社團確認。</p>
-          <a href="{{ site.Params.donationForm }}" target="_blank" rel="noopener">在新分頁開啟捐款表單 <span aria-hidden="true">↗</span></a>
-        </div>
-        {{ with $email }}
-        <div class="donate-ways">
-          <div id="donate-instruments">
-            <h3>捐贈口琴</h3>
-            <p>歡迎捐贈閒置的和弦、低音、半音階或複音口琴。來信可附琴種與照片，方便確認琴況和交接。</p>
-            {{ partial "donate-contact.html" . }}
-          </div>
-          <div>
-            <h3>合作機會</h3>
-            <p>歡迎來信洽談演出邀約、交流活動或贊助合作。</p>
-            {{ partial "donate-contact.html" . }}
-          </div>
-        </div>
-        {{ end }}
-      </div>
-      <iframe class="donate-frame" src="{{ site.Params.donationForm }}?embedded=true" title="陽明交大竹韻口琴社捐款確認表單" loading="lazy"></iframe>
-    </div>
   </section>
+
 </div>
 {{ end }}

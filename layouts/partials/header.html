@@ -1,5 +1,7 @@
 {{ $donateURL := "/donate/" | relURL }}
 {{ $isDonate := eq .RelPermalink $donateURL }}
+{{ $isJoin := eq .RelPermalink ("/participate/" | relURL) }}
+{{ $donateCurrent := cond $isDonate "page" (cond (eq .Params.parent "/donate") "true" "") }}
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="{{ "/" | relURL }}">
@@ -9,7 +11,8 @@
         <span class="brand-sub">陽明交大 · since 1968</span>
       </span>
     </a>
-    <a class="btn btn-primary btn-small header-donate" href="{{ $donateURL }}"{{ if $isDonate }} aria-current="page"{{ end }}>支持竹韻</a>
+    {{- /* 每一頁、每種寬度都是同一顆主要按鈕。 */}}
+    <a class="btn btn-small header-join btn-primary" href="{{ "/participate/" | relURL }}"{{ if $isJoin }} aria-current="page"{{ else if eq .RelPermalink ("/discord/" | relURL) }} aria-current="true"{{ end }}>加入社團</a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟選單">
       <span class="nav-toggle-bar"></span>
       <span class="nav-toggle-bar"></span>
@@ -19,12 +22,15 @@
       <ul>
         {{ $current := . }}
         {{ range .Site.Menus.main }}
-        <li>
+        <li{{ if eq .Weight 10 }} class="nav-home-item"{{ end }}>
           {{ $isCurrent := $current.IsMenuCurrent "main" . }}
           <a href="{{ .URL }}"{{ if $isCurrent }} aria-current="page"{{ end }}>{{ .Name }}</a>
         </li>
         {{ end }}
-        <li class="nav-cta-item"><a class="nav-cta" href="{{ $donateURL }}"{{ if $isDonate }} aria-current="page"{{ end }}>支持竹韻</a></li>
+        <li class="nav-contact-item"><a href="{{ "/about/#join" | relURL }}">聯絡與邀演</a></li>
+        <li><a href="{{ $donateURL }}"{{ with $donateCurrent }} aria-current="{{ . }}"{{ end }}>支持竹韻</a></li>
+        <li class="nav-ask-item" data-agent-entry hidden><button type="button" data-agent-open aria-haspopup="dialog">{{ partial "icon.html" (dict "name" "chat") }}詢問竹韻</button></li>
+        <li class="nav-join-item"><a href="{{ "/participate/" | relURL }}"{{ if $isJoin }} aria-current="page"{{ end }}>加入社團</a></li>
       </ul>
     </nav>
   </div>

@@ -1,0 +1,9 @@
+{{- /* 「詢問竹韻」的視窗、設定與腳本；各版型在頁尾之後引用一次。 */ -}}
+  {{ with site.Params.websiteAgent }}{{ if .enabled }}
+  {{ partial "website-agent.html" . }}
+  {{ $deepChat := resources.Get "vendor/deep-chat/deepChat.bundle.js" | fingerprint }}
+  <script id="website-agent-config" type="application/json">{{ dict "endpoint" .endpoint "componentUrl" $deepChat.RelPermalink "maxQuestionChars" (.maxQuestionChars | default 500) | jsonify | safeJS }}</script>
+  {{ with resources.Get "js/website-agent.js" | minify | fingerprint }}
+  <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+  {{ end }}
+  {{ end }}{{ end }}

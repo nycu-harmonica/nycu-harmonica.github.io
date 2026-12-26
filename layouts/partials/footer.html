@@ -6,16 +6,17 @@
         <span>國立陽明交通大學竹韻口琴社</span>
       </a>
       {{ with site.Params.contactEmail }}<p><a href="mailto:{{ . }}">{{ partial "icon.html" (dict "name" "email") }}<span>{{ . }}</span></a></p>{{ end }}
+      <div class="footer-agent" data-agent-entry hidden>
+        <button type="button" data-agent-open aria-haspopup="dialog">詢問竹韻</button>
+      </div>
     </div>
     <nav class="footer-col" aria-label="網站頁面">
       <h2>網站</h2>
       <ul>
-        {{ range site.Menus.main }}
-        {{ if ne .URL site.Home.RelPermalink }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
-        {{ end }}
+        <li><a href="{{ "/participate/" | relURL }}">加入社團</a></li>
+        <li><a href="{{ "/about/#join" | relURL }}">聯絡與邀演</a></li>
         <li><a href="{{ "/donate/" | relURL }}">支持竹韻</a></li>
         <li><a href="{{ "/finance/" | relURL }}">公開帳務</a></li>
-        <li><a href="{{ "/site-guide/" | relURL }}">網站資料說明</a></li>
       </ul>
     </nav>
     <div class="footer-col">
@@ -25,13 +26,13 @@
         {{ range $links }}
           {{ $show := .show_in | default (slice) }}
           {{ if or (eq (len $show) 0) (in $show "footer") }}
-          <a data-sheet-link-key="{{ .key }}" href="{{ .url }}" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" (.icon | default "link")) }}<span>{{ .label }}</span></a>
+          <a data-sheet-link-key="{{ .key }}" href="{{ .url }}" rel="me noopener" target="_blank">{{ partial "icon.html" (dict "name" (cond (eq .key "discord") "discord" (.icon | default "link"))) }}<span>{{ .label }}</span></a>
           {{ end }}
         {{ end }}
       </div>
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>© {{ now.Format "2006" }} 國立陽明交通大學竹韻口琴社・<a href="{{ "/index.xml" | relURL }}">RSS</a></p>
+    <p>© {{ now.Format "2006" }} 國立陽明交通大學<span class="nowrap">竹韻口琴社</span>・<a href="{{ "/site-guide/" | relURL }}">網站資料說明</a>・<a href="{{ "/index.xml" | relURL }}">RSS</a></p>
   </div>
 </footer>

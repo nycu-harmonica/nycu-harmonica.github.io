@@ -93,6 +93,9 @@ async function testSuccessReplacesFallbackAtomically() {
   assert.equal(view.status.dataset.observeMode, 'live');
   assert.equal(view.rows[0].children[0].children.length, 1);
   assert.equal(link.children[0].tagName, 'img');
+  const [date, title] = link.children[1].children;
+  assert.equal(title.textContent, '社團成果發表～');
+  assert.equal(date.textContent, '2026/07/16');
 }
 
 function testKeepsAllImagePostsWithinThePastYear() {
@@ -113,8 +116,8 @@ async function testInvalidPayloadsKeepFallback() {
     payload([])
   ];
   const expected = (value) => (Array.isArray(value.items) && value.items.length === 0
-    ? '竹梅活動觀測站目前沒有收錄到貼文，先顯示網站內建的動態'
-    : '暫時連不上竹梅活動觀測站，先顯示網站內建的動態');
+    ? '目前沒有新貼文，先顯示網站內建的動態'
+    : '暫時抓不到最新貼文，先顯示網站內建的動態');
   for (const value of invalid) {
     const view = fixture();
     const changed = await refreshUpdates({
@@ -153,7 +156,7 @@ async function testActualBodyLimitAndMalformedJsonKeepFallback() {
     });
     assert.equal(changed, false);
     assert.deepEqual(view.rows[0].children, [view.fallback]);
-    assert.equal(view.status.textContent, '暫時連不上竹梅活動觀測站，先顯示網站內建的動態');
+    assert.equal(view.status.textContent, '暫時抓不到最新貼文，先顯示網站內建的動態');
   }
 }
 

@@ -1,0 +1,23 @@
+# 試算表有三筆是活動前寫的「預定」。試算表原文不改；網站依社團已公開的結果改寫顯示，並附上連結。
+# 只在原文仍含 when 的字（沒寫就是「預定」）時套用，試算表更新後會自動改用新的原文。
+joint-concert-nthu-2026:
+  # 依據：本站演出頁的 12/8 演出錄影、相簿與名單
+  statement: 與清大口琴社舉辦「竹夢初聲」聯合成果發表音樂會清大場。
+  text: 錄影與照片
+  url: /1151/#show-nthu
+joint-concert-nycu-2026:
+  # 依據：本站演出頁的 12/4 演出錄影、相簿與名單
+  statement: 與清大口琴社舉辦「竹夢初聲」聯合成果發表音樂會交大場。
+  text: 錄影與照片
+  url: /1151/#show-nycu
+joint-concert-flash-2026:
+  # 依據：社團 2026/11/24 貼文「11/24 快閃活動因天氣因素暫停」
+  statement: 原訂與清大口琴社在交大小木屋快閃演出「竹夢初聲」，因天氣暫停。
+  text: 看社團公告
+  url: https://www.instagram.com/p/DgHdtxLTJsN/
+result-104-2016-ensemble:
+  # 2026/12/23 核對：這筆附的官方成績頁（104 年度北區口琴合奏大專團體組）寫國立交通大學 89.62 分、優等，
+  # 和試算表的 91.2 分特優不同（91.2 分特優是 105 年度）。等社團確認，原文不改。
+  when: 91.2
+  text: 官方成績頁記為 89.62 分優等，待核
+  url: https://web.arte.gov.tw/point/index.asp?Action=View&GRPNO=IA10&AREA=%E5%8C%97%E5%8D%80&sYear=104&SelectMenu=1&RaceNo=2

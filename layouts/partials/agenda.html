@@ -1,0 +1,83 @@
+{{- /* 接下來的活動：資料來自社團公開 Google 日曆的快照。過期的活動由 assets/js/agenda.js 在瀏覽器端隱藏。 */ -}}
+{{- $weekdays := slice "日" "一" "二" "三" "四" "五" "六" -}}
+{{- $data := site.Data.generated.calendar_events | default dict -}}
+{{- $calendarURL := printf "https://calendar.google.com/calendar/embed?src=%s&ctz=Asia%%2FTaipei&hl=zh_TW&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0&showTz=0&showTab=1&wkst=1" (site.Params.calendarId | urlquery) -}}
+<div class="home-agenda">
+<div class="section-head">
+  <h2 id="home-activities">接下來的活動</h2>
+</div>
+<ol class="agenda" data-agenda>
+  {{- range $data.events }}{{ if .reminder }}{{ continue }}{{ end }}
+  {{- $start := time.AsTime .start "Asia/Taipei" }}{{ $end := time.AsTime .end "Asia/Taipei" }}
+  {{- $sameDay := eq ($start.Format "2006-01-02") ($end.Format "2006-01-02") }}
+  {{- $until := cond .all_day (printf "%sT23:59:59+08:00" ($end.Format "2006-01-02")) .end }}
+  {{- /* 日期未定的活動留到那個月結束，也不會在佔位日標成進行中。 */}}
+  {{- if .undated }}{{ $until = ((time.AsTime (printf "%s-01T00:00:00+08:00" ($end.Format "2006-01"))).AddDate 0 1 0).Format "2006-01-02T15:04:05-07:00" }}{{ end }}
+  <li data-agenda-item data-from="{{ if .undated }}{{ else if .all_day }}{{ .start }}T00:00:00+08:00{{ else }}{{ .start }}{{ end }}" data-until="{{ $until }}">
+    {{- /* 日期未定的活動只寫到月份，不顯示行事曆上的佔位日期。 */}}
+    {{ if .undated }}<time class="agenda-date" datetime="{{ $start.Format "2006-01" }}">
+      <span class="nowrap">{{ $start.Format "2006" }} 年</span>
+      <b>{{ $start.Format "1" }}{{ if ne ($start.Format "2006-01") ($end.Format "2006-01") }}–{{ $end.Format "1" }}{{ end }}<small> 月</small></b>
+      <span>日期未定</span>
+    </time>{{ else }}<time class="agenda-date" datetime="{{ .start }}">
+      <span class="nowrap">{{ if ne ($start.Format "2006") (now.Format "2006") }}{{ $start.Format "2006" }} 年 {{ end }}{{ $start.Format "1" }} 月</span>
+      <b>{{ $start.Format "2" }}{{ if not $sameDay }}<i aria-hidden="true">–</i><span class="sr-only">到</span>{{ if ne ($start.Format "1") ($end.Format "1") }}{{ $end.Format "1/" }}{{ end }}{{ $end.Format "2" }}{{ end }}</b>
+      <span>週{{ index $weekdays (int $start.Weekday) }}{{ if not $sameDay }}至週{{ index $weekdays (int $end.Weekday) }}{{ end }}</span>
+    </time>{{ end }}
+    <div class="agenda-body">
+      <h3{{ if hasPrefix .title "《" }} class="is-quoted"{{ end }}>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</h3>
+      {{- $place := index (split .location ", ") 0 }}
+      <p>{{ with .note }}<span class="agenda-note">{{ . }}</span>{{ end }}{{ if .tentative }}{{ else if .all_day }}{{ if $sameDay }}全天{{ else }}共 {{ add 1 (div (sub ($end.Unix) ($start.Unix)) 86400) }} 天{{ end }}{{ else }}{{ $start.Format "15:04" }}–{{ $end.Format "15:04" }}{{ end }}{{ with $place }}<span>{{ . }}</span>{{ end }}</p>
+      {{- if not .tentative }}
+      {{- $dates := cond .all_day (printf "%s/%s" ($start.Format "20060102") (($end.AddDate 0 0 1).Format "20060102")) (printf "%s/%s" ($start.Format "20060102T150405") ($end.Format "20060102T150405")) }}
+      {{- $query := querify "action" "TEMPLATE" "text" .title "dates" $dates "ctz" "Asia/Taipei" "location" .location }}
+      <p class="agenda-actions"><a href="{{ printf "https://calendar.google.com/calendar/render?%s" $query | safeURL }}" target="_blank" rel="noopener noreferrer" aria-label="加到日曆：{{ .title }}（Google 日曆）">加到日曆<span aria-hidden="true">&nbsp;↗</span></a></p>
+      {{- end }}
+    </div>
+  </li>
+  {{- end }}
+</ol>
+<div class="agenda-empty" data-agenda-empty{{ if where $data.events "reminder" "ne" true }} hidden{{ end }}>
+  <p><strong>目前沒有已公布的活動</strong></p>
+  <a class="btn btn-small" href="{{ "discord/" | relURL }}">看 Discord 公告</a>
+</div>
+</div>
+<div class="agenda-folds">
+<details class="agenda-full" data-agenda-full>
+  <summary><span class="when-closed">完整行事曆{{ if $data.held }}與已辦活動{{ end }}</span><span class="when-open">收合行事曆{{ if $data.held }}與已辦活動{{ end }}</span></summary>
+  <p class="calendar-note">{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}<a class="more-link" href="{{ $calendarURL | safeURL }}" target="_blank" rel="noopener noreferrer">在 Google 日曆開啟<span aria-hidden="true">↗</span></a></p>
+  <div class="calendar-embed" data-calendar-embed data-embed>
+    <div class="calendar-fallback">
+      <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入 Google 日曆…</span></p>
+      <div class="embed-failed" role="status">
+        <p class="embed-failed-title">Google 日曆暫時載不出來</p>
+        <p><span class="phrase">可能是網路不穩，或連不上 Google。</span><span class="phrase">上方清單仍可使用。</span></p>
+        <div class="embed-failed-actions">
+          <button class="btn btn-primary btn-small" type="button" data-embed-retry>重新載入</button>
+        </div>
+      </div>
+    </div>
+    <iframe src="{{ $calendarURL | safeURL }}" title="竹韻口琴社公開活動行事曆（Google 日曆）" loading="lazy"></iframe>
+  </div>
+  {{- with $data.held }}
+  <h3 class="agenda-held">這學年辦過的活動</h3>
+  {{- $months := slice }}{{ range . }}{{ $months = $months | append .month }}{{ end }}
+  <div class="agenda-months">
+    {{- range $month := uniq $months }}
+    <section>
+      <h4>{{ (time.AsTime (printf "%s-01" $month)).Format "2006 年 1 月" }}</h4>
+      <ul>
+        {{- range where $data.held "month" $month }}
+        {{- $row := . }}
+        <li>
+          <span class="agenda-days">{{ range $i, $day := .days }}{{ if $i }}、{{ end }}{{ $from := time.AsTime (index $day 0) }}{{ $to := time.AsTime (index $day 1) }}<span class="nowrap">{{ $from.Format "1/2" }}{{ if ne (index $day 0) (index $day 1) }}–{{ $to.Format "1/2" }}{{ end }}</span>{{ end }}</span>
+          <span><b>{{ .title | replaceRE `(\p{Han}) [xX] (\p{Han})` "$1 × $2" }}</b> {{ range site.Data.calendar_notes }}{{ if and (eq .title $row.title) (eq .day (index (index $row.days 0) 0)) }}<a class="agenda-note" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .text }}</a>{{ end }}{{ end }}{{ with index (split .location ", ") 0 }}{{ if not (in $row.title .) }}<small>{{ . }}</small>{{ end }}{{ end }}</span>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </div>
+  {{- end }}
+</details>
+</div>

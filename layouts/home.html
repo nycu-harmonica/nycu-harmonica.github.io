@@ -1,54 +1,33 @@
 {{ define "main" }}
+{{ $schedule := partial "class-schedule.html" . }}
+{{- /* 封面是 2026/12/04 交大場成發後的全體合照；來源記在 data/home_cover.yaml。整張不裁切，文字不壓在照片上。 */}}
+{{- $cover := site.Data.home_cover }}
 <section class="hero">
-  <div class="container hero-inner">
-    <div class="hero-copy">
+  <div class="hero-inner">
+    <div class="hero-copy" id="join">
       <h1 data-seo-heading>國立陽明交通大學<span class="hero-title-line">竹韻口琴社</span></h1>
-      <p class="hero-subtitle">從第一個音到登台合奏，零基礎也歡迎。</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
-        <a class="btn btn-ghost btn-large" href="#calendar">查看行事曆</a>
-      </div>
-      <dl class="hero-facts">
-        <div><dt>社課安排</dt><dd>時間與地點以 <a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準</dd></div>
-        <div><dt>參加資格</dt><dd>不限校內同學</dd></div>
-      </dl>
+      <p class="hero-subtitle">零基礎也歡迎。</p>
+      <a class="btn btn-primary btn-large" href="{{ "/participate/" | relURL }}">加入社團</a>
+      <p class="hero-class">{{ with $schedule }}<b>社課</b>{{ . }}{{ else }}社課時間與地點看 <a href="{{ "/discord/" | relURL }}">Discord 公告</a>{{ end }}</p>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-      <img src="{{ "images/bamboo-hero-mark.webp" | relURL }}" width="960" height="960" alt="" fetchpriority="high" decoding="async">
-    </div>
+    <figure class="hero-photo">
+      <img src="{{ printf "%s-1600.webp" $cover.image | relURL }}" srcset="{{ range $i, $w := $cover.widths }}{{ if $i }}, {{ end }}{{ printf "%s-%v.webp" $cover.image $w | relURL }} {{ $w }}w{{ end }}" sizes="(min-width: 60em) 60vw, 100vw" width="2400" height="1600" alt="{{ $cover.alt }}" fetchpriority="high" decoding="async">
+      <figcaption>{{ with site.GetPage "/1151" }}<a href="{{ .RelPermalink }}">《{{ .Title }}》聯合成發<span aria-hidden="true">→</span></a>{{ end }}<span>{{ time.Format "2006/01/02" $cover.date }}・攝影 {{ $cover.credit }}</span></figcaption>
+    </figure>
   </div>
 </section>
 
-{{ partial "home-concert.html" . }}
-
-<section class="section container home-about" id="join" aria-labelledby="home-about">
-  <div>
-    <h2 id="home-about">認識竹韻</h2>
-    <div class="prose">{{ .Content }}</div>
-    <a class="more-link" href="{{ "/about/" | relURL }}">社團介紹<span aria-hidden="true"> →</span></a>
-  </div>
-  <div class="home-visit">
-    <h3>第一次來社課？</h3>
-    <p>歡迎先來旁聽。想借琴或確認當週上課時間，可以在 Discord 詢問。</p>
-    <a class="btn btn-small" href="{{ "/discord/" | relURL }}">加入 Discord</a>
-  </div>
+<section class="container section home-now" id="calendar" aria-labelledby="home-activities">
+  {{ partial "agenda.html" . }}
 </section>
-
-<section class="section container" id="calendar" aria-labelledby="home-activities">
-  <div class="section-head">
-    <h2 id="home-activities">社團行事曆</h2>
-  </div>
-  {{ partial "calendar-embed.html" . }}
-</section>
-
-{{ partial "recent-videos.html" . }}
 
 <section class="section container" id="updates" aria-labelledby="updates-title">
   <div class="section-head">
-    <div>
-      <h2 id="updates-title">近期動態</h2>
+    <h2 id="updates-title">近期動態</h2>
+    <div class="section-tools">
+      <a class="more-link" href="https://chumei.observe.tw/org/465/" target="_blank" rel="noopener noreferrer">全部動態<span aria-hidden="true">↗</span></a>
+      <a class="more-link" id="recent-videos" href="{{ "/about/#videos" | relURL }}">近期影片<span aria-hidden="true">→</span></a>
     </div>
-    <a class="more-link" href="https://chumei.observe.tw/org/465/" target="_blank" rel="noopener noreferrer">看全部動態<span aria-hidden="true"> ↗</span></a>
   </div>
   {{ $observe := site.Data.generated.observe_updates }}
   {{ $fallbackTime := "" }}{{ with $observe }}{{ $fallbackTime = time.Format "2006/01/02" (time.In "Asia/Taipei" (time.AsTime .source_generated_at)) }}{{ end }}
@@ -59,14 +38,14 @@
       {{ if hasPrefix .url "https://chumei.observe.tw/assets/" }}{{ $previews = $previews | append $preview }}{{ end }}
     {{ end }}{{ end }}
   {{ end }}{{ end }}
-  <div id="observe-updates-grid" data-observe-mode="fallback">
-    <ul class="thumbnail-strip observe-update-strip" tabindex="0" aria-labelledby="updates-title" data-thumbnail-strip>
-      {{ range $previews }}{{ partial "observe-update-preview.html" . }}{{ end }}
+  <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
+    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span><button class="link-button" type="button" data-observe-retry hidden>重新載入</button>
+  </p>
+  <div id="observe-updates-grid" data-observe-mode="fallback" data-limit="3">
+    <ul class="observe-update-list" id="observe-update-track">
+      {{ range first 3 $previews }}{{ partial "observe-update-preview.html" . }}{{ end }}
     </ul>
   </div>
-  <p class="sr-only" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
-    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span>
-  </p>
 </section>
 
 {{ end }}

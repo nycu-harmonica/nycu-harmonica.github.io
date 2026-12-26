@@ -1,29 +1,31 @@
 {{ define "main" }}
 {{ $portal := site.Data.portal }}
-<div class="portal-screen-stage" data-screen-stage data-song-count="{{ len $portal.program }}">
+<div class="portal-screen-stage is-idle" data-screen-stage data-song-count="{{ len $portal.program }}">
   <div class="portal-screen-glow portal-screen-glow-one" aria-hidden="true"></div>
   <div class="portal-screen-glow portal-screen-glow-two" aria-hidden="true"></div>
+  <img class="portal-screen-mark" src="{{ "images/bamboo-hero-mark.webp" | relURL }}" alt="" aria-hidden="true">
   <header class="portal-screen-header">
     <div class="portal-screen-brand">
       <img src="{{ "images/bamboo-logo.webp" | relURL }}" width="64" height="64" alt="">
-      <p><strong>{{ $portal.kicker }}</strong><span>{{ $portal.subtitle }}</span></p>
+      <p><strong>{{ $portal.title }}</strong><span>{{ $portal.kicker }}</span></p>
     </div>
     <span class="portal-screen-live"><span aria-hidden="true"></span>{{ $portal.status }}</span>
   </header>
 
   <section class="portal-screen-copy">
-    <p class="portal-screen-eyebrow">{{ $portal.title }}・{{ $portal.status }}</p>
     <h1 data-seo-heading>{{ $portal.welcome }}<span class="sr-only">｜{{ $portal.title }}演出投影畫面</span><span class="sr-only" data-seo-heading-state></span></h1>
     <p>{{ $portal.subtitle }}</p>
-    <div class="portal-screen-now" data-now-playing hidden>
-      <span class="portal-screen-now-label" data-now-label>正在演奏</span>
-      <strong data-now-title></strong>
-      <small data-now-credit></small>
+    {{ with index $portal.program 0 }}
+    <div class="portal-screen-now" data-now-playing data-state="upcoming" aria-live="polite" aria-atomic="true">
+      <span class="portal-screen-now-label" data-now-label>開場曲</span>
+      <strong><span data-now-number>01</span> <span data-now-title>{{ .title }}</span></strong>
+      <small data-now-credit>{{ .credit }}</small>
     </div>
+    {{ end }}
   </section>
 
   <section class="portal-screen-program" aria-labelledby="screen-program-title">
-    <p class="portal-screen-section-label" id="screen-program-title">今日曲目</p>
+    <p class="portal-screen-section-label" id="screen-program-title">今日曲目<span>共 {{ len $portal.program }} 首</span></p>
     <ol>
       {{ range $index, $song := $portal.program }}
       <li data-program-item="{{ add $index 1 }}" data-program-title="{{ $song.title }}" data-program-credit="{{ $song.credit }}">
@@ -43,8 +45,9 @@
     <strong>harmonica.nycu.club/p</strong>
   </aside>
 
-  <img class="portal-screen-mark" src="{{ "images/bamboo-hero-mark.webp" | relURL }}" alt="" aria-hidden="true">
-  <button class="portal-fullscreen-button" type="button" data-fullscreen-button>進入全螢幕</button>
-  <p class="portal-screen-controls">按 F 進入全螢幕・數字鍵 1–{{ len $portal.program }} 標示曲目・0 取消</p>
+  <div class="portal-screen-controls" hidden>
+    <button class="portal-fullscreen-button" type="button" data-fullscreen-button aria-keyshortcuts="f">進入全螢幕</button>
+    <p>Ｆ 全螢幕　1–{{ len $portal.program }} 選曲　0 取消</p>
+  </div>
 </div>
 {{ end }}

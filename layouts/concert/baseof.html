@@ -13,6 +13,7 @@
 <body class="concert-page">
   <a class="skip-link" href="#shows">跳到場次資訊</a>
   {{ block "main" . }}{{ end }}
+  {{ partial "website-agent-mount.html" . }}
   {{ partial "site-js.html" . }}
   {{ with resources.Get "js/concert.js" | minify | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>

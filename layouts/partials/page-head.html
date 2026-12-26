@@ -1,8 +1,9 @@
 <header class="page-hero">
   <div class="container">
-    {{ with .Params.kicker }}<p class="section-kicker">{{ . }}</p>{{ end }}
+    {{ with .Params.kicker }}<p class="page-hero-kicker">{{ . }}</p>{{ end }}
+    {{ with .Params.parent }}{{ with site.GetPage . }}<a class="page-parent" href="{{ .RelPermalink }}"><span aria-hidden="true">←</span>{{ .Title }}</a>{{ end }}{{ end }}
     {{- /* 社名不在中間斷行。 */}}
     <h1 data-seo-heading>{{ replace (.Params.heading | default .Title | htmlEscape) "竹韻口琴社" "<span class=\"nowrap\">竹韻口琴社</span>" | safeHTML }}</h1>
-    {{ with .Params.lede | default .Description }}<p class="page-lede">{{ . }}</p>{{ end }}
+    {{ if not .Params.hideLede }}{{ with .Params.lede | default .Description }}<p class="page-lede">{{ . | markdownify }}</p>{{ end }}{{ end }}
   </div>
 </header>

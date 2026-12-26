@@ -159,6 +159,17 @@ function testHomepageDiscordUsesLandingPage() {
   });
 }
 
+function testAboutPageLinksFollowTheSheet() {
+  const element = () => ({ dataset: {}, children: [], append(...nodes) { this.children.push(...nodes); }, setAttribute() {} });
+  const container = { dataset: { sheetLinks: 'about-only' }, replaceChildren(...items) { this.items = items; } };
+  const document = { createElement: element, querySelectorAll: (selector) => (selector === '[data-sheet-links]' ? [container] : []) };
+  const row = (key, show_in, url) => ({ key, label: key, url, icon: 'link', show_in });
+  sheetLive.renderLinks(document, [row('observe', ['about'], 'https://new.example.com/'), row('instagram', ['footer', 'about'], 'https://example.com/'), row('everywhere', [], 'https://example.com/')]);
+  assert.deepEqual(container.items.map((anchor) => [anchor.dataset.sheetLinkKey, anchor.href]), [['observe', 'https://new.example.com/']]);
+  sheetLive.renderLinks(document, []);
+  assert.deepEqual(container.items, [], '試算表移除後不留舊連結');
+}
+
 async function testAtomicRefresh() {
   const values = fixtures();
   let renders = 0;
@@ -196,6 +207,7 @@ async function main() {
   testUnnamedExtraColumnIsRejected();
   testGvizUrl();
   testHomepageDiscordUsesLandingPage();
+  testAboutPageLinksFollowTheSheet();
   await testAtomicRefresh();
   console.log('Sheet live tests passed.');
 }

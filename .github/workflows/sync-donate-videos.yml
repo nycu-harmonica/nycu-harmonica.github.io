@@ -1,4 +1,4 @@
-name: Refresh donation videos
+name: Refresh public club feeds
 
 on:
   schedule:
@@ -21,19 +21,31 @@ jobs:
         with:
           ref: main
 
-      - name: Check official YouTube uploads
+      - name: Check YouTube uploads, the public calendar and the Discord description
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/sync_donate_videos.py
-          if git diff --quiet -- data/donate_videos.json; then
-            exit 0
+          # 一個來源讀不到時保留它的舊快照，其他來源照常更新。
+          python3 scripts/sync_donate_videos.py || echo "::warning::YouTube sync failed"
+          python3 scripts/sync_club_feeds.py || echo "::warning::Calendar or Discord sync failed"
+          files="data/donate_videos.json data/generated/calendar_events.json data/generated/discord.json"
+          if ! git diff --quiet -- $files; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- $files
+            git commit -m "Refresh public club feeds"
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/donate_videos.json
-          git commit -m "Refresh public donation videos"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+          # GITHUB_TOKEN 的 push 不會觸發部署。改看目前版本有沒有部署成功或正在部署，而不是這次有沒有新內容：
+          # 上次推送後若沒能啟動部署，下次執行（排程或手動重跑）會補上。
+          runs=$(gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD)" --repo "$GITHUB_REPOSITORY" --json status,conclusion --jq '[.[] | select(.status != "completed" or .conclusion == "success")] | length')
+          if [ "$runs" -gt 0 ]; then
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY" && exit 0
+            sleep 20
+          done
+          exit 1
