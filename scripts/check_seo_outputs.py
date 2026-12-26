@@ -10,6 +10,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
@@ -283,6 +284,19 @@ def check_robots() -> None:
     assert f"Sitemap: {BASE_URL}sitemap.xml" in lines, "robots.txt is missing the canonical sitemap URL"
 
 
+def check_preview() -> None:
+    with tempfile.TemporaryDirectory() as output:
+        subprocess.run(
+            ["hugo", "--baseURL", "https://preview.example.org/demo/", "--destination", output, "--quiet"],
+            cwd=ROOT, check=True,
+        )
+        for route in ("", "about/", "join/", "p/screen/", "p/", "activities/"):
+            preview = seo_from_html(Path(output) / route / "index.html")
+            expected = BASE_URL if route in ("p/", "activities/") else BASE_URL + route
+            assert preview.canonicals == [expected], f"Wrong preview canonical: /{route}"
+            assert "noindex" in preview.meta.get("robots", ""), f"Indexable preview: {route}"
+
+
 def main() -> None:
     check_retired_routes()
     for relative_path in RSS_METADATA:
@@ -292,6 +306,7 @@ def main() -> None:
     check_home_structured_data(pages)
     check_sitemap(pages)
     check_robots()
+    check_preview()
     print("SEO output check passed.")
 
 
