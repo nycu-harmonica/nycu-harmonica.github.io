@@ -21,16 +21,17 @@
   {{ partial "agenda.html" . }}
 </section>
 
+{{ $observe := site.Data.generated.observe_updates }}
+{{ $snapshot := $observe.source_generated_at | default "" }}
+{{ $stale := and $snapshot ((time.AsTime $snapshot).Before (now.AddDate 0 0 -30)) }}
 <section class="section container" id="updates" aria-labelledby="updates-title">
   <div class="section-head">
-    <h2 id="updates-title">近期動態</h2>
+    <h2 id="updates-title">{{ if $stale }}歷史動態{{ else }}近期動態{{ end }}</h2>
     <div class="section-tools">
       <a class="more-link" href="https://chumei.observe.tw/org/465/" target="_blank" rel="noopener noreferrer">全部動態<span aria-hidden="true">↗</span></a>
       <a class="more-link" id="recent-videos" href="{{ "/about/#videos" | relURL }}">近期影片<span aria-hidden="true">→</span></a>
     </div>
   </div>
-  {{ $observe := site.Data.generated.observe_updates }}
-  {{ $fallbackTime := "" }}{{ with $observe }}{{ $fallbackTime = time.Format "2006/01/02" (time.In "Asia/Taipei" (time.AsTime .source_generated_at)) }}{{ end }}
   {{ $cutoff := (now.AddDate 0 0 -365) | time.In "Asia/Taipei" | time.Format "2006/01/02 15:04" }}
   {{ $previews := slice }}
   {{ with $observe }}{{ range $preview := .items }}
@@ -38,8 +39,8 @@
       {{ if hasPrefix .url "https://chumei.observe.tw/assets/" }}{{ $previews = $previews | append $preview }}{{ end }}
     {{ end }}{{ end }}
   {{ end }}{{ end }}
-  <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-fallback-time="{{ $fallbackTime }}" aria-live="polite">
-    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $fallbackTime }}目前顯示 {{ . }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span><button class="link-button" type="button" data-observe-retry hidden>重新載入</button>
+  <p class="data-status observe-status" id="observe-updates-status" data-observe-mode="fallback" data-snapshot-at="{{ $snapshot }}" aria-live="polite">
+    <span class="data-status-dot" aria-hidden="true"></span><span data-status-text>{{ with $snapshot }}目前顯示 {{ time.Format "2006/01/02" (time.In "Asia/Taipei" (time.AsTime .)) }} 同步的動態{{ else }}目前顯示網站內建的動態{{ end }}・資料來自竹梅活動觀測站，內容以原始貼文為準</span><button class="link-button" type="button" data-observe-retry hidden>重新載入</button>
   </p>
   <div id="observe-updates-grid" data-observe-mode="fallback" data-limit="3">
     <ul class="observe-update-list" id="observe-update-track">

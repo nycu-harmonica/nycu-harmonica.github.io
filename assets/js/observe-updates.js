@@ -185,7 +185,15 @@
     return preview;
   }
 
-  function renderUpdates(doc, grid, status, normalized) {
+  // 判斷的是畫面上這批資料的產生時間，社團多久沒發文不影響同步狀態。
+  function updateHeading(doc, status, now) {
+    var title = doc.getElementById('updates-title');
+    var stale = Date.parse(status.dataset.snapshotAt) < now - 30 * 24 * 60 * 60 * 1000;
+    if (title) title.textContent = stale ? '歷史動態' : '近期動態';
+    return stale;
+  }
+
+  function renderUpdates(doc, grid, status, normalized, now = Date.now()) {
     var rows = Array.from(grid.children);
     var previews = rows.map(function () { return []; });
     // 首頁只放最新幾則，其餘在「全部動態」。
@@ -196,7 +204,9 @@
       row.replaceChildren.apply(row, previews[index]);
     });
     grid.dataset.observeMode = 'live';
-    setStatus(status, 'live', '已讀取最新動態（' + formatTaipei(normalized.generatedAt) + ' 更新）・' + SOURCE_NOTE);
+    status.dataset.snapshotAt = normalized.generatedAt;
+    var label = updateHeading(doc, status, now) ? '已讀取歷史動態' : '已讀取最新動態';
+    setStatus(status, 'live', label + '（' + formatTaipei(normalized.generatedAt) + ' 更新）・' + SOURCE_NOTE);
   }
 
   var SOURCE_NOTE = '資料來自竹梅活動觀測站，內容以原始貼文為準';
@@ -211,7 +221,8 @@
   }
 
   function fallbackText(status, reason) {
-    var time = status.dataset && status.dataset.fallbackTime;
+    var snapshot = status.dataset.snapshotAt;
+    var time = snapshot && formatTaipei(snapshot).slice(0, 10);
     var shown = time ? '先顯示 ' + time + ' 同步的動態' : '先顯示網站內建的動態';
     if (reason === 'empty') return '目前沒有新貼文，' + shown;
     return '暫時抓不到最新貼文，' + shown;
@@ -224,6 +235,7 @@
     var grid = options.grid || doc.getElementById('observe-updates-grid');
     var status = options.status || doc.getElementById('observe-updates-status');
     if (!grid || !status) return false;
+    updateHeading(doc, status, options.now ?? Date.now());
     var fetchImpl = options.fetchImpl || global.fetch;
     var AbortControllerImpl = options.AbortControllerImpl || global.AbortController;
     if (typeof fetchImpl !== 'function' || typeof AbortControllerImpl !== 'function') return false;
@@ -243,7 +255,7 @@
       var raw = await response.text();
       if (utf8ByteLength(raw) > MAX_RESPONSE_BYTES) throw new Error('API 回應過大');
       var normalized = normalizePayload(JSON.parse(raw), options.now);
-      renderUpdates(doc, grid, status, normalized);
+      renderUpdates(doc, grid, status, normalized, options.now);
       return true;
     } catch (error) {
       grid.dataset.observeMode = 'fallback';
