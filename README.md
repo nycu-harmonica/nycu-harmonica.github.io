@@ -38,10 +38,10 @@ Fresh checkout 不需執行任何同步腳本即可建置,因為生成內容與�
 assets/js/sheet-live.js ── 三個工作表全部下載並驗證成功後,一次更新畫面
    │  任一下載/欄位/內容驗證失敗
    ▼
-Hugo 靜態 HTML + repo CSV/JSON last-good 快照(fallback)
+保留畫面上的資料（首次讀取失敗時為 Hugo 內建快照，之後為上次成功讀取的資料）
 ```
 
-Google Sheet 不需 API key。前端透過 Google Visualization JSONP 讀取公開工作表,避免跨網域限制；三個 tab 採原子更新,不會顯示只成功一部分的資料。Sheet 修改後,新開頁面會立即讀到；已開啟頁面最慢約 60 秒更新。GitHub Pages 是靜態網站,Google 沒有提供推播給頁面的機制,因此 60 秒輪詢是目前的即時邊界。
+Google Sheet 不需 API key。前端以 CSV 讀取編年史，以 Google Visualization JSONP 讀取歷史相簿索引與社群連結。三個工作表都通過驗證後才更新畫面。分頁開啟時立即讀取，顯示期間每 60 秒檢查一次。失敗時保留目前資料，編年史會標示內建快照日期或上次讀取時間。
 
 首頁也會由訪客的瀏覽器直接讀取竹梅活動觀測站的竹韻專用公開 API（`https://chumei.observe.tw/api/org/465.json`），新貼文不需要重新部署官網即可顯示。前端只接受竹韻來源 metadata 與最小必要欄位，成功驗證後才替換卡片；API 失效或資料不合法時，會保留 Hugo 已輸出的 `data/generated/observe_updates.json` 備援內容。
 
