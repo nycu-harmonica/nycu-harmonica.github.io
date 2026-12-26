@@ -50,7 +50,7 @@ if (card) {
       }
       setText(online, String(Number.isFinite(onlineCount) ? onlineCount : 0));
       setText(members, String(memberCount));
-      setText(status, '人數為 Discord 即時估算。');
+      setText(status, '即時估算');
       card.dataset.live = 'true';
     } catch (error) {
       setText(status, '暫時無法取得人數，仍可接受邀請。');

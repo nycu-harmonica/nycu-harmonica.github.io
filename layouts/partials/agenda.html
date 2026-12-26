@@ -39,14 +39,13 @@
 </ol>
 <div class="agenda-empty" data-agenda-empty{{ if where $data.events "reminder" "ne" true }} hidden{{ end }}>
   <p><strong>目前沒有已公布的活動</strong></p>
-  <p>新活動公布後會自動列在這裡。社課消息請看 Discord 公告。</p>
   <a class="btn btn-small" href="{{ "discord/" | relURL }}">看 Discord 公告</a>
 </div>
 </div>
 <div class="agenda-folds">
 <details class="agenda-full" data-agenda-full>
-  <summary><span class="when-closed">看完整行事曆{{ if $data.held }}與已辦活動{{ end }}</span><span class="when-open">收合行事曆{{ if $data.held }}與已辦活動{{ end }}</span></summary>
-  <p class="calendar-note">時間皆為臺灣時間。{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}<a class="more-link" href="{{ $calendarURL | safeURL }}" target="_blank" rel="noopener noreferrer">在 Google 日曆開啟<span aria-hidden="true">↗</span></a></p>
+  <summary><span class="when-closed">完整行事曆{{ if $data.held }}與已辦活動{{ end }}</span><span class="when-open">收合行事曆{{ if $data.held }}與已辦活動{{ end }}</span></summary>
+  <p class="calendar-note">{{ if not (default true $data.complete) }}部分重複活動只列在這裡。{{ end }}<a class="more-link" href="{{ $calendarURL | safeURL }}" target="_blank" rel="noopener noreferrer">在 Google 日曆開啟<span aria-hidden="true">↗</span></a></p>
   <div class="calendar-embed" data-calendar-embed data-embed>
     <div class="calendar-fallback">
       <p class="calendar-loading" role="status"><span class="calendar-loading-dot" aria-hidden="true"></span><span data-embed-loading>正在載入 Google 日曆…</span></p>

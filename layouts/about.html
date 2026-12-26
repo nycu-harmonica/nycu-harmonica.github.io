@@ -21,17 +21,17 @@
     <div class="about-activities">
       <div>
         <h3>入門社課</h3>
-        <p>從吹奏和讀譜開始，零基礎也歡迎旁聽。{{ with partial "class-schedule.html" . }}定期社課在{{ . }}，異動以 {{ else }}社課時間與地點以 {{ end }}<a href="{{ "discord/" | relURL }}">Discord 公告</a> 為準。</p>
-        <a class="more-link" href="{{ "/#calendar" | relURL }}">看接下來的活動<span aria-hidden="true">→</span></a>
+        <p>{{ with partial "class-schedule.html" . }}{{ . }}，異動看 {{ else }}時間與地點看 {{ end }}<a href="{{ "discord/" | relURL }}">Discord 公告</a>。</p>
+        <a class="more-link" href="{{ "/#calendar" | relURL }}">接下來的活動<span aria-hidden="true">→</span></a>
       </div>
       <div>
         <h3>重奏與合奏</h3>
-        <p>半音階口琴可吹旋律，和弦口琴負責伴奏，低音口琴補足低音聲部。團練時一起磨合各聲部。</p>
-        <a class="more-link" href="#videos">看近期影片<span aria-hidden="true">→</span></a>
+        <p>半音階口琴吹旋律，和弦口琴伴奏，低音口琴補足低音。</p>
+        <a class="more-link" href="#videos">近期影片<span aria-hidden="true">→</span></a>
       </div>
       <div>
         <h3>演出與交流</h3>
-        <p>從校園快閃到成果發表，社員一起準備曲目，也和其他學校的口琴社合作演出。</p>
+        <p>校園快閃、成果發表，也和他校口琴社合作。</p>
         {{ with site.GetPage "/1151" }}
         <a class="more-link" href="{{ .RelPermalink }}">《{{ .Title }}》聯合成發<span aria-hidden="true">→</span></a>
         {{ end }}
@@ -43,7 +43,7 @@
     <h2 id="about-history">從交大口琴社到竹韻</h2>
     <div class="prose">
       {{ .Content }}
-      <a class="more-link" href="{{ "/chronology/" | relURL }}">查看歷年活動與史料<span aria-hidden="true">→</span></a>
+      <a class="more-link" href="{{ "/chronology/" | relURL }}">編年史<span aria-hidden="true">→</span></a>
     </div>
   </section>
 
@@ -51,7 +51,7 @@
     <section id="join" aria-labelledby="about-contact">
       <h2 id="about-contact">聯絡與邀演</h2>
       {{ with site.Params.contactEmail }}
-      <p>演出邀約、跨校交流、採訪或贊助合作，請來信附上活動日期、地點與內容。</p>
+      <p>邀演、交流、採訪或贊助，請來信附上日期、地點與內容。</p>
       {{ partial "donate-contact.html" . }}
       {{ end }}
       {{- /* 頁尾已有的社群不重複，只列這裡才有的連結。 */}}

@@ -378,7 +378,7 @@ p, li, dd { text-wrap: pretty; }
 .agenda h3 { margin: 0; font-size: 1.12rem; line-height: 1.5; text-wrap: pretty; }
 .agenda-body p { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0.15rem 0 0; color: var(--ink-soft); }
 .agenda .is-now .agenda-body p:not(.agenda-actions)::before { content: "進行中"; padding: 0 0.6rem; border-radius: 999px; background: var(--brand-100); color: var(--heading); font-weight: 700; }
-/* 桌機把活動排成一列，「看完整行事曆」緊接在下面。 */
+/* 桌機把活動排成一列，「完整行事曆」緊接在下面。 */
 @media (min-width: 960px) {
   .agenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem 2.5rem; border-top: 0; }
   .agenda li { grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 1.25rem; padding: 1rem 0 0; border: 0; border-top: 2px solid var(--line); }
@@ -713,7 +713,6 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .participate h2 { margin: 0; color: var(--heading); font-size: var(--section-title); }
 .join-path { display: flex; flex-direction: column; align-items: flex-start; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .join-path-main { border: 2px solid var(--amber-400); }
-.join-path-label { margin: 0 0 0.15rem; color: var(--amber-ink); font-weight: 800; }
 .join-path dl { width: 100%; margin: 1rem 0 0; border-top: 1px solid var(--line); }
 .join-path dl > div { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: 0 0.75rem; align-items: baseline; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 359px) { .join-path { padding: 1.1rem; } .join-path dl > div { grid-template-columns: 4.5rem minmax(0, 1fr); } .participate-jump { grid-template-columns: auto 1fr; gap: 0.5rem; } html:not(.is-tight) .participate-jump .btn { padding-inline: 0.8rem; white-space: nowrap; } }
@@ -721,9 +720,7 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 .join-path dd { margin: 0; }
 .join-path dd strong { color: var(--heading); font-size: 1.12rem; }
 .join-path-note { margin: 1rem 0 1.25rem; }
-.join-steps { display: grid; gap: 0.6rem; width: 100%; margin: 1.1rem 0 1.4rem; padding: 0; list-style: none; counter-reset: step; }
-.join-steps li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.7rem; align-items: baseline; counter-increment: step; }
-.join-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--brand-100); color: var(--heading); font-size: 0.95rem; font-weight: 800; }
+.join-path-note a { text-decoration: underline; }
 .join-path .btn { margin-top: auto; }
 .participate-photo { margin: 0.75rem 0 0; }
 .participate-photo img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-lg); }
@@ -1526,13 +1523,13 @@ dialog[open] { animation: rise-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .is-tight.is-narrow .chronology-search input { padding-right: 1rem; }
 .is-tight.is-narrow .prose .chronology-found { position: static; line-height: 1.6; }
 .is-tight.is-narrow .chronology-kinds button { padding-inline: 0.8rem; }
-.is-tight.is-narrow :is(.donate-card, .join-steps) li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
+.is-tight.is-narrow .donate-card li { grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.3rem; }
 .is-tight.is-narrow .donate-card li.is-phrased { font-size: 0.9rem; }
 .is-tight.is-narrow .observe-update-media { grid-template-columns: minmax(0, 1fr); }
 .is-tight.is-narrow .observe-update-media img { width: 6rem; }
 .is-tight.is-narrow .donate-inline summary { width: 100%; padding: 0.4rem 0.6rem; border-radius: 1.4rem; line-height: 1.4; }
 .is-tight.is-narrow .donate-inline { flex-basis: 100%; }
-.is-tight.is-narrow :is(.donate-card, .join-steps) li::before { width: 1.4rem; height: 1.4rem; font-size: 0.85rem; }
+.is-tight.is-narrow .donate-card li::before { width: 1.4rem; height: 1.4rem; font-size: 0.85rem; }
 .is-tight .chronology-list { margin-top: 0; }
 .is-tight.is-narrow .data-status { display: block; }
 .is-tight.is-narrow .data-status :is(a, .link-button) { display: block; min-height: 0; margin: 0.3rem 0 0; }

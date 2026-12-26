@@ -188,7 +188,7 @@
   function renderUpdates(doc, grid, status, normalized) {
     var rows = Array.from(grid.children);
     var previews = rows.map(function () { return []; });
-    // 首頁只放最新幾則，其餘在「看全部動態」。
+    // 首頁只放最新幾則，其餘在「全部動態」。
     normalized.items.slice(0, Number(grid.dataset.limit) || undefined).forEach(function (item, index) {
       previews[index % rows.length].push(createUpdatePreview(doc, item));
     });

@@ -4,7 +4,7 @@
   <div>
     <p class="section-kicker">404</p>
     <h1>找不到這個頁面</h1>
-    <p class="page-lede">網址可能打錯了，或這個頁面已經移走。</p>
+    <p class="page-lede">網址有誤，或頁面已移走。</p>
     <div class="page-actions">
       <a class="btn btn-primary" href="{{ "/" | relURL }}">回首頁</a>
       <a class="btn" href="{{ "/#calendar" | relURL }}">看接下來的活動</a>
@@ -13,7 +13,7 @@
       {{ range site.Menus.main }}{{ if and (ne .URL site.Home.RelPermalink) .PageRef }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}{{ end }}
       <li><a href="{{ "/donate/" | relURL }}">支持竹韻</a></li>
     </ul>
-    {{ with site.Params.contactEmail }}<p class="not-found-contact">從網站上的連結點進來的？請<a href="mailto:{{ . }}">來信告訴我們</a>，我們會修正。</p>{{ end }}
+    {{ with site.Params.contactEmail }}<p class="not-found-contact">連結失效？<a href="mailto:{{ . }}">來信告訴我們</a></p>{{ end }}
   </div>
 </section>
 {{ end }}
