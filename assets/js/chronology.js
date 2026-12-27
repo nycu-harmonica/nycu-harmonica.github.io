@@ -131,7 +131,22 @@
     window.setTimeout(function () { document.documentElement.style.scrollBehavior = ''; }, 200);
   });
 
+  // 只在離頁時記住這一筆歷史紀錄的篩選，不把搜尋詞放進分享網址。
+  window.addEventListener('pagehide', function () {
+    var filters = search.value || kind ? { query: search.value, kind: kind } : null;
+    var state = Object.assign({}, window.history.state);
+    if (!filters && !state.chronology) return;
+    state.chronology = filters;
+    window.history.replaceState(state, '');
+  });
+
   tools.hidden = false;
   jumpBox.hidden = false;
-  apply();
+  var saved = window.history.state && window.history.state.chronology;
+  if (saved) {
+    search.value = saved.query;
+    choose(saved.kind);
+  } else {
+    apply();
+  }
 })();
