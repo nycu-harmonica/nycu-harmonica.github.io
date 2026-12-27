@@ -760,29 +760,29 @@
     renderGallery(doc, data.gallery_albums);
     renderAlbumPage(doc, data.gallery_albums);
     renderChronology(doc, data.chronology_events);
-    setSheetStatus(doc, 'live', function () {
+    setSheetStatus(doc, 'live', function (node) {
+      node.dataset.fetchedAt = formatTaipei(fetchedAt).slice(0, 16);
       return '已是最新紀錄';
     });
   }
 
-  // 狀態列：loading → live，或保留建置時的備份並說明原因；已成功過就不再降級。
+  // 同步失敗只更新狀態，保留畫面上的紀錄與上次成功讀取的時間。
   function setSheetStatus(doc, mode, text, reason) {
     if (!doc || typeof doc.querySelectorAll !== 'function') return;
     doc.querySelectorAll('[data-sheet-status]').forEach(function (node) {
-      if (mode !== 'live' && node.dataset.sheetMode === 'live') return;
       node.dataset.sheetMode = mode;
       node.dataset.sheetReason = reason || '';
       var retry = typeof node.querySelector === 'function' && node.querySelector('[data-sheet-retry]');
       if (retry) retry.hidden = mode !== 'fallback';
       var target = (typeof node.querySelector === 'function' && node.querySelector('[data-status-text]')) || node;
-      target.textContent = text(node.dataset.fallbackTime ? node.dataset.fallbackTime + ' ' : '');
+      target.textContent = text(node);
     });
   }
 
   function fallbackStatus(error) {
-    return function () {
-      // 紀錄含活動前就排定的項目與後來補上的結果，寫同步日期反而對不上，只說明來源。
-      var shown = '先顯示網站保存的紀錄';
+    return function (node) {
+      var time = node.dataset.fetchedAt || node.dataset.fallbackTime;
+      var shown = time ? '顯示 ' + time + ' 同步的紀錄' : '先顯示網站保存的紀錄';
       if (error && error.reason === 'network') return '暫時連不上最新資料，' + shown;
       return '這次沒有讀到新的紀錄，' + shown;
     };

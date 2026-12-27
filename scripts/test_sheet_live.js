@@ -198,6 +198,29 @@ async function testAtomicRefresh() {
   assert.equal(renders, 1, '任一工作表失敗時不可局部 render');
 }
 
+async function testFallbackReportsTheVisibleSnapshot() {
+  const status = { dataset: { fallbackTime: '2026/06/01' } };
+  const document = {
+    querySelector: () => null,
+    querySelectorAll: selector => selector === '[data-sheet-status]' ? [status] : []
+  };
+  const options = { document, config: {}, fetchedAt: new Date('2026-07-18T00:30:00Z') };
+  const fail = () => sheetLive.refreshSheetData({ ...options, loadTab: async () => {
+    throw Object.assign(new Error('offline'), { reason: 'network' });
+  } });
+  const refresh = () => sheetLive.refreshSheetData({ ...options, loadTab: async tab => fixtures()[tab] });
+  await fail();
+  assert.match(status.textContent, /2026\/06\/01/);
+  assert.equal(await refresh(), true);
+  assert.equal(status.dataset.sheetMode, 'live');
+  await fail();
+  assert.equal(status.dataset.sheetMode, 'fallback');
+  assert.match(status.textContent, /2026\/07\/18 08:30/);
+  assert.doesNotMatch(status.textContent, /最新紀錄|2026\/06\/01/);
+  assert.equal(await refresh(), true);
+  assert.equal(status.dataset.sheetMode, 'live');
+}
+
 async function main() {
   testNormalizeAndSort();
   testChineseHeaders();
@@ -209,6 +232,7 @@ async function main() {
   testHomepageDiscordUsesLandingPage();
   testAboutPageLinksFollowTheSheet();
   await testAtomicRefresh();
+  await testFallbackReportsTheVisibleSnapshot();
   console.log('Sheet live tests passed.');
 }
 

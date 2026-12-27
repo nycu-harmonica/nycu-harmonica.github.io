@@ -49,7 +49,7 @@
 ## 3. 更新社群連結
 - `links` 工作表只放官方公開入口。icon 可填 `instagram / facebook / youtube / email / line / link`,不得填個人聯絡資料。
 - 儲存 Sheet 後不需要執行 GitHub Action 或等待部署。新開網站會立即讀取最新公開資料；已開啟的頁面最慢約 60 秒更新。
-- 網站會等三個工作表（`chronology_events`、`gallery_albums`、`links`）全部讀取且驗證成功才一次換成新資料。編輯到一半、表頭錯誤或 Google 暫時失效時,訪客會繼續看到 last-good 備援,不會看到半套內容。
+- 網站會等三個工作表（`chronology_events`、`gallery_albums`、`links`）全部讀取且驗證成功才一次換成新資料。若有工作表讀取或驗證失敗，畫面會保留原有資料。首次讀取失敗時顯示網站內建快照，之後失敗時保留上次成功讀取的內容。
 
 ## 4. 維護相片與相簿
 
@@ -63,11 +63,11 @@
 2. 左側選 **Refresh public data fallback** → 右側 **Run workflow** → 綠色按鈕。
 3. 有內容變更時會 commit 並重新部署,把目前內容保存為新的 last-good fallback。
 
-正常開啟網站後,頁尾應在數秒內從「Repo 資料備援」變成「Google Sheet 即時讀取」並顯示讀取時間。若沒有變化,先檢查 Sheet 是否仍維持「知道連結的任何人:檢視者」。
+開啟編年史。若同步失敗，頁面會顯示內建快照的日期，若曾讀取成功，則顯示上次讀取時間。按「重新載入」可重試。若仍失敗，先檢查試算表是否仍允許知道連結的人檢視。
 
 ## 6. 同步失敗怎麼辦
 
-同步失敗時,系統會自動在 repo 開一個標籤為 `sync-failure` 的 issue(有 watch repo 的幹部會收到 email)。常見原因:
+手動執行上述工作流程失敗時，系統會自動在 repo 開一個標籤為 `sync-failure` 的 issue(有 watch repo 的幹部會收到 email)。常見原因:
 
 | 症狀 | 原因 | 處理 |
 |---|---|---|
