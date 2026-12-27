@@ -21,14 +21,14 @@ jobs:
         with:
           ref: main
 
-      - name: Check YouTube uploads, the public calendar and the Discord description
+      - name: Check YouTube uploads and the public calendar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # 一個來源讀不到時保留它的舊快照，其他來源照常更新。
           python3 scripts/sync_donate_videos.py || echo "::warning::YouTube sync failed"
-          python3 scripts/sync_club_feeds.py || echo "::warning::Calendar or Discord sync failed"
-          files="data/donate_videos.json data/generated/calendar_events.json data/generated/discord.json"
+          python3 scripts/sync_club_feeds.py || echo "::warning::Calendar sync failed"
+          files="data/donate_videos.json data/generated/calendar_events.json"
           if ! git diff --quiet -- $files; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

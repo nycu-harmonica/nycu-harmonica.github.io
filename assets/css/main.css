@@ -340,14 +340,11 @@ p, li, dd { text-wrap: pretty; }
 .hero-title-line { display: block; margin-top: 0.1rem; color: #fff; font-size: min(14vw, clamp(2.4rem, 11vw, 4rem)); font-weight: 900; letter-spacing: 0.04em; }
 @media (min-width: 20rem) { .hero-title-line { white-space: nowrap; } }
 .hero-subtitle { margin: 0 0 1.1rem; color: #dfe9ec; font-size: 1.08rem; }
-.hero-class { margin: 1rem 0 0; color: #dfe9ec; }
-.hero-class b { margin-right: 0.6em; color: var(--amber-400); }
-.hero-class a, .hero-photo a { color: #fff; }
-.hero-class a { text-decoration: underline; }
+.hero-photo a { color: #fff; }
 .hero :focus-visible { outline-color: #fff; }
 .hero-photo { margin: 0; }
 .hero-photo img { display: block; width: 100%; height: auto; }
-.hero-photo figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; padding: 0.15rem 1.25rem 0.6rem; color: #c3ced2; font-size: 0.9rem; }
+.hero-photo figcaption { padding: 0.15rem 1.25rem 0.6rem; }
 .hero-photo figcaption a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; font-size: 1rem; font-weight: 700; }
 @media (min-width: 640px) and (max-width: 59.99em) { .hero-copy { padding: 2.25rem 1.25rem 1.5rem; } }
 @media (min-width: 60em) {
@@ -706,8 +703,6 @@ details:not([open]) > summary .when-open, details[open] > summary .when-closed {
 @media (min-width: 720px) { .participate-jump { display: none; } }
 .is-tight.is-narrow .participate-jump { grid-template-columns: minmax(0, 1fr); }
 .join-path dd a { text-decoration: underline; }
-.join-path .join-path-map { display: block; width: fit-content; font-weight: 700; text-decoration: none; }
-.join-path .join-path-map:hover { text-decoration: underline; }
 .join-path dd { text-wrap: wrap; }
 .participate h2 { scroll-margin-top: 6.5rem; }
 .participate h2 { margin: 0; color: var(--heading); font-size: var(--section-title); }
@@ -859,7 +854,6 @@ body:has(.thumbnail-strip) { overflow-x: clip; }
 .donate-card li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.7rem; counter-increment: way; }
 .donate-card li::before { content: counter(way); display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--brand-100); color: var(--heading); font-size: 0.95rem; font-weight: 800; }
 .donate-card > p { margin-bottom: 1.2rem; }
-.donate-details #donate-partners { scroll-margin-top: 5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin-top: 1rem; color: var(--ink-soft); }
 .donate-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; width: 100%; margin-top: auto; }
 /* 同一份表單的兩種打開方式並排；選擇在這頁填寫時，表單展開成整列。 */
 .donate-inline summary { min-height: 44px; padding: 0.5rem 1.25rem 0.5rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; }

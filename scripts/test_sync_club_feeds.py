@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sync_club_feeds.py 的離線自測。"""
 
-from datetime import date, datetime
+from datetime import date
 
 import sync_club_feeds as feeds
 
@@ -138,39 +138,6 @@ def test_tentative_placeholder_is_never_listed_as_held() -> None:
     assert len(feeds.upcoming(span, date(2027, 3, 10))["events"]) == 1 and not feeds.upcoming(span, date(2027, 4, 1))["events"]
     assert "undated" not in feeds.for_visitors("成果發表（時間待公告）", "")
     assert feeds.for_visitors("成果發表（日期、時間待公告）", "")["undated"]
-
-
-def test_term_end_is_recorded_even_when_discord_is_down() -> None:
-    saved = []
-    keep = feeds.fetch, feeds.save, feeds.class_hours_current
-    def down(_url): raise OSError("down")
-    feeds.fetch, feeds.save, feeds.class_hours_current = down, lambda name, value: saved.append((name, value)), lambda *_: False
-    try:
-        feeds.discord_snapshot()
-    except OSError:
-        pass
-    finally:
-        feeds.fetch, feeds.save, feeds.class_hours_current = keep
-    assert saved[0][0] == "discord.json" and saved[0][1]["class_hours_current"] is False
-    # 社團可以把說明清空，所以只要求保留原本的內容。
-    assert saved[0][1]["description"] == feeds.json.loads((feeds.OUT / "discord.json").read_text(encoding="utf-8"))["description"]
-
-
-def test_class_hours_expire_with_the_term() -> None:
-    source = "text: 每週二\nuntil: 2027-01-31T23:59:59+08:00\n"
-    assert feeds.class_hours_current(source, datetime(2026, 12, 23, tzinfo=feeds.TAIPEI))
-    assert not feeds.class_hours_current(source, datetime(2027, 2, 1, tzinfo=feeds.TAIPEI))
-    assert not feeds.class_hours_current("text: 每週二\n", datetime(2026, 12, 23, tzinfo=feeds.TAIPEI))
-
-
-def test_discord_description_must_come_from_the_club() -> None:
-    assert feeds.guild_description({"guild": {"name": feeds.GUILD_NAME, "description": " 定期社課：週二 \n"}}) == {"description": "定期社課：週二"}
-    for guild in ({"name": "別的伺服器"}, {"name": feeds.GUILD_NAME, "description": "<b>x</b>"}):
-        try:
-            feeds.guild_description({"guild": guild})
-        except ValueError:
-            continue
-        raise AssertionError(guild)
 
 
 if __name__ == "__main__":

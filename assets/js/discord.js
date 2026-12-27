@@ -5,7 +5,6 @@ if (card) {
   const members = card.querySelector('[data-discord-members]');
   const status = card.querySelector('[data-discord-status]');
   const name = card.querySelector('[data-discord-name]');
-  const description = card.querySelector('[data-discord-description]');
   const copyButton = card.querySelector('[data-copy-invite]');
   const retry = card.querySelector('[data-discord-retry]');
   const copyStatus = card.querySelector('[data-copy-status]');
@@ -33,13 +32,6 @@ if (card) {
 
       const invite = await response.json();
       setText(name, invite.guild?.name);
-      // 伺服器描述常帶官網網址；這頁本來就在官網上，只留說明文字。
-      const details = String(invite.guild?.description || '').replace(/\s*https?:\/\/\S+/g, '').replace(/\s*@\s*/g, '，').trim();
-      if (details) {
-        // 說明和建置時相同就保留頁面上較明確的時段，只有社團改了內容才換掉。
-        if (!description || description.dataset.known !== details.replace(/:/, '：')) setText(description, details);
-        setText(card.querySelector('[data-discord-notice]'), '異動以 Discord 公告為準。');
-      }
       const onlineCount = Number(invite.approximate_presence_count);
       const memberCount = Number(invite.approximate_member_count);
       if (!(memberCount > 0)) {

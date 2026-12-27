@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""把社團公開的 Google 日曆與 Discord 伺服器說明整理成網站可直接顯示的快照。
-
-輸出（內容沒變就不改檔，避免無意義的 commit）：
-  data/generated/calendar_events.json  未來與進行中的活動：名稱、起訖、地點
-  data/generated/discord.json          伺服器說明原文（社團在 Discord 後台維護）
+"""將社團公開 Google 日曆同步到 data/generated/calendar_events.json。
 
 只讀公開來源，不需要金鑰；不保存活動說明、與會者或連結。
 """
@@ -21,8 +17,6 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "generated"
 CALENDAR_URL = "https://calendar.google.com/calendar/ical/bmhc1968%40gmail.com/public/basic.ics"
-INVITE_URL = "https://discord.com/api/v10/invites/uEQDCbnY8P?with_counts=false"
-GUILD_NAME = "陽明交大竹韻口琴社"
 TAIPEI = ZoneInfo("Asia/Taipei")
 HORIZON = timedelta(days=400)
 MAX_BYTES = 2_000_000
@@ -254,40 +248,12 @@ def upcoming(ics: str, today: date) -> dict:
     return {"complete": complete, "events": rows, "held": held_this_year(past)}
 
 
-def class_hours_current(source: str, now: datetime) -> bool:
-    """data/class_schedule.yaml 的時段是否還在學期內；過期那天快照會改變，網站因此重建並撤下時段。"""
-    until = re.search(r"^until:\s*(\S+)", source, re.M)
-    return bool(until) and now < datetime.fromisoformat(until[1])
-
-
-def guild_description(invite: dict) -> dict:
-    guild = invite.get("guild") or {}
-    if guild.get("name") != GUILD_NAME:
-        raise ValueError("Discord 邀請不屬於竹韻的伺服器")
-    text = re.sub(r"\s+", " ", str(guild.get("description") or "")).strip()
-    if len(text) > 300 or re.search(r"[<>]", text):
-        raise ValueError("Discord 說明內容不合理")
-    return {"description": text}
-
-
 def fetch(url: str) -> bytes:
     with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as response:
         body = response.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
         raise ValueError(f"回應過大：{url}")
     return body
-
-
-def discord_snapshot() -> dict:
-    current = class_hours_current((ROOT / "data/class_schedule.yaml").read_text(encoding="utf-8"), datetime.now(TAIPEI))
-    try:
-        return {**guild_description(json.loads(fetch(INVITE_URL))), "class_hours_current": current}
-    except Exception:
-        # Discord 讀不到時保留說明，但學期是否結束和 Discord 無關，照樣更新。
-        path = OUT / "discord.json"
-        if path.exists():
-            save("discord.json", {**json.loads(path.read_text(encoding="utf-8")), "class_hours_current": current})
-        raise
 
 
 def save(name: str, value: dict) -> None:
@@ -301,19 +267,13 @@ def save(name: str, value: dict) -> None:
 
 
 def main() -> int:
-    failed = False
-    jobs = {
-        "calendar_events.json": lambda: upcoming(fetch(CALENDAR_URL).decode("utf-8"), datetime.now(TAIPEI).date()),
-        "discord.json": discord_snapshot,
-    }
-    for name, job in jobs.items():
-        # 一個來源失敗時保留它上次的快照，另一個照常更新。
-        try:
-            save(name, job())
-        except Exception as error:  # noqa: BLE001 - 網路與格式錯誤都保留舊檔
-            failed = True
-            print(f"{name}：保留上次的快照（{error}）", file=sys.stderr)
-    return 1 if failed else 0
+    try:
+        calendar = fetch(CALENDAR_URL).decode("utf-8")
+        save("calendar_events.json", upcoming(calendar, datetime.now(TAIPEI).date()))
+    except Exception as error:  # noqa: BLE001 - 網路與格式錯誤都保留舊檔
+        print(f"calendar_events.json：保留上次的快照（{error}）", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

@@ -50,8 +50,8 @@ Google Sheet 不需 API key。前端以 CSV 讀取編年史，以 Google Visuali
 `scripts/sync_observe.py` 只用於網站管理員手動更新 committed fallback，不在定期同步 workflow 內執行。相同貼文不會只因 API 生成時間改變而重寫快照。
 
 - 首頁「接下來的活動」來自公開 Google Calendar 的快照 `data/generated/calendar_events.json`，已結束的活動由瀏覽器隱藏；這學年已過的活動與完整 Google 行事曆可在同一區展開。
-- 「定期社課」的時間地點取自社團 Discord 伺服器說明（`data/generated/discord.json`）。說明要以「定期社課：」開頭，格式不符時網站改請讀者看 Discord 公告。
-- 兩份快照由 `scripts/sync_club_feeds.py` 每三小時隨影片清單一起更新，內容有變才 commit 並部署。
+- 社課時間與地點請見 Discord 公告。官網不引用伺服器簡介，以免沿用上學期的資訊。
+- 行事曆快照由 `scripts/sync_club_feeds.py` 每三小時隨影片清單一起更新，內容有變才 commit 並部署。
 - 官網不再建立獨立相簿路由；相片請維護於[竹韻 Facebook 相片](https://www.facebook.com/nycubmhc/photos/)。
 
 ## 資料格式（Google Sheet 三個工作表）

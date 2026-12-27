@@ -4,9 +4,6 @@
     <div>
       <h1>{{ .Params.heading }}</h1>
       <p class="page-lede">{{ .Params.lede }}</p>
-      <div class="page-hero-actions">
-        <a class="btn btn-ghost btn-large" href="#join">聯絡與邀演</a>
-      </div>
     </div>
     <figure>
       <img src="{{ .Params.ogImage | relURL }}" width="{{ .Params.ogImageWidth }}" height="{{ .Params.ogImageHeight }}" alt="{{ .Params.ogImageAlt }}" fetchpriority="high" decoding="async">
@@ -21,7 +18,7 @@
     <div class="about-activities">
       <div>
         <h3>入門社課</h3>
-        <p>{{ with partial "class-schedule.html" . }}{{ . }}，異動看 {{ else }}時間與地點看 {{ end }}<a href="{{ "discord/" | relURL }}">Discord 公告</a>。</p>
+        <p>時間與地點請看 <a href="{{ "discord/" | relURL }}">Discord 公告</a>。</p>
         <a class="more-link" href="{{ "/#calendar" | relURL }}">接下來的活動<span aria-hidden="true">→</span></a>
       </div>
       <div>

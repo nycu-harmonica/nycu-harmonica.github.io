@@ -582,7 +582,7 @@
       body.append(context);
     }
     body.append(source);
-    if (row.after) {
+    if (row.after && row.after.url) {
       var after = doc.createElement('a');
       after.className = 'chronology-after';
       after.setAttribute('href', row.after.url);

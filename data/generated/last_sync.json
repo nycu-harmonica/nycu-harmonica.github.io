@@ -1,8 +1,8 @@
 {
-  "source_mode": "google_sheet",
+  "source_mode": "repo_snapshot",
   "tabs": {
     "chronology_events": {
-      "hash": "sha256:66b7b41df49da23b46326e018327c7d5528a8f69a1c629dfbb8059caa9dc13a7",
+      "hash": "sha256:e0dd74f5adfa1093b4b45b3238f0b3d63a4ff2bcffa18fdd92ddbf8dcb72699d",
       "rows": 86
     },
     "gallery_albums": {
@@ -14,5 +14,5 @@
       "rows": 5
     }
   },
-  "updated_at": "2026-11-17T04:56:46+08:00"
+  "updated_at": "2026-12-27T16:08:08+08:00"
 }

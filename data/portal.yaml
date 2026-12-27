@@ -202,13 +202,6 @@ faq:
       src: images/portal-faq/official-site-portrait.webp
       alt: 竹韻口琴社官方網站首頁
     duration: 8000
-  - question: 社課什麼時候？在哪裡？
-    answer:
-      - 開學後每週二晚上，在學生活動中心 1 樓聯誼廳。
-    media:
-      src: images/portal-faq/activity-center-map-portrait.webp
-      alt: 陽明交大學生活動中心位置與入口
-    duration: 7000
 
 join:
   kicker: 加入竹韻

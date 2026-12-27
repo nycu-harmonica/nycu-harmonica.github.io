@@ -17,7 +17,7 @@
 
   // 標題、按鈕這類短字句只在詞和詞之間換行，不把「賽寒訓」「表單」拆成兩半。
   // 斷詞器會把專有名詞切成單字，所以單字併回前一個詞；不支援的瀏覽器維持原本的換行。
-  var PHRASED = '.agenda h3, .agenda-months b, .donate-milestones p, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .page-lede, .donate-card li, .donate-card > p, .join-path h2, .join-path dd, .hero-class, .section-head h2, .about-page h3, .more-link, .embed-failed p, .join-path-note, .join-path li, .donate-inline summary span, .data-status a, .chronology-source, .chronology-event-statement';
+  var PHRASED = '.agenda h3, .agenda-months b, .donate-milestones p, .agenda-body p span, .btn, .hero h1, .hero-subtitle, .page-hero h1, .page-lede, .donate-card li, .donate-card > p, .join-path h2, .join-path dd, .section-head h2, .about-page h3, .more-link, .embed-failed p, .join-path-note, .join-path li, .donate-inline summary span, .data-status a, .chronology-source, .chronology-event-statement';
   function phrase(root) {
     if (!('Segmenter' in Intl) || !window.CSS || !CSS.supports('word-break', 'keep-all')) return;
     var segmenter = new Intl.Segmenter('zh-Hant', { granularity: 'word' });
@@ -98,7 +98,7 @@
     }).observe(toggle);
   }
 
-  // 選單裡指向本頁區塊的項目（行事曆、聯絡與邀演），捲到該區塊時改標示它。
+  // 選單裡指向本頁區塊的項目，捲到該區塊時改標示它。
   var pageLink = nav && nav.querySelector('a[aria-current="page"]');
   var sections = [];
   if (nav && pageLink) nav.querySelectorAll('a[href*="#"]').forEach(function (link) {
