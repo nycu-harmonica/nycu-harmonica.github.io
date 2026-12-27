@@ -131,6 +131,27 @@ async function testInvalidPayloadsKeepFallback() {
   }
 }
 
+async function testFreshnessFollowsTheVisibleCards() {
+  const view = fixture();
+  const title = view.document.elements['updates-title'] = new FakeElement('h2');
+  title.textContent = '近期動態';
+  view.status.dataset.snapshotAt = '2026-06-16T12:00:00Z';
+  const fail = (now) => refreshUpdates({ document: view.document, now, fetchImpl: async () => response(null, false) });
+  await fail(NOW);
+  assert.equal(title.textContent, '近期動態');
+  await fail(NOW + 1);
+  assert.equal(title.textContent, '歷史動態');
+  assert.match(view.status.textContent, /2026\/06\/16/);
+  // A freshly generated feed can contain older posts.
+  const feed = payload([item({ publishedAt: '2026-04-01T12:00:00Z' })]);
+  await refreshUpdates({ document: view.document, fetchImpl: async () => response(feed) });
+  assert.equal(title.textContent, '近期動態');
+  const card = view.rows[0].children[0];
+  await fail(NOW);
+  assert.equal(view.rows[0].children[0], card);
+  assert.match(view.status.textContent, /暫時抓不到.*2026\/07\/16/);
+}
+
 async function testHttpFailureKeepsFallback() {
   const view = fixture();
   const changed = await refreshUpdates({
@@ -221,6 +242,7 @@ async function main() {
     testSuccessReplacesFallbackAtomically,
     testKeepsAllImagePostsWithinThePastYear,
     testInvalidPayloadsKeepFallback,
+    testFreshnessFollowsTheVisibleCards,
     testHttpFailureKeepsFallback,
     testActualBodyLimitAndMalformedJsonKeepFallback,
     testTimeoutKeepsFallback,
