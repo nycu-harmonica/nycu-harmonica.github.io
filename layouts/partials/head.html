@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="{{ $desc | plainify | truncate 150 }}">
 <meta name="twitter:image" content="{{ $ogImage | absURL }}">
 <meta name="twitter:image:alt" content="{{ $ogAlt }}">
-<link rel="canonical" href="{{ .Permalink }}">
+{{ partial "canonical.html" . }}
 <link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
 {{ range .AlternativeOutputFormats -}}

@@ -3,7 +3,6 @@
 <html lang="zh-TW">
 <head>
   {{ partial "head.html" . }}
-  <meta name="robots" content="noindex,follow">
   <meta http-equiv="refresh" content="0; url={{ $target }}">
   <script>window.location.replace({{ $target | jsonify | safeJS }});</script>
   <style>
