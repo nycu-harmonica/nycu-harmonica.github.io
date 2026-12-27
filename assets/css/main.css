@@ -82,11 +82,6 @@
 
 * { box-sizing: border-box; }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* 站內換頁時淡入淡出；不支援的瀏覽器照常換頁。 */
-  @view-transition { navigation: auto; }
-}
-
 html.is-ready { scroll-behavior: smooth; }
 html { -webkit-text-size-adjust: 100%; }
 
