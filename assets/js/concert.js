@@ -47,6 +47,9 @@
     var tabs = Array.prototype.slice.call(document.querySelectorAll(".concert-tab"));
     if (!tabs.length) return;
     function panelOf(tab) { return document.getElementById(tab.getAttribute("aria-controls")); }
+    function tabFromHash() {
+      return tabs.filter(function (t) { return t.getAttribute("href") === location.hash; })[0];
+    }
     function select(tab, focus) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -57,26 +60,36 @@
       });
       if (focus) tab.focus();
     }
+    function activate(tab, focus) {
+      select(tab, focus);
+      if (history.replaceState) history.replaceState(history.state, "", tab.getAttribute("href"));
+    }
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function (event) {
         event.preventDefault();
-        select(tab);
-        if (history.replaceState) history.replaceState(null, "", tab.getAttribute("href"));
+        activate(tab);
       });
       tab.addEventListener("keydown", function (event) {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
         var step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
         if (!step) return;
         event.preventDefault();
-        select(tabs[(i + step + tabs.length) % tabs.length], true);
+        activate(tabs[(i + step + tabs.length) % tabs.length], true);
       });
     });
     document.documentElement.classList.add("concert-tabs-ready");
-    var fromHash = tabs.filter(function (t) { return t.getAttribute("href") === location.hash; })[0];
     var upcoming = tabs.filter(function (t) {
       var show = panelOf(t).querySelector(".concert-show");
       return show && (show.classList.contains("is-next") || show.classList.contains("is-live"));
     })[0];
-    select(fromHash || upcoming || tabs[0]);
+    select(tabFromHash() || upcoming || tabs[0]);
+    window.addEventListener("hashchange", function () {
+      var tab = tabFromHash();
+      if (!tab || tab.getAttribute("aria-selected") === "true") return;
+      select(tab, tabs.indexOf(document.activeElement) !== -1);
+      // 原本隱藏的場次在瀏覽器定位錨點時還沒有版面。
+      panelOf(tab).querySelector(".concert-show").scrollIntoView();
+    });
   }
 
   function setupCoverDialog() {
