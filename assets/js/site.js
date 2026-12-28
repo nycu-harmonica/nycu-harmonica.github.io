@@ -75,13 +75,35 @@
       if (returnFocus) toggle.focus();
     }
 
+    function closeFromKeyboard(returnFocus) {
+      setNavOpen(false, returnFocus);
+      // 立即結束收合動畫，避免快速反向按 Tab 時再次進入即將隱藏的選單。
+      nav.getAnimations().forEach(function (animation) { animation.finish(); });
+    }
+
+    // 只有 Tab 移焦才主動收合；滑鼠點到遮罩時仍由 click 阻止底下的連結。
+    var tabbing = false;
+    function checkTabFocus() {
+      if (!tabbing) return;
+      tabbing = false;
+      if (nav.classList.contains('open') && document.activeElement !== toggle && !nav.contains(document.activeElement)) {
+        closeFromKeyboard(false);
+      }
+    }
+    document.addEventListener('focusin', checkTabFocus);
+
     toggle.addEventListener('click', function () {
       setNavOpen(!nav.classList.contains('open'), false);
     });
 
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && nav.classList.contains('open')) {
-        setNavOpen(false, true);
+      if (!nav.classList.contains('open')) return;
+      if (event.key === 'Escape') {
+        closeFromKeyboard(true);
+      } else if (event.key === 'Tab') {
+        tabbing = true;
+        // 焦點移到瀏覽器工具列時，頁面不一定會收到 focusin。
+        requestAnimationFrame(checkTabFocus);
       }
     });
 
