@@ -131,9 +131,13 @@
     window.setTimeout(function () { document.documentElement.style.scrollBehavior = ''; }, 200);
   });
 
-  // 只在離頁時記住這一筆歷史紀錄的篩選，不把搜尋詞放進分享網址。
+  // 篩選和鍵盤離開的位置只留在這筆瀏覽紀錄，不寫進分享網址。
   window.addEventListener('pagehide', function () {
-    var filters = search.value || kind ? { query: search.value, kind: kind } : null;
+    var link = document.activeElement;
+    var row = link && window.CSS && window.CSS.supports && window.CSS.supports('selector(:focus-visible)') &&
+      link.matches('.chronology-after:focus-visible') && link.closest('[data-chronology-event]');
+    var filters = search.value || kind || row ? { query: search.value, kind: kind } : null;
+    if (row) filters.record = row.id;
     var state = Object.assign({}, window.history.state);
     if (!filters && !state.chronology) return;
     state.chronology = filters;
@@ -143,10 +147,18 @@
   tools.hidden = false;
   jumpBox.hidden = false;
   var saved = window.history.state && window.history.state.chronology;
-  if (saved) {
+  if (saved && (saved.query || saved.kind)) {
     search.value = saved.query;
     choose(saved.kind);
   } else {
     apply();
+  }
+
+  // 重建頁面後讓下一次 Tab 從原紀錄繼續，捲動仍交由瀏覽器還原。
+  var entry = saved && saved.record && performance.getEntriesByType('navigation')[0];
+  if (entry && entry.type === 'back_forward' && document.activeElement === document.body) {
+    var record = document.getElementById(saved.record);
+    var link = record && !record.hidden && record.querySelector('.chronology-after');
+    if (link) link.focus({ preventScroll: true });
   }
 })();
