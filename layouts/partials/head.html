@@ -1,5 +1,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{- /* 首次顯示頁面前就要宣告跨頁轉場，避免外部樣式載入時錯過判定。 */}}
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+</style>
 {{- $title := .Params.seoTitle | default .Title | default .Site.Title }}
 {{- if and (not .IsHome) (not .Params.seoTitle) }}{{ $title = printf "%s｜%s" $title .Site.Title }}{{ end }}
 <title>{{ $title }}</title>
